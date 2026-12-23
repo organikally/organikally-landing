@@ -71,7 +71,9 @@ export default function OrdersView() {
         const seen = new Set(prev.map((o) => o.id));
         return [...prev, ...res.items.filter((o) => !seen.has(o.id))];
       });
-      setTotal(res.total);
+      // A page with nothing new means the list has ended (items were added or removed while
+      // the shopper was reading), so stop offering more.
+      setTotal(res.items.length === 0 ? orders.length : res.total);
       setPage(res.page);
     } catch (e) {
       setMoreError(errorMessage(e, 'We could not load more orders.'));

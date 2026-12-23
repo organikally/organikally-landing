@@ -81,7 +81,9 @@ export default function TicketThreadView({ code }: { code: string }) {
     setSending(true);
     setReplyError(null);
     try {
-      setTicket(await storeApi.replyTicket(code, reply.trim()));
+      const sent = await storeApi.replyTicket(code, reply.trim());
+      seq.current += 1; // a refresh that started before this reply must not overwrite it
+      setTicket(sent);
       setReply('');
     } catch (err) {
       if (err instanceof ApiError && err.uncertain) {
@@ -104,7 +106,9 @@ export default function TicketThreadView({ code }: { code: string }) {
     setClosing(true);
     setCloseError(null);
     try {
-      setTicket(await storeApi.closeTicket(code));
+      const closed = await storeApi.closeTicket(code);
+      seq.current += 1;
+      setTicket(closed);
       setConfirm(false);
     } catch (err) {
       setCloseError(errorMessage(err, 'We could not close this request. Please try again.'));

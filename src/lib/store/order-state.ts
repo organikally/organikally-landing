@@ -12,6 +12,7 @@ export const PAID_STATUSES: ReadonlySet<StoreOrderStatus> = new Set([
 
 export type ConfirmationState =
   | 'paid' //            money received, order is going ahead
+  | 'other' //           a status this page does not know yet and no money taken: say little, show the facts
   | 'confirming' //      customer paid (or the bank is confirming): wait for the server to say so
   | 'awaiting_payment' // nothing paid yet; can pay now
   | 'failed' //          the last payment attempt did not go through; can pay again
@@ -24,17 +25,63 @@ export type ConfirmationState =
  * `paidHint` is true when the customer just came back from the payment window having
  * paid, so "not paid yet" means "the server has not caught up" and not "abandoned".
  */
+const KNOWN_STATUSES: ReadonlySet<string> = new Set([
+  'created',
+  'pending_payment',
+  'paid',
+  'confirmed',
+  'packed',
+  'shipped',
+  'delivered',
+  'payment_failed',
+  'cancelled',
+  'refunded',
+]);
+
 export function confirmationState(order: StoreOrderView, paidHint = false): ConfirmationState {
   if (order.status === 'refunded') return 'refunded';
   if (order.cancel_requested) return 'cancelling';
   if (order.status === 'cancelled') return order.can_pay ? 'expired' : 'cancelled';
   if (PAID_STATUSES.has(order.status)) return 'paid';
+  if (!KNOWN_STATUSES.has(order.status)) {
+    // The server added a status this page has never heard of. Trust the money, not the
+    // name: taken money means the order is going ahead; otherwise do not guess.
+    return order.payment_status === 'captured' || order.payment_status === 'partially_refunded'
+      ? 'paid'
+      : 'other';
+  }
   // From here the order is unpaid on the server.
   if (order.payment_status === 'captured') return 'confirming';
   if (order.payment_status === 'authorized') return 'confirming';
   if (paidHint) return 'confirming';
   if (order.payment_status === 'failed' || order.status === 'payment_failed') return 'failed';
   return 'awaiting_payment';
+}
+
+/**
+ * True when the shopper still has to pay for this order, so opening the payment window
+ * is right. A repeated checkout request can hand back an order that was paid, shipped or
+ * cancelled in the meantime; for those the window must stay closed and the order page
+ * tells the truth.
+ */
+export function needsPayment(order: Pick<StoreOrderView, 'status' | 'payment_status'>): boolean {
+  if (order.status !== 'created' && order.status !== 'pending_payment' && order.status !== 'payment_failed') {
+    return false;
+  }
+  return (
+    order.payment_status !== 'captured' &&
+    order.payment_status !== 'partially_refunded' &&
+    order.payment_status !== 'refunded'
+  );
+}
+
+/**
+ * The server that sent this order knows cancel, pay again, returns and support.
+ * (`can_pay` is a true/false on every order from such a server and missing on the
+ * older one, which has none of those pages behind it.)
+ */
+export function supportsLifecycle(order: Pick<StoreOrderView, 'can_pay'>): boolean {
+  return typeof order.can_pay === 'boolean';
 }
 
 /** True while the screen should keep asking the server for news. */

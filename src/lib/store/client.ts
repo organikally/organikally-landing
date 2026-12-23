@@ -33,7 +33,7 @@ import type {
   DeliveryFeedback,
   NotificationPrefs,
 } from './types';
-import { extractDetail } from './errors';
+import { extractDetail } from './errors.ts';
 
 export const PUBLIC_API_BASE =
   process.env.NEXT_PUBLIC_API_BASE ?? 'http://localhost:8000/api/v1';
@@ -96,12 +96,12 @@ const UPLOAD_TIMEOUT_MS = 90_000;
 async function request<T>(path: string, opts: ReqOpts = {}): Promise<T> {
   const headers: Record<string, string> = {};
   if (opts.body !== undefined) headers['Content-Type'] = 'application/json';
-  let sentToken = false;
+  let sentToken: string | null = null;
   if (opts.auth) {
     const token = getToken();
     if (token) {
       headers['Authorization'] = `Bearer ${token}`;
-      sentToken = true;
+      sentToken = token;
     }
   }
   if (opts.idempotencyKey) headers['Idempotency-Key'] = opts.idempotencyKey;
@@ -155,14 +155,20 @@ async function request<T>(path: string, opts: ReqOpts = {}): Promise<T> {
 
     if (!res.ok) {
       if (res.status === 401 && sentToken && typeof window !== 'undefined') {
-        // The token we sent was refused: the session is over. Drop it everywhere.
+        // The token we sent was refused: that session is over. But if the shopper signed
+        // in again (another tab, or while this call was in flight) the stored token is a
+        // newer one, and a late refusal of the old token must not sign them out.
+        let stillCurrent = true;
         try {
-          window.localStorage.removeItem(TOKEN_KEY);
-          window.localStorage.removeItem(CUSTOMER_KEY);
+          stillCurrent = window.localStorage.getItem(TOKEN_KEY) === sentToken;
+          if (stillCurrent) {
+            window.localStorage.removeItem(TOKEN_KEY);
+            window.localStorage.removeItem(CUSTOMER_KEY);
+          }
         } catch {
           /* ignore */
         }
-        window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT));
+        if (stillCurrent) window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT));
       }
       throw new ApiError(res.status, extractDetail(data, res.status));
     }

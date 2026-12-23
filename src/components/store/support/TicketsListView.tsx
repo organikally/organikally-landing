@@ -56,7 +56,9 @@ export default function TicketsListView() {
         const seen = new Set(prev.map((t) => t.id));
         return [...prev, ...res.items.filter((t) => !seen.has(t.id))];
       });
-      setTotal(res.total);
+      // A page with nothing new means the list has ended (items were added or removed while
+      // the shopper was reading), so stop offering more.
+      setTotal(res.items.length === 0 ? items.length : res.total);
       setPage(res.page);
     } catch (e) {
       setMoreError(errorMessage(e, 'We could not load more.'));

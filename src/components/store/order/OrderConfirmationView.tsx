@@ -235,6 +235,11 @@ function headline(
         body: (c) =>
           `We are refunding order ${c} to your original payment method. It shows as cancelled once the bank confirms.`,
       };
+    case 'other':
+      return {
+        title: 'Your order',
+        body: (c) => `Order ${c} is saved. The details are below, and you can follow it from your orders page.`,
+      };
     case 'cancelled':
       return { title: 'Order cancelled', body: (c) => `Order ${c} was cancelled.` };
     case 'refunded':

@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { ChevronRight, Undo2 } from 'lucide-react';
-import { canRequestReturn } from '@/lib/store/order-state';
+import { canRequestReturn, supportsLifecycle } from '@/lib/store/order-state';
 import { KIND_LABELS, RETURN_STATUS } from '@/lib/store/return-rules';
 import { formatDateTime } from '@/lib/format';
 import { Pill } from '@/components/store/ui/Notice';
@@ -65,7 +65,10 @@ export default function ReturnsCard({ order }: { order: StoreOrderView }) {
       ) : order.status === 'delivered' ? (
         <p className="mt-3 text-sm text-ink-muted">
           {win?.reason ?? 'Returns are not open for this order.'}{' '}
-          <Link href={`/store/support/new/?order=${encodeURIComponent(order.code)}`} className="font-semibold text-yellow-ink hover:text-ink">
+          <Link
+            href={supportsLifecycle(order) ? `/store/support/new/?order=${encodeURIComponent(order.code)}` : '/contact/'}
+            className="font-semibold text-yellow-ink hover:text-ink"
+          >
             Contact support
           </Link>
         </p>

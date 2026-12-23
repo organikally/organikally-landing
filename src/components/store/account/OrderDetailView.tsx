@@ -8,7 +8,7 @@ import { ApiError, errorMessage, storeApi } from '@/lib/store/client';
 import { useOrder } from '@/lib/store/use-order';
 import { usePayment } from '@/lib/store/use-payment';
 import { outcomeNotice, type OutcomeNotice } from '@/lib/store/payment-flow';
-import { confirmationState, refundLine } from '@/lib/store/order-state';
+import { confirmationState, refundLine, supportsLifecycle } from '@/lib/store/order-state';
 import { formatDateTime, formatPaise } from '@/lib/format';
 import OrderStatusPill from '@/components/store/OrderStatusPill';
 import { AddressCard, OrderItems, OrderTotals, ShipmentCard } from '@/components/store/order/OrderBody';
@@ -163,6 +163,8 @@ export default function OrderDetailView({
   const refund = refundLine(order, formatPaise);
   const unpaid = state === 'awaiting_payment' || state === 'failed' || state === 'expired';
   const paidOrder = !unpaid && order.payment_status !== 'created';
+  // The older server has no invoices and no support requests: do not promise either.
+  const lifecycle = supportsLifecycle(order);
 
   return (
     <div className={PAGE}>
@@ -245,13 +247,20 @@ export default function OrderDetailView({
         <aside className="h-fit min-w-0 space-y-6">
           <OrderTotals order={order} />
           <AddressCard order={order} />
-          {paidOrder || order.has_invoice ? <DocumentsCard order={order} /> : null}
+          {lifecycle && (paidOrder || order.has_invoice) ? <DocumentsCard order={order} /> : null}
 
           <div className="rounded-card border border-line p-6">
             <h2 className="font-semibold text-ink">Need help?</h2>
-            <p className="mt-1 text-sm text-ink-muted">Ask us about this order and we will reply by email and here.</p>
+            <p className="mt-1 text-sm text-ink-muted">
+              {lifecycle
+                ? 'Ask us about this order and we will reply by email and here.'
+                : 'Ask us about this order and we will reply by email.'}
+            </p>
             <div className="mt-3 flex flex-wrap gap-3">
-              <Link href={`/store/support/new/?order=${encodeURIComponent(order.code)}`} className={BTN_SECONDARY}>
+              <Link
+                href={lifecycle ? `/store/support/new/?order=${encodeURIComponent(order.code)}` : '/contact/'}
+                className={BTN_SECONDARY}
+              >
                 <LifeBuoy className="h-4 w-4" aria-hidden="true" /> Contact support
               </Link>
               {order.can_cancel && (

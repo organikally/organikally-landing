@@ -10,6 +10,7 @@ import { storeApi, ApiError, newIdempotencyKey } from '@/lib/store/client';
 import { usePayment } from '@/lib/store/use-payment';
 import { loadRazorpay } from '@/lib/store/razorpay';
 import { outcomeNotice, type OutcomeNotice } from '@/lib/store/payment-flow';
+import { needsPayment, supportsLifecycle } from '@/lib/store/order-state';
 import {
   attemptKey,
   checkoutFingerprint,
@@ -48,7 +49,10 @@ const sameAddress = (a: Address, b: Address) =>
   );
 
 // An order this visit has already created and that is still waiting for payment.
-type PendingOrder = { code: string; totalPaise: number };
+// `block` is the payment the server prepared with it. `lifecycle` is false when the server
+// is the older one with no "pay again" or "cancel" calls: there the saved block is what
+// reopens the same payment.
+type PendingOrder = { code: string; totalPaise: number; block: RazorpayBlock; lifecycle: boolean };
 
 export default function CheckoutView() {
   const { items, itemCount, subtotalPaise, couponCode, couponDiscountPaise, refresh, clearLocal } =
@@ -164,12 +168,12 @@ export default function CheckoutView() {
     }
   };
 
-  const afterPayment = (code: string, outcome: Awaited<ReturnType<typeof openPayment>>, totalPaise: number) => {
+  const afterPayment = (pend: PendingOrder, outcome: Awaited<ReturnType<typeof openPayment>>) => {
     if (!outcome) return;
-    if (outcome.kind === 'paid') return finish(code);
-    if (outcome.kind === 'confirming') return finish(code, 'paid');
+    if (outcome.kind === 'paid') return finish(pend.code);
+    if (outcome.kind === 'confirming') return finish(pend.code, 'paid');
     // Not paid yet: the order exists and is saved. Offer to pay it, not to start over.
-    setPending({ code, totalPaise });
+    setPending(pend);
     setNotice(outcomeNotice(outcome));
   };
 
@@ -227,11 +231,18 @@ export default function CheckoutView() {
 
       // A free order (a discount covers everything) has nothing to pay: no payment window.
       if (!block || !block.order_id) return finish(order.code);
-      // A repeated request for an order that is already paid.
-      if (order.status === 'paid' || order.status === 'confirmed') return finish(order.code);
+      // A repeated request can hand back an order that has since been paid, shipped or
+      // cancelled: never open the payment window for those; the order page tells the truth.
+      if (!needsPayment(order)) return finish(order.code);
 
-      const outcome = await openPayment(block as RazorpayBlock, order.code);
-      afterPayment(order.code, outcome, order.total_paise);
+      const pend: PendingOrder = {
+        code: order.code,
+        totalPaise: order.total_paise,
+        block: block as RazorpayBlock,
+        lifecycle: supportsLifecycle(order),
+      };
+      const outcome = await openPayment(pend.block, pend.code);
+      afterPayment(pend, outcome);
     } catch (err) {
       if (err instanceof ApiError) {
         // Stock or price changed under the shopper: show the real cart again.
@@ -257,8 +268,14 @@ export default function CheckoutView() {
     setError(null);
     setNotice(null);
     try {
+      if (!pending.lifecycle) {
+        // Older server: no "pay again" call. The payment it prepared at checkout is reopened.
+        const outcome = await openPayment(pending.block, pending.code);
+        afterPayment(pending, outcome);
+        return;
+      }
       const result = await payExisting(pending.code);
-      if (result) afterPayment(pending.code, result.outcome, result.order.total_paise);
+      if (result) afterPayment({ ...pending, totalPaise: result.order.total_paise }, result.outcome);
     } catch (err) {
       if (err instanceof ApiError && err.status === 409) {
         setError(`${err.message} Open the order to see where it stands.`);
@@ -278,8 +295,16 @@ export default function CheckoutView() {
     setPlacing(true);
     setError(null);
     try {
-      await storeApi.cancelOrder(pending.code);
+      const cancelled = await storeApi.cancelOrder(pending.code);
       forgetAttempt(attemptStorage());
+      if (cancelled.cancel_requested) {
+        // The payment had gone through after all (for example a bank app finished it):
+        // this is now a refund in progress, not an unpaid order. The order page says so.
+        setPending(null);
+        setNotice(null);
+        router.push(`/store/orders/${encodeURIComponent(pending.code)}/`);
+        return;
+      }
       setPending(null);
       setNotice(null);
       await refresh();
@@ -336,14 +361,16 @@ export default function CheckoutView() {
             View order
           </Link>
         </div>
-        <button
-          type="button"
-          onClick={cancelPending}
-          disabled={working}
-          className="mt-5 text-sm font-semibold text-yellow-ink hover:text-ink disabled:opacity-50"
-        >
-          Cancel this order to change my cart or address
-        </button>
+        {pending.lifecycle && (
+          <button
+            type="button"
+            onClick={cancelPending}
+            disabled={working}
+            className="mt-5 text-sm font-semibold text-yellow-ink hover:text-ink disabled:opacity-50"
+          >
+            Cancel this order to change my cart or address
+          </button>
+        )}
       </div>
     );
   }

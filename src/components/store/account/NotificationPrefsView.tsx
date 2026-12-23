@@ -98,7 +98,9 @@ export default function NotificationPrefsView() {
             </Notice>
           )}
           <ul className="divide-y divide-line rounded-card border border-line">
-            {ROWS.map((r) => {
+            {/* The older server knows five of these; a row it does not report has no
+                effect there, so it is not shown. */}
+            {ROWS.filter((r) => typeof prefs[r.key] === 'boolean').map((r) => {
               const on = prefs[r.key];
               const busy = saving.has(r.key);
               return (
