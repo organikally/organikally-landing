@@ -11,13 +11,16 @@ export const metadata: Metadata = {
 
 export default async function OrderConfirmationPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ code: string }>;
+  searchParams: Promise<{ paid?: string | string[] }>;
 }) {
   const { code } = await params;
+  const { paid } = await searchParams;
   return (
     <RequireCustomer>
-      <OrderConfirmationView code={code} />
+      <OrderConfirmationView code={code} paidHint={paid === '1'} />
     </RequireCustomer>
   );
 }

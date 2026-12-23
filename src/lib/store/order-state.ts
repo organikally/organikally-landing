@@ -1,0 +1,184 @@
+// What the order screens should say and offer, worked out from the order the server
+// sent. Pure (types only), so the tricky cases are unit-tested.
+import type { OrderEvent, StoreOrderStatus, StoreOrderView } from './types';
+
+export const PAID_STATUSES: ReadonlySet<StoreOrderStatus> = new Set([
+  'paid',
+  'confirmed',
+  'packed',
+  'shipped',
+  'delivered',
+]);
+
+export type ConfirmationState =
+  | 'paid' //            money received, order is going ahead
+  | 'confirming' //      customer paid (or the bank is confirming): wait for the server to say so
+  | 'awaiting_payment' // nothing paid yet; can pay now
+  | 'failed' //          the last payment attempt did not go through; can pay again
+  | 'expired' //         unpaid order timed out; pay again may still bring it back
+  | 'cancelling' //      cancel asked, refund running
+  | 'cancelled'
+  | 'refunded';
+
+/**
+ * `paidHint` is true when the customer just came back from the payment window having
+ * paid, so "not paid yet" means "the server has not caught up" and not "abandoned".
+ */
+export function confirmationState(order: StoreOrderView, paidHint = false): ConfirmationState {
+  if (order.status === 'refunded') return 'refunded';
+  if (order.cancel_requested) return 'cancelling';
+  if (order.status === 'cancelled') return order.can_pay ? 'expired' : 'cancelled';
+  if (PAID_STATUSES.has(order.status)) return 'paid';
+  // From here the order is unpaid on the server.
+  if (order.payment_status === 'captured') return 'confirming';
+  if (order.payment_status === 'authorized') return 'confirming';
+  if (paidHint) return 'confirming';
+  if (order.payment_status === 'failed' || order.status === 'payment_failed') return 'failed';
+  return 'awaiting_payment';
+}
+
+/** True while the screen should keep asking the server for news. */
+export function shouldKeepPolling(state: ConfirmationState): boolean {
+  return state === 'confirming' || state === 'cancelling';
+}
+
+/** Poll delays: quick at first, then calmer; stops after about two minutes. */
+export function pollDelayMs(attempt: number): number | null {
+  const delays = [1500, 2000, 2500, 3000, 3000, 4000, 4000, 5000, 5000, 5000, 6000, 6000, 8000, 8000, 10000, 10000];
+  return attempt < delays.length ? (delays[attempt] ?? null) : null;
+}
+
+// ── Progress steps ────────────────────────────────────────────────────────
+export const STEP_LABELS = ['Placed', 'Confirmed', 'Packed', 'Shipped', 'Delivered'] as const;
+
+export type Step = { label: (typeof STEP_LABELS)[number]; state: 'done' | 'current' | 'upcoming' };
+
+function reached(order: StoreOrderView): number {
+  switch (order.status) {
+    case 'delivered':
+      return 4;
+    case 'shipped':
+      return 3;
+    case 'packed':
+      return 2;
+    case 'paid':
+    case 'confirmed':
+      return 1;
+    default:
+      return 0;
+  }
+}
+
+/** Five steps for a live order; null for an order that was cancelled or refunded. */
+export function progressSteps(order: StoreOrderView): Step[] | null {
+  if (order.status === 'cancelled' || order.status === 'refunded') return null;
+  const at = reached(order);
+  return STEP_LABELS.map((label, i) => {
+    if (i < at) return { label, state: 'done' as const };
+    // The last step is a destination, not a task in progress.
+    if (i === at) return { label, state: i === STEP_LABELS.length - 1 ? ('done' as const) : ('current' as const) };
+    return { label, state: 'upcoming' as const };
+  });
+}
+
+// ── Timeline ──────────────────────────────────────────────────────────────
+const STATUS_TITLES: Record<string, string> = {
+  created: 'Order placed',
+  pending_payment: 'Waiting for payment',
+  paid: 'Payment received',
+  confirmed: 'Order confirmed',
+  packed: 'Packed and ready to ship',
+  shipped: 'Shipped',
+  delivered: 'Delivered',
+  payment_failed: 'Payment did not go through',
+  cancelled: 'Order cancelled',
+  refunded: 'Order refunded',
+};
+
+export function statusTitle(status: string): string {
+  return STATUS_TITLES[status] ?? status.replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase());
+}
+
+function time(at: string | null | undefined): number {
+  if (!at) return Number.NaN;
+  return Date.parse(at);
+}
+
+/**
+ * The feed to draw, newest first. Uses the server's `events`; falls back to the plain
+ * status `timeline` for an order view that has none. Skips exact duplicates.
+ */
+export function timelineItems(order: Pick<StoreOrderView, 'events' | 'timeline'>): OrderEvent[] {
+  let list: OrderEvent[] = [];
+  if (order.events && order.events.length) {
+    list = order.events.map((e) => ({ ...e }));
+  } else if (order.timeline && order.timeline.length) {
+    list = order.timeline.map((t) => ({
+      kind: 'status' as const,
+      status: t.status,
+      at: t.at,
+      title: statusTitle(t.status),
+      detail: null,
+    }));
+  }
+  const seen = new Set<string>();
+  const unique = list.filter((e) => {
+    const k = `${e.kind}|${e.status}|${e.at}|${e.title}`;
+    if (seen.has(k)) return false;
+    seen.add(k);
+    return true;
+  });
+  // Stable sort: newest first; entries with no time go to the end.
+  return unique
+    .map((e, i) => ({ e, i, t: time(e.at) }))
+    .sort((a, b) => {
+      const an = Number.isNaN(a.t);
+      const bn = Number.isNaN(b.t);
+      if (an && bn) return a.i - b.i;
+      if (an) return 1;
+      if (bn) return -1;
+      return b.t - a.t || b.i - a.i;
+    })
+    .map((x) => x.e);
+}
+
+// ── Actions ───────────────────────────────────────────────────────────────
+export function canRequestReturn(order: StoreOrderView): boolean {
+  return (
+    order.status === 'delivered' &&
+    !order.is_replacement &&
+    !!order.return_window?.eligible
+  );
+}
+
+/** Open (not finished) return requests on this order. */
+export function openReturnCount(order: StoreOrderView): number {
+  return (order.returns ?? []).filter((r) => r.status === 'requested' || r.status === 'approved' || r.status === 'received').length;
+}
+
+export function canRate(order: StoreOrderView): boolean {
+  return order.status === 'delivered' && !order.feedback;
+}
+
+/** Customer-facing sentence for a refund in progress, with real amounts. */
+export function refundLine(order: StoreOrderView, money: (paise: number) => string): string | null {
+  const pending = order.refund_pending_paise ?? 0;
+  if (pending > 0) {
+    return `A refund of ${money(pending)} is on its way to your original payment method.`;
+  }
+  if (order.refund_total_paise > 0) {
+    return `${money(order.refund_total_paise)} has been refunded to your original payment method.`;
+  }
+  return null;
+}
+
+/** A link from outside (a courier's tracking page) is opened only when it is http(s). */
+export function safeHttpUrl(url: string | null | undefined): string | null {
+  if (!url) return null;
+  try {
+    const u = new URL(url.trim());
+    return u.protocol === 'https:' || u.protocol === 'http:' ? u.toString() : null;
+  } catch {
+    return null;
+  }
+}

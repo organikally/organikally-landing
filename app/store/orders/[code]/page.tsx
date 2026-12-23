@@ -9,15 +9,19 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
+// ?pay=1 and ?rate=1 are the links in our emails ("Pay again", "Rate your delivery").
 export default async function OrderDetailPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ code: string }>;
+  searchParams: Promise<{ pay?: string | string[]; rate?: string | string[] }>;
 }) {
   const { code } = await params;
+  const { pay, rate } = await searchParams;
   return (
     <RequireCustomer>
-      <OrderDetailView code={code} />
+      <OrderDetailView code={code} autoPay={pay === '1'} rateLink={rate === '1'} />
     </RequireCustomer>
   );
 }
