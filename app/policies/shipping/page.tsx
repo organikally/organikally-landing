@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import PolicyPage from '@/components/policies/PolicyPage';
 
 export const metadata: Metadata = {
@@ -12,7 +13,7 @@ export default function ShippingPolicyPage() {
   return (
     <PolicyPage
       title="Shipping policy"
-      updated="2026-07-11"
+      updated="2026-12-23"
       intro="Everything we ship is packed to order from our fulfilment centre and sent by tracked courier."
       sections={[
         {
@@ -47,7 +48,8 @@ export default function ShippingPolicyPage() {
               </p>
               <p>
                 You’ll receive the courier name, AWB number and a tracking link on your order page
-                once your parcel ships.
+                once your parcel ships, along with the courier’s latest updates as they come in.
+                You can also open the tracking link from your shipping email without signing in.
               </p>
             </>
           ),
@@ -58,8 +60,11 @@ export default function ShippingPolicyPage() {
             <>
               <p>
                 If your parcel arrives damaged, items are missing, or tracking has been stuck for
-                more than 7 days, write to support@organikaly.com with your order number (and
-                photos, for damage). We’ll investigate with the courier and make it right with a
+                more than 7 days, send us a request from your{' '}
+                <Link href="/store/support/" className="font-medium text-forest hover:text-forest-deep">
+                  support page
+                </Link>{' '}
+                (or use “Return or replace an item” on the order, with photos, for damage). We’ll investigate with the courier and make it right with a
                 replacement or refund as per our{' '}
                 <a href="/policies/refunds/" className="font-medium text-forest hover:text-forest-deep">
                   refund policy

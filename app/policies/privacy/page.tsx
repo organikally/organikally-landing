@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
 import PolicyPage from '@/components/policies/PolicyPage';
+import { getLegal } from '@/lib/store/api';
+import { entityLine, supportEmail } from '@/lib/legal';
 
 export const metadata: Metadata = {
   title: 'Privacy Policy',
@@ -7,11 +9,14 @@ export const metadata: Metadata = {
   alternates: { canonical: '/policies/privacy/' },
 };
 
-export default function PrivacyPage() {
+export default async function PrivacyPage() {
+  const legal = await getLegal();
+  const entity = entityLine(legal);
+  const email = supportEmail(legal);
   return (
     <PolicyPage
       title="Privacy policy"
-      updated="2026-07-11"
+      updated="2026-12-23"
       intro="We collect the minimum needed to run a store: your account, your orders, and how the site is used. We don’t sell personal data."
       sections={[
         {
@@ -36,8 +41,17 @@ export default function PrivacyPage() {
                 tracking identifiers.
               </li>
               <li>
-                <strong className="text-ink">Reviews and messages</strong> — reviews you submit and
-                emails you send to support.
+                <strong className="text-ink">Reviews and messages</strong> — reviews you submit,
+                delivery ratings, and the requests and replies you send us through support.
+              </li>
+              <li>
+                <strong className="text-ink">Return photos</strong> — photos you upload to ask for
+                a return or replacement. They are stored privately and shown only to you and our
+                team.
+              </li>
+              <li>
+                <strong className="text-ink">Notification choices</strong> — which app, SMS or
+                WhatsApp updates you switched on. WhatsApp updates are off until you opt in.
               </li>
             </ul>
           ),
@@ -46,9 +60,9 @@ export default function PrivacyPage() {
           heading: 'What we use it for',
           body: (
             <p>
-              Fulfilling and supporting your orders, account access, fraud prevention, legally
-              required records (tax, consumer protection), and — only if you opted in — occasional
-              product emails. We don’t sell or rent personal data to anyone.
+              Fulfilling and supporting your orders (including payment, delivery updates, returns,
+              refunds and GST invoices), account access, fraud prevention, legally required records
+              (tax, consumer protection), and — only if you opted in — occasional product emails. We don’t sell or rent personal data to anyone.
             </p>
           ),
         },
@@ -76,7 +90,8 @@ export default function PrivacyPage() {
           heading: 'Your choices',
           body: (
             <ul className="list-disc space-y-1.5 pl-5">
-              <li>Access, correct or delete your data: email support@organikaly.com.</li>
+              <li>Access, correct or delete your data: write to us through your account’s Help and support page.</li>
+              <li>Choose which app, SMS and WhatsApp updates you get in your account’s Notification settings.</li>
               <li>Marketing emails are strictly opt-in and every one carries an unsubscribe.</li>
               <li>You can browse and fill a cart without an account; sign-in is needed only to pay.</li>
             </ul>
@@ -95,8 +110,8 @@ export default function PrivacyPage() {
           heading: 'Contact',
           body: (
             <p>
-              Data questions and requests: support@organikaly.com. Data fiduciary details: [legal
-              entity name and registered address to be confirmed].
+              Data questions and requests: {email}. Data fiduciary details:{' '}
+              {entity ?? '[legal entity name and registered address to be confirmed]'}.
             </p>
           ),
         },

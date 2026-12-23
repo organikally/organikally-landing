@@ -56,6 +56,13 @@ Legend: 🔴 blocks a real build deliverable · 🟡 needed before launch · �
     this", and "Argemone risk" were **removed** as absolute / unsubstantiated-comparative /
     disparaging-safety claims. A future "tested free of argemone" line needs per-batch lab reports.
 - [ ] 🟡 Business legal name, registered address, customer-care email/phone.
+  - The footer, contact page and terms/privacy pages now read these from the store's business
+    settings (`GET /store/legal`, set in the admin portal under business details: legal name,
+    address, GSTIN, FSSAI, grievance officer, support email and phone). Nothing needs editing in
+    this repo: each detail shows as soon as it is filled in there, and the bracketed placeholder
+    stays for any that is not.
+  - GSTIN and a GST rate plus HSN code on every product are also needed in the admin portal before
+    the server will issue tax invoices for orders.
 
 ## Social proof
 

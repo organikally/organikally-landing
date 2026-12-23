@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
 import PolicyPage from '@/components/policies/PolicyPage';
+import { getLegal } from '@/lib/store/api';
+import { entityLine, gstin, grievanceLine, registeredCity, supportEmail } from '@/lib/legal';
 
 export const metadata: Metadata = {
   title: 'Terms of Service',
@@ -7,7 +9,15 @@ export const metadata: Metadata = {
   alternates: { canonical: '/policies/terms/' },
 };
 
-export default function TermsPage() {
+export default async function TermsPage() {
+  // Seller details come from the store settings; a detail that is not filled in there
+  // keeps its bracketed placeholder.
+  const legal = await getLegal();
+  const entity = entityLine(legal);
+  const gst = gstin(legal);
+  const grievance = grievanceLine(legal);
+  const city = registeredCity(legal);
+  const email = supportEmail(legal);
   return (
     <PolicyPage
       title="Terms of service"
@@ -18,12 +28,22 @@ export default function TermsPage() {
           heading: 'Who we are',
           body: (
             <p>
-              organikaly.com is operated by Organikaly [legal entity name and registered address
-              to be confirmed — see our{' '}
-              <a href="/contact/" className="font-medium text-forest hover:text-forest-deep">
-                contact page
-              </a>
-              ]. FSSAI licence details are displayed in the site footer.
+              {entity ? (
+                <>
+                  organikaly.com is operated by {entity}.
+                  {gst ? ` GSTIN: ${gst}.` : ''}
+                </>
+              ) : (
+                <>
+                  organikaly.com is operated by Organikaly [legal entity name and registered address
+                  to be confirmed — see our{' '}
+                  <a href="/contact/" className="font-medium text-forest hover:text-forest-deep">
+                    contact page
+                  </a>
+                  ]
+                </>
+              )}
+              . FSSAI licence details are displayed in the site footer.
             </p>
           ),
         },
@@ -100,8 +120,14 @@ export default function TermsPage() {
           heading: 'Grievances',
           body: (
             <p>
-              Grievance officer: [name and contact to be appointed — until then, write to
-              support@organikaly.com and your complaint will be acknowledged within 48 hours].
+              {grievance ? (
+                <>Grievance officer: {grievance}. Complaints are acknowledged within 48 hours.</>
+              ) : (
+                <>
+                  Grievance officer: [name and contact to be appointed — until then, write to {email}{' '}
+                  and your complaint will be acknowledged within 48 hours].
+                </>
+              )}
             </p>
           ),
         },
@@ -109,8 +135,8 @@ export default function TermsPage() {
           heading: 'Governing law',
           body: (
             <p>
-              These terms are governed by the laws of India. Courts at [registered city — to be
-              confirmed] have jurisdiction.
+              These terms are governed by the laws of India. Courts at{' '}
+              {city ?? '[registered city — to be confirmed]'} have jurisdiction.
             </p>
           ),
         },

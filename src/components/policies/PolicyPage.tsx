@@ -1,10 +1,12 @@
 import type { ReactNode } from 'react';
 import { formatDate } from '@/lib/format';
+import { getLegal } from '@/lib/store/api';
+import { supportEmail } from '@/lib/legal';
 
 // Shared shell for legal/policy pages: eyebrow, title, effective date, sections.
 export type PolicySection = { heading: string; body: ReactNode };
 
-export default function PolicyPage({
+export default async function PolicyPage({
   eyebrow = 'Store policies',
   title,
   updated,
@@ -17,6 +19,7 @@ export default function PolicyPage({
   intro?: string;
   sections: PolicySection[];
 }) {
+  const email = supportEmail(await getLegal());
   return (
     <article>
       <p className="eyebrow">{eyebrow}</p>
@@ -33,8 +36,8 @@ export default function PolicyPage({
       </div>
       <p className="mt-12 border-t border-line pt-6 text-sm text-ink-faint">
         Questions about this policy? Write to{' '}
-        <a href="mailto:support@organikaly.com" className="font-medium text-forest hover:text-forest-deep">
-          support@organikaly.com
+        <a href={`mailto:${email}`} className="font-medium text-forest hover:text-forest-deep">
+          {email}
         </a>
         .
       </p>

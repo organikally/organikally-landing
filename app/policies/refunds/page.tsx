@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import PolicyPage from '@/components/policies/PolicyPage';
 
 export const metadata: Metadata = {
@@ -12,7 +13,7 @@ export default function RefundPolicyPage() {
   return (
     <PolicyPage
       title="Cancellation & refund policy"
-      updated="2026-07-11"
+      updated="2026-12-23"
       intro="We sell food, so our return rules follow food-safety practice: fair to you, safe for every other kitchen we ship to."
       sections={[
         {
@@ -20,11 +21,19 @@ export default function RefundPolicyPage() {
           body: (
             <>
               <p>
-                You can cancel an order any time before it ships by writing to
-                support@organikaly.com with your order number. Once cancelled, your refund is
-                initiated the same working day.
+                You can cancel an order yourself from your{' '}
+                <Link href="/store/orders/" className="font-medium text-forest hover:text-forest-deep">
+                  orders page
+                </Link>
+                , any time before it ships. If you have not paid, nothing is charged. If you have
+                paid, we start a full refund straight away, and the order shows as cancelled once
+                your bank confirms the refund.
               </p>
-              <p>Orders that have already been dispatched can’t be cancelled mid-way.</p>
+              <p>
+                Orders that have already been dispatched can’t be cancelled mid-way, and free
+                replacement orders can’t be cancelled. If you need help, open a support request from
+                the order page.
+              </p>
             </>
           ),
         },
@@ -50,13 +59,20 @@ export default function RefundPolicyPage() {
           ),
         },
         {
-          heading: 'How to raise an issue',
+          heading: 'How to ask for a return or replacement',
           body: (
-            <p>
-              Email support@organikaly.com within 48 hours of delivery with your order number and
-              clear photos of the product and packaging. We respond within 2 business days and,
-              where a courier claim is needed, keep you updated until it’s resolved.
-            </p>
+            <>
+              <p>
+                Open the delivered order in your account and choose “Return or replace an item”.
+                Pick the items, tell us what went wrong and add clear photos of the product and its
+                packaging (up to 6). The request window is 48 hours from delivery; your order page
+                shows exactly when it closes.
+              </p>
+              <p>
+                We review every request and update you by email. You can follow it, or withdraw it
+                while it is still being reviewed, from your returns page.
+              </p>
+            </>
           ),
         },
         {
@@ -65,8 +81,8 @@ export default function RefundPolicyPage() {
             <>
               <p>
                 Approved refunds go back to your original payment method through our payment
-                partner (Razorpay). Once initiated, banks typically credit the amount in 5–7
-                business days.
+                partner (Razorpay). Once the refund is processed, banks typically credit the amount
+                in 5–7 business days. Your order page shows each refund as started and as processed.
               </p>
               <p>
                 Where you’d prefer a replacement over a refund, we’ll ship one at no extra cost,
@@ -79,9 +95,19 @@ export default function RefundPolicyPage() {
           heading: 'Failed or duplicate payments',
           body: (
             <p>
-              If money was debited but no order was created, the payment gateway auto-reverses it,
-              usually within 5–7 business days. If it doesn’t, write to us with the payment
-              reference and we’ll chase it with Razorpay.
+              If a payment fails, your order stays saved and you can pay for it again from the
+              order page. If money was debited but no order was created, the payment gateway
+              auto-reverses it, usually within 5–7 business days. If it doesn’t, open a support
+              request with the payment reference and we’ll chase it with Razorpay.
+            </p>
+          ),
+        },
+        {
+          heading: 'Invoices and credit notes',
+          body: (
+            <p>
+              Your GST invoice appears on the order page once your order is packed, and any
+              refund after that comes with a credit note.
             </p>
           ),
         },

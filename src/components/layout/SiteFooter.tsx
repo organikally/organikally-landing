@@ -1,6 +1,8 @@
 import { Instagram, Facebook, Youtube } from 'lucide-react';
 import { site, footerNav } from '@/lib/site';
 import GoldStrip from '@/components/ui/GoldStrip';
+import { getLegal } from '@/lib/store/api';
+import { entityLine, gstin, licenceLine, supportEmail, supportPhone } from '@/lib/legal';
 
 const year = 2026;
 
@@ -10,7 +12,14 @@ const footerColumns = [
   { heading: 'Know Us Better', items: footerNav.knowUs },
 ] as const;
 
-export default function SiteFooter() {
+export default async function SiteFooter() {
+  // Seller details come from the store settings. Anything not filled in there is null,
+  // and the footer then keeps its placeholder.
+  const legal = await getLegal();
+  const entity = entityLine(legal);
+  const gst = gstin(legal);
+  const email = supportEmail(legal);
+  const phone = supportPhone(legal);
   return (
     <footer className="relative z-10 bg-forest-deep text-cream">
       {/* Gold section-foot accent, the reference's signature strip, full-bleed at the top. */}
@@ -79,15 +88,27 @@ export default function SiteFooter() {
         </div>
 
         <div className="flex flex-col gap-4 py-7 text-sm text-cream/60 md:flex-row md:items-center md:justify-between">
-          <p>
-            {site.fssaiLicence} · © {year} Organikaly. All rights reserved.
-          </p>
+          <div className="space-y-1">
+            <p>
+              {licenceLine(legal, site.fssaiLicence)} · © {year} Organikaly. All rights reserved.
+            </p>
+            {(entity || gst) && (
+              <p className="max-w-2xl text-cream/50">
+                {entity}
+                {entity && gst ? ' · ' : ''}
+                {gst ? `GSTIN ${gst}` : ''}
+              </p>
+            )}
+          </div>
           <nav aria-label="Legal" className="flex flex-wrap gap-x-5 gap-y-2">
             <a href="/policies/shipping/" className="transition hover:text-yellow">Shipping</a>
             <a href="/policies/refunds/" className="transition hover:text-yellow">Refunds</a>
             <a href="/policies/terms/" className="transition hover:text-yellow">Terms</a>
             <a href="/policies/privacy/" className="transition hover:text-yellow">Privacy</a>
-            <a href={`mailto:${site.email}`} className="transition hover:text-yellow">{site.email}</a>
+            {phone && (
+              <a href={`tel:${phone.replace(/[^+\d]/g, '')}`} className="transition hover:text-yellow">{phone}</a>
+            )}
+            <a href={`mailto:${email}`} className="transition hover:text-yellow">{email}</a>
           </nav>
         </div>
       </div>

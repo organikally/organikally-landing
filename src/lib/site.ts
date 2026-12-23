@@ -48,7 +48,8 @@ export const footerNav = {
   account: [
     { label: 'Wholesale Club', href: '/wholesale/' },
     { label: 'Cart', href: '/store/cart/' },
-    { label: 'Wishlist', href: '/store/account/' },
+    { label: 'My Account', href: '/store/account/' },
+    { label: 'My Orders', href: '/store/orders/' },
     { label: 'Download App', href: '/download/' },
   ],
   quickLinks: [
@@ -57,7 +58,8 @@ export const footerNav = {
     { label: 'Journal', href: '/journal/' },
     { label: 'Career With Us', href: '/careers/' },
     { label: 'FAQs', href: '/faqs/' },
-    { label: 'Track Order', href: '/store/orders/' },
+    { label: 'Track Order', href: '/store/track/' },
+    { label: 'Returns & Support', href: '/store/support/' },
     { label: 'Contact Us', href: '/contact/' },
   ],
   knowUs: [

@@ -19,6 +19,7 @@ import type {
   ReviewsPage,
   MembershipPlan,
   MembershipView,
+  LegalDetails,
 } from './types';
 
 // Server-only base (e.g. https://api.organikaly.com/api/v1). Falls back to the
@@ -243,4 +244,14 @@ export async function getMembershipPlan(): Promise<MembershipPlan> {
     null,
   );
   return view?.plan ?? DEFAULT_MEMBERSHIP_PLAN;
+}
+
+/**
+ * The seller's legal and contact details (GET /store/legal) for the footer, contact and
+ * policy pages. Refreshed every 5 minutes. Returns null when the server cannot be
+ * reached or answers badly, and each missing field is null too: callers then keep their
+ * placeholder text.
+ */
+export function getLegal(): Promise<LegalDetails | null> {
+  return getJson<LegalDetails | null>('/store/legal', { next: { revalidate: 300 } }, null);
 }
