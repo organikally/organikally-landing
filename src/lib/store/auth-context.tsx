@@ -13,7 +13,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { storeApi, TOKEN_KEY, CUSTOMER_KEY } from './client';
+import { storeApi, TOKEN_KEY, CUSTOMER_KEY, SESSION_EXPIRED_EVENT } from './client';
 import type { Customer } from './types';
 
 type AuthContextValue = {
@@ -21,6 +21,8 @@ type AuthContextValue = {
   token: string | null;
   isAuthed: boolean;
   ready: boolean;
+  /** True after the server refused our token (as opposed to the shopper signing out). */
+  sessionExpired: boolean;
   login: (email: string, password: string) => Promise<void>;
   signup: (input: {
     name: string;
@@ -40,6 +42,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [customer, setCustomerState] = useState<Customer | null>(null);
   const [token, setToken] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
+  const [sessionExpired, setSessionExpired] = useState(false);
+
+  // The server refused our token on some call: the session is over. Screens that need
+  // a customer then send the visitor to sign in and back (see RequireCustomer).
+  useEffect(() => {
+    const onExpired = () => {
+      setToken(null);
+      setCustomerState(null);
+      setSessionExpired(true);
+    };
+    window.addEventListener(SESSION_EXPIRED_EVENT, onExpired);
+    return () => window.removeEventListener(SESSION_EXPIRED_EVENT, onExpired);
+  }, []);
 
   // Hydrate from localStorage once on mount.
   useEffect(() => {
@@ -78,6 +93,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const res = await storeApi.login({ email, password });
       setToken(res.access_token);
       setCustomerState(res.customer);
+      setSessionExpired(false);
       persist(res.access_token, res.customer);
     },
     [persist],
@@ -136,13 +152,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       token,
       isAuthed: !!token,
       ready,
+      sessionExpired,
       login,
       signup,
       logout,
       refresh,
       setCustomer,
     }),
-    [customer, token, ready, login, signup, logout, refresh, setCustomer],
+    [customer, token, ready, sessionExpired, login, signup, logout, refresh, setCustomer],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

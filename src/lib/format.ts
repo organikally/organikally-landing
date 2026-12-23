@@ -1,5 +1,9 @@
+// Accepts a plain date ("2026-07-11") or a full timestamp ("2026-07-11T09:30:00+00:00").
+// Anything that is not a date gives "" instead of "Invalid Date".
 export function formatDate(iso: string): string {
-  const d = new Date(`${iso}T00:00:00`);
+  if (!iso) return '';
+  const d = /^\d{4}-\d{2}-\d{2}$/.test(iso) ? new Date(`${iso}T00:00:00`) : new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
   return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
 }
 
@@ -29,7 +33,9 @@ export function formatRupees(rupees: number): string {
 }
 
 export function formatDateTime(iso: string): string {
+  if (!iso) return '';
   const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
   return d.toLocaleString('en-IN', {
     day: 'numeric',
     month: 'short',

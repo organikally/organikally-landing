@@ -237,26 +237,11 @@ export type ShippingQuote = {
 
 export type Serviceability = { pincode: string; serviceable: boolean };
 
-// §5.5 checkout response
+// §5.5 checkout response. `razorpay.order_id` is null for a free order (total 0):
+// there is nothing to pay, so the payment window must not open.
 export type CheckoutResponse = {
-  store_order: {
-    id: string;
-    code: string;
-    status: StoreOrderStatus;
-    total_paise: number;
-    total: number;
-    currency: string;
-    items: StoreOrderLineItem[];
-  };
-  razorpay: {
-    key_id: string;
-    order_id: string;
-    amount: number;
-    currency: string;
-    name: string;
-    description: string;
-    prefill: { name: string; email: string; contact: string };
-  };
+  store_order: StoreOrderView;
+  razorpay: (Omit<RazorpayBlock, 'order_id'> & { order_id: string | null }) | null;
 };
 
 export type StoreOrderLineItem = {
@@ -271,6 +256,15 @@ export type StoreOrderLineItem = {
   line_total_paise: number;
 };
 
+export type CourierStage =
+  | 'picked_up'
+  | 'in_transit'
+  | 'out_for_delivery'
+  | 'delivered'
+  | 'undelivered'
+  | 'rto'
+  | 'cancelled';
+
 // §5.6 StoreOrderView
 export type StoreShipmentView = {
   status: ShipmentStatus;
@@ -280,6 +274,33 @@ export type StoreShipmentView = {
   shipped_at?: string | null;
   delivered_at?: string | null;
   returned_at?: string | null;
+  tracking_status?: string | null;
+  tracking_stage?: CourierStage | null;
+  last_tracking_at?: string | null;
+};
+
+export type OrderEvent = {
+  kind: 'status' | 'tracking' | 'refund';
+  status: string | null;
+  at: string | null;
+  title: string;
+  detail?: string | null;
+};
+
+export type ReturnWindow = {
+  eligible: boolean;
+  reason: string | null;
+  closes_at: string | null;
+  window_hours: number;
+};
+
+export type DeliveryFeedback = {
+  id: string;
+  order_id: string;
+  order_code: string;
+  rating: number;
+  comment?: string | null;
+  created_at: string;
 };
 
 export type StoreOrderView = {
@@ -292,6 +313,11 @@ export type StoreOrderView = {
   subtotal: number;
   coupon_code?: string | null;
   coupon_discount_paise: number;
+  is_member_order?: boolean;
+  member_discount_paise?: number;
+  coin_discount_paise?: number;
+  coins_redeemed?: number;
+  coins_earned?: number;
   shipping_fee_paise: number;
   total_paise: number;
   total: number;
@@ -299,8 +325,172 @@ export type StoreOrderView = {
   shipping_address: Address;
   shipment: StoreShipmentView;
   refund_total_paise: number;
+  refund_pending_paise?: number;
+  cancel_requested?: boolean;
+  timeline?: { status: string; at: string | null }[];
+  events?: OrderEvent[];
+  can_cancel?: boolean;
+  can_pay?: boolean;
+  is_replacement?: boolean;
+  has_invoice?: boolean;
+  invoice_number?: string | null;
   created_at: string;
   paid_at?: string | null;
+  // Only on GET /store/orders/{code}:
+  returns?: ReturnView[];
+  return_window?: ReturnWindow;
+  feedback?: DeliveryFeedback | null;
+};
+
+// POST /store/orders/{code}/pay
+export type PayResponse = {
+  status: 'payable' | 'paid';
+  store_order: StoreOrderView;
+  razorpay: RazorpayBlock | null;
+};
+
+// ── Returns and replacements ─────────────────────────────────────────────
+export type ReturnKind = 'return' | 'replacement';
+export type ReturnReason = 'damaged' | 'leaking' | 'wrong_item' | 'expired' | 'defective';
+export type ReturnStatus =
+  | 'requested'
+  | 'approved'
+  | 'rejected'
+  | 'received'
+  | 'refunded'
+  | 'replaced'
+  | 'cancelled';
+
+export type ReturnView = {
+  id: string;
+  code: string;
+  order_id: string;
+  order_code: string;
+  kind: ReturnKind;
+  reason: ReturnReason;
+  note?: string | null;
+  status: ReturnStatus;
+  lines: {
+    sku_id: string;
+    store_product_id?: string;
+    name: string;
+    qty: number;
+    unit_price_paise: number;
+    refunded_qty: number;
+    replaced_qty: number;
+  }[];
+  photo_count: number;
+  photo_urls: string[];
+  rejection_reason?: string | null;
+  refunded_paise: number;
+  refund_pending_paise: number;
+  replacement_order_code?: string | null;
+  pickup_courier?: string | null;
+  pickup_awb?: string | null;
+  timeline: { status: string; at: string | null }[];
+  created_at: string;
+  updated_at: string;
+};
+
+export type ReturnOptions = {
+  eligible: boolean;
+  reason: string | null;
+  window_hours: number;
+  closes_at: string | null;
+  reasons: ReturnReason[];
+  photos_required: boolean;
+  lines: { sku_id: string; name: string; qty: number; returnable_qty: number }[];
+};
+
+export type UploadedPhoto = { key: string; content_type: string; size: number };
+
+// ── Support tickets ──────────────────────────────────────────────────────
+export type TicketCategory =
+  | 'order'
+  | 'payment'
+  | 'delivery'
+  | 'product'
+  | 'return_refund'
+  | 'account'
+  | 'other';
+export type TicketStatus = 'open' | 'awaiting_customer' | 'resolved' | 'closed';
+
+export type TicketMessage = {
+  id: string;
+  author: 'customer' | 'staff';
+  body: string;
+  at: string;
+};
+
+export type TicketSummary = {
+  id: string;
+  code: string;
+  subject: string;
+  category: TicketCategory;
+  order_code?: string | null;
+  status: TicketStatus;
+  customer_unread: boolean;
+  message_count: number;
+  last_message: { author: 'customer' | 'staff'; at: string; preview: string } | null;
+  created_at: string;
+  updated_at: string;
+  resolved_at?: string | null;
+};
+
+export type TicketView = Omit<TicketSummary, 'last_message'> & { messages: TicketMessage[] };
+
+// ── Invoices ─────────────────────────────────────────────────────────────
+export type OrderDocument = {
+  id: string;
+  kind: 'invoice' | 'credit_note';
+  number: string;
+  order_id: string;
+  order_code: string;
+  issued_at: string;
+  total_paise: number;
+  taxable_paise: number;
+  tax_paise: number;
+  ref_invoice_number?: string | null;
+  reason?: string | null;
+  url: string;
+  expires_at: string;
+};
+
+// ── Seller details (GET /store/legal). null = not filled in: keep the placeholder.
+export type LegalDetails = {
+  legal_name: string | null;
+  trade_name: string | null;
+  address: {
+    line1: string | null;
+    line2: string | null;
+    city: string | null;
+    state: string | null;
+    state_code: string | null;
+    pincode: string | null;
+    formatted: string | null;
+  };
+  gstin: string | null;
+  fssai: string | null;
+  grievance_officer: {
+    name: string | null;
+    designation: string | null;
+    email: string | null;
+    phone: string | null;
+  };
+  support_email: string | null;
+  support_phone: string | null;
+  complete: boolean;
+  missing: string[];
+};
+
+export type NotificationPrefs = {
+  order_updates: boolean;
+  membership: boolean;
+  promotions: boolean;
+  back_in_stock: boolean;
+  cart_reminders: boolean;
+  sms_updates: boolean;
+  whatsapp_updates: boolean;
 };
 
 // ── Organikaly Club membership & Organikaly Coins wallet ────────────────────

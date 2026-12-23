@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { Loader2 } from 'lucide-react';
 import { useAuth } from '@/lib/store/auth-context';
 import { ApiError } from '@/lib/store/client';
+import { safeNext } from '@/lib/store/safe-next';
 
 const FIELD =
   'w-full rounded-chip border border-line bg-paper px-4 py-2.5 text-ink outline-none transition focus:border-yellow-deep';
@@ -14,7 +15,8 @@ export default function LoginForm() {
   const { login, isAuthed, ready } = useAuth();
   const router = useRouter();
   const params = useSearchParams();
-  const next = params.get('next') || '/store/account/';
+  const next = safeNext(params.get('next'));
+  const expired = params.get('expired') === '1';
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -44,6 +46,12 @@ export default function LoginForm() {
     <div className="mx-auto max-w-md px-5 py-16 md:py-24">
       <h1 className="t-title font-semibold text-ink">Welcome back</h1>
       <p className="mt-2 text-ink-muted">Sign in to check out and track your orders.</p>
+
+      {expired && (
+        <p className="mt-6 rounded-chip bg-yellow/15 px-3 py-2 text-sm text-ink" role="status">
+          Your session ended, so please sign in again. You will come back to where you were.
+        </p>
+      )}
 
       <form onSubmit={submit} className="mt-8 flex flex-col gap-4">
         <div>

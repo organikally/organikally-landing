@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { Loader2, Check } from 'lucide-react';
 import { useAuth } from '@/lib/store/auth-context';
 import { ApiError } from '@/lib/store/client';
+import { safeNext } from '@/lib/store/safe-next';
 
 const FIELD =
   'w-full rounded-chip border border-line bg-paper px-4 py-2.5 text-ink outline-none transition focus:border-yellow-deep';
@@ -25,7 +26,7 @@ export default function SignupForm() {
   const { signup, isAuthed, ready } = useAuth();
   const router = useRouter();
   const params = useSearchParams();
-  const next = params.get('next') || '/store/account/';
+  const next = safeNext(params.get('next'));
 
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
