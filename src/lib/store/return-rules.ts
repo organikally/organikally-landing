@@ -8,12 +8,21 @@ import type {
   TicketCategory,
   TicketStatus,
 } from './types';
+import { LIMITS } from './limits.ts';
+
+/**
+ * Support and return emails go only to an address the customer has verified; the same
+ * replies always show on the site. `verified` is false only when the server said so.
+ */
+export function emailRepliesReach(customer: { email_verified?: boolean } | null | undefined): boolean {
+  return customer?.email_verified !== false;
+}
 
 export const MAX_PHOTOS = 6;
 export const MAX_PHOTO_BYTES = 8 * 1024 * 1024;
-export const MAX_NOTE = 1000;
-export const MAX_SUBJECT = 160;
-export const MAX_TICKET_BODY = 4000;
+export const MAX_NOTE = LIMITS.returnNote;
+export const MAX_SUBJECT = LIMITS.ticketSubject;
+export const MAX_TICKET_BODY = LIMITS.ticketBody;
 
 export const REASON_LABELS: Record<ReturnReason, string> = {
   damaged: 'Arrived damaged',

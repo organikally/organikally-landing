@@ -7,6 +7,7 @@ import { Loader2, Check } from 'lucide-react';
 import { useAuth } from '@/lib/store/auth-context';
 import { ApiError } from '@/lib/store/client';
 import { safeNext } from '@/lib/store/safe-next';
+import { LIMITS } from '@/lib/store/limits';
 
 const FIELD =
   'w-full rounded-chip border border-line bg-paper px-4 py-2.5 text-ink outline-none transition focus:border-yellow-deep';
@@ -104,6 +105,7 @@ export default function SignupForm() {
             type="text"
             autoComplete="name"
             required
+            maxLength={LIMITS.name}
             value={name}
             onChange={(e) => setName(e.target.value)}
             className={FIELD}
@@ -131,6 +133,7 @@ export default function SignupForm() {
             id="phone"
             type="tel"
             autoComplete="tel"
+            maxLength={LIMITS.phone}
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
             className={FIELD}
@@ -145,6 +148,7 @@ export default function SignupForm() {
             type="password"
             autoComplete="new-password"
             required
+            maxLength={LIMITS.password}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             className={FIELD}

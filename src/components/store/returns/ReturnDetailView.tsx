@@ -4,7 +4,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, ImageOff } from 'lucide-react';
 import { ApiError, errorMessage, storeApi } from '@/lib/store/client';
-import { KIND_LABELS, REASON_LABELS, RETURN_STATUS, canWithdrawReturn } from '@/lib/store/return-rules';
+import { useAuth } from '@/lib/store/auth-context';
+import { KIND_LABELS, REASON_LABELS, RETURN_STATUS, canWithdrawReturn, emailRepliesReach } from '@/lib/store/return-rules';
 import { formatDateTime, formatPaise } from '@/lib/format';
 import ConfirmDialog from '@/components/store/ui/ConfirmDialog';
 import { ErrorPanel, LoadingBlock, Notice, Pill } from '@/components/store/ui/Notice';
@@ -12,12 +13,20 @@ import { BTN_SECONDARY, CARD, PAGE } from '@/components/store/ui/styles';
 import type { ReturnView } from '@/lib/store/types';
 
 export default function ReturnDetailView({ code, justSent }: { code: string; justSent: boolean }) {
+  const { customer } = useAuth();
   const [ret, setRet] = useState<ReturnView | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [staleError, setStaleError] = useState<string | null>(null);
   const [flash, setFlash] = useState<{ tone: 'info' | 'success' | 'error'; text: string } | null>(
-    justSent ? { tone: 'success', text: 'Your request has been sent. We will review it and keep you posted by email.' } : null,
+    justSent
+      ? {
+          tone: 'success',
+          text: emailRepliesReach(customer)
+            ? 'Your request has been sent. We will review it and keep you posted by email.'
+            : 'Your request has been sent. We will review it and show every update on this page. Verify your email on your account page to get updates by email too.',
+        }
+      : null,
   );
   const [confirm, setConfirm] = useState(false);
   const [busy, setBusy] = useState(false);

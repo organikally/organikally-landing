@@ -5,7 +5,7 @@ import OrderStatusPill from '@/components/store/OrderStatusPill';
 import { safeHttpUrl } from '@/lib/store/order-state';
 import type { StoreOrderView } from '@/lib/store/types';
 
-export function OrderItems({ order }: { order: StoreOrderView }) {
+export function OrderItems({ order }: { order: Pick<StoreOrderView, 'items'> }) {
   return (
     <ul className="divide-y divide-line border-y border-line">
       {order.items.map((it) => (
@@ -32,7 +32,7 @@ export function OrderItems({ order }: { order: StoreOrderView }) {
   );
 }
 
-export function ShipmentCard({ order }: { order: StoreOrderView }) {
+export function ShipmentCard({ order }: { order: Pick<StoreOrderView, 'shipment'> }) {
   const s = order.shipment;
   const link = safeHttpUrl(s.tracking_url);
   if (!s.courier && !s.awb && !link && !s.tracking_status) return null;

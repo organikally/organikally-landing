@@ -342,6 +342,25 @@ export type StoreOrderView = {
   feedback?: DeliveryFeedback | null;
 };
 
+// GET /store/orders/track?token=: the view behind the shareable tracking link. The server
+// leaves out all money (totals, discounts, coupon, coins, refunds) and the account actions
+// (cancel, pay, invoice), and cuts the address to a first name, a masked phone and the
+// city. Only what is listed here can be relied on.
+export type PublicTrackOrder = Pick<
+  StoreOrderView,
+  | 'id'
+  | 'code'
+  | 'status'
+  | 'payment_status'
+  | 'items'
+  | 'shipping_address'
+  | 'shipment'
+  | 'timeline'
+  | 'events'
+  | 'cancel_requested'
+  | 'created_at'
+>;
+
 // POST /store/orders/{code}/pay
 export type PayResponse = {
   status: 'payable' | 'paid';

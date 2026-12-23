@@ -1,9 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  ORDER_FILTERS,
   canRate,
   canRequestReturn,
   confirmationState,
+  orderFilterFrom,
   pollDelayMs,
   progressSteps,
   refundLine,
@@ -158,4 +160,27 @@ test('only http and https links are opened', () => {
   assert.equal(safeHttpUrl('data:text/html,hi'), null);
   assert.equal(safeHttpUrl('not a url'), null);
   assert.equal(safeHttpUrl(null), null);
+});
+
+test('the "Awaiting payment" filter asks for the server\'s whole group, not one status', () => {
+  const f = ORDER_FILTERS.find((x) => x.label === 'Awaiting payment');
+  assert.equal(f?.key, 'awaiting_payment');
+});
+
+test('a filter in the address is used only when it is one we offer', () => {
+  assert.equal(orderFilterFrom('awaiting_payment'), 'awaiting_payment');
+  assert.equal(orderFilterFrom('shipped'), 'shipped');
+  assert.equal(orderFilterFrom('banana'), '');
+  assert.equal(orderFilterFrom(undefined), '');
+  assert.equal(orderFilterFrom(null), '');
+});
+
+test('the progress strip and timeline work from the cut-down tracking view', () => {
+  const tracked = {
+    status: 'shipped' as const,
+    events: [{ kind: 'status' as const, status: 'shipped', at: '2026-12-23T10:00:00+00:00', title: 'Shipped', detail: null }],
+    timeline: [{ status: 'shipped', at: '2026-12-23T10:00:00+00:00' }],
+  };
+  assert.equal(progressSteps(tracked)?.[3]?.state, 'current');
+  assert.equal(timelineItems(tracked)[0]?.title, 'Shipped');
 });

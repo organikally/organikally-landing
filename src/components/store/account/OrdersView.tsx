@@ -8,20 +8,13 @@ import { formatPaise, formatDateTime } from '@/lib/format';
 import OrderStatusPill from '@/components/store/OrderStatusPill';
 import { ErrorPanel, LoadingBlock, Notice } from '@/components/store/ui/Notice';
 import { BTN_SECONDARY, PAGE } from '@/components/store/ui/styles';
+import { ORDER_FILTERS, orderFilterFrom } from '@/lib/store/order-state';
 import type { StoreOrderView } from '@/lib/store/types';
 
 const PAGE_SIZE = 20;
 
-const FILTERS = [
-  { key: '', label: 'All' },
-  { key: 'pending_payment', label: 'Awaiting payment' },
-  { key: 'shipped', label: 'Shipped' },
-  { key: 'delivered', label: 'Delivered' },
-  { key: 'cancelled', label: 'Cancelled' },
-] as const;
-
-export default function OrdersView() {
-  const [filter, setFilter] = useState<string>('');
+export default function OrdersView({ initialFilter = '' }: { initialFilter?: string }) {
+  const [filter, setFilter] = useState<string>(orderFilterFrom(initialFilter));
   const [orders, setOrders] = useState<StoreOrderView[]>([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
@@ -91,7 +84,7 @@ export default function OrdersView() {
 
       <div className="-mx-5 mt-6 overflow-x-auto px-5 md:mx-0 md:px-0" role="tablist" aria-label="Filter orders">
         <div className="flex gap-2 pb-1">
-          {FILTERS.map((f) => (
+          {ORDER_FILTERS.map((f) => (
             <button
               key={f.key}
               type="button"

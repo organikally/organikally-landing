@@ -4,7 +4,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { ChevronRight, LifeBuoy, Loader2, Plus } from 'lucide-react';
 import { errorMessage, storeApi } from '@/lib/store/client';
-import { TICKET_STATUS } from '@/lib/store/return-rules';
+import { useAuth } from '@/lib/store/auth-context';
+import { TICKET_STATUS, emailRepliesReach } from '@/lib/store/return-rules';
 import { formatDateTime } from '@/lib/format';
 import { ErrorPanel, LoadingBlock, Notice, Pill } from '@/components/store/ui/Notice';
 import { BTN_PRIMARY, BTN_SECONDARY, PAGE } from '@/components/store/ui/styles';
@@ -13,6 +14,7 @@ import type { TicketSummary } from '@/lib/store/types';
 const PAGE_SIZE = 20;
 
 export default function TicketsListView() {
+  const { customer } = useAuth();
   const [items, setItems] = useState<TicketSummary[]>([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
@@ -90,7 +92,7 @@ export default function TicketsListView() {
           <LifeBuoy className="mx-auto h-10 w-10 text-ink-faint" strokeWidth={1.3} aria-hidden="true" />
           <p className="mt-4 font-display text-xl text-ink">No requests yet</p>
           <p className="mx-auto mt-2 max-w-sm text-ink-muted">
-            Question about an order, a payment or a product? Send us a message and we will reply here and by email.
+            Question about an order, a payment or a product? Send us a message and we will reply here{emailRepliesReach(customer) ? ' and by email' : ''}.
           </p>
         </div>
       ) : (

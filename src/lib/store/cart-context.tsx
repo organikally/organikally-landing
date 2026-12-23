@@ -18,6 +18,7 @@ import {
   type ReactNode,
 } from 'react';
 import { storeApi, ApiError, GUEST_CART_KEY } from './client';
+import { LIMITS } from './limits';
 import { useAuth } from './auth-context';
 import type { CartNotice, CartView, GuestCartLine } from './types';
 
@@ -93,7 +94,8 @@ function writeGuestCart(lines: GuestCartLine[]) {
 }
 
 function clampQty(qty: number, line: { sellable_qty: number; max_qty_per_order?: number | null }) {
-  const cap = line.max_qty_per_order ?? Infinity;
+  // The server refuses more than 1000 of one product, whatever the stock says.
+  const cap = Math.min(line.max_qty_per_order ?? Infinity, LIMITS.qty);
   const max = Math.min(line.sellable_qty > 0 ? line.sellable_qty : 0, cap);
   return Math.max(0, Math.min(qty, max));
 }

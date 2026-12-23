@@ -5,6 +5,10 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Loader2, LifeBuoy } from 'lucide-react';
 import { ApiError, errorMessage, storeApi } from '@/lib/store/client';
+import { useAuth } from '@/lib/store/auth-context';
+import { emailRepliesReach } from '@/lib/store/return-rules';
+import { LIMITS } from '@/lib/store/limits';
+import { isNewOrderNeededMessage } from '@/lib/store/errors';
 import { useOrder } from '@/lib/store/use-order';
 import { usePayment } from '@/lib/store/use-payment';
 import { outcomeNotice, type OutcomeNotice } from '@/lib/store/payment-flow';
@@ -21,7 +25,12 @@ import { ErrorPanel, LoadingBlock, Notice } from '@/components/store/ui/Notice';
 import { BTN_PRIMARY, BTN_SECONDARY, FIELD, PAGE } from '@/components/store/ui/styles';
 import type { DeliveryFeedback } from '@/lib/store/types';
 
-type Flash = { tone: 'info' | 'warn' | 'error' | 'success'; text: string };
+type Flash = {
+  tone: 'info' | 'warn' | 'error' | 'success';
+  text: string;
+  /** The next step, when the sentence alone leaves the customer stuck. */
+  link?: { href: string; label: string };
+};
 
 export default function OrderDetailView({
   code,
@@ -35,6 +44,7 @@ export default function OrderDetailView({
   rateLink?: boolean;
 }) {
   const router = useRouter();
+  const { customer } = useAuth();
   const { order, loading, error, staleError, reload, setOrder } = useOrder(code);
   const { busy: paying, payExisting } = usePayment();
   const [flash, setFlash] = useState<Flash | null>(null);
@@ -72,7 +82,13 @@ export default function OrderDetailView({
     } catch (err) {
       // 409 means the order changed since this page loaded (cancelled, paid, out of
       // stock): show the server's sentence and the order as it really is now.
-      setFlash({ tone: 'error', text: errorMessage(err, 'We could not start the payment. Please try again.') });
+      const text = errorMessage(err, 'We could not start the payment. Please try again.');
+      setFlash({
+        tone: 'error',
+        text,
+        // "Place a new order" is only useful with a way to do it.
+        link: isNewOrderNeededMessage(text) ? { href: '/store/', label: 'Browse the shop' } : undefined,
+      });
       if (err instanceof ApiError) await reload();
     }
   }, [code, goToConfirmation, payExisting, reload]);
@@ -126,6 +142,12 @@ export default function OrderDetailView({
         setCancelOpen(false);
         setFlash({ tone: 'error', text: err.message });
         await reload();
+      } else if (err instanceof ApiError && err.status === 502) {
+        // We could not start the refund, or its answer was lost. Either way the order may
+        // have moved on, so show it as it is now with the server's sentence above it.
+        setCancelOpen(false);
+        setFlash({ tone: 'warn', text: err.message });
+        await reload();
       } else {
         setCancelError(errorMessage(err, 'We could not cancel the order. Please try again.'));
       }
@@ -178,7 +200,16 @@ export default function OrderDetailView({
       <p className="mt-1 text-sm text-ink-faint">Placed {formatDateTime(order.created_at)}</p>
 
       <div className="mt-6 space-y-3" aria-live="polite">
-        {flash && <Notice tone={flash.tone}>{flash.text}</Notice>}
+        {flash && (
+          <Notice tone={flash.tone}>
+            <p>{flash.text}</p>
+            {flash.link && (
+              <Link href={flash.link.href} className="mt-1 inline-block font-semibold underline">
+                {flash.link.label}
+              </Link>
+            )}
+          </Notice>
+        )}
         {staleError && (
           <Notice tone="warn">
             We could not refresh this order ({staleError}). What you see may be slightly out of date.{' '}
@@ -253,7 +284,9 @@ export default function OrderDetailView({
             <h2 className="font-semibold text-ink">Need help?</h2>
             <p className="mt-1 text-sm text-ink-muted">
               {lifecycle
-                ? 'Ask us about this order and we will reply by email and here.'
+                ? emailRepliesReach(customer)
+                  ? 'Ask us about this order and we will reply by email and here.'
+                  : 'Ask us about this order and we will reply here. Verify your email on your account page to get replies by email too.'
                 : 'Ask us about this order and we will reply by email.'}
             </p>
             <div className="mt-3 flex flex-wrap gap-3">
@@ -310,7 +343,7 @@ export default function OrderDetailView({
           <textarea
             id="cancel-reason"
             rows={2}
-            maxLength={300}
+            maxLength={LIMITS.cancelReason}
             value={cancelReason}
             onChange={(e) => setCancelReason(e.target.value)}
             className={`${FIELD} mt-1.5 resize-none`}

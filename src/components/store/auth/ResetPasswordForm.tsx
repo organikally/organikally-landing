@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { Loader2, Check } from 'lucide-react';
 import { storeApi, ApiError } from '@/lib/store/client';
+import { LIMITS } from '@/lib/store/limits';
 
 const FIELD =
   'w-full rounded-chip border border-line bg-paper px-4 py-2.5 text-ink outline-none transition focus:border-yellow-deep';
@@ -78,6 +79,7 @@ export default function ResetPasswordForm() {
             type="password"
             autoComplete="new-password"
             required
+            maxLength={LIMITS.password}
             value={pw}
             onChange={(e) => setPw(e.target.value)}
             className={FIELD}

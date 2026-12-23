@@ -12,12 +12,15 @@ import { loadRazorpay } from '@/lib/store/razorpay';
 import { outcomeNotice, type OutcomeNotice } from '@/lib/store/payment-flow';
 import { needsPayment, supportsLifecycle } from '@/lib/store/order-state';
 import {
+  ATTEMPT_STORAGE_KEY,
   attemptKey,
   checkoutFingerprint,
   forgetAttempt,
   isStaleKeyMessage,
   type KeyValueStorage,
 } from '@/lib/store/checkout-attempt';
+import { isNewOrderNeededMessage, isTooManyUnpaidMessage } from '@/lib/store/errors';
+import { LIMITS } from '@/lib/store/limits';
 import { formatPaise } from '@/lib/format';
 import { FIELD } from '@/components/store/ui/styles';
 import { Notice } from '@/components/store/ui/Notice';
@@ -41,6 +44,19 @@ function attemptStorage(): KeyValueStorage | null {
   } catch {
     return null;
   }
+}
+
+const UNPAID_ORDERS_HREF = '/store/orders/?filter=awaiting_payment';
+
+// Checkout is refused while five unpaid orders are open: the way out is to pay for one or
+// cancel one, so the sentence comes with the link to them.
+function UnpaidOrdersLink({ message }: { message: string | null }) {
+  if (!message || !isTooManyUnpaidMessage(message)) return null;
+  return (
+    <Link href={UNPAID_ORDERS_HREF} className="mt-2 inline-block font-semibold underline">
+      See my unpaid orders
+    </Link>
+  );
 }
 
 const sameAddress = (a: Address, b: Address) =>
@@ -67,6 +83,9 @@ export default function CheckoutView() {
   const [form, setForm] = useState<Address>(EMPTY_ADDRESS);
   const [saveAddress, setSaveAddress] = useState(true);
   const usingNew = selectedId === '' || addresses.length === 0;
+  // The account keeps at most 20 addresses; past that the order still goes ahead, the
+  // address is just not saved.
+  const addressBookFull = addresses.length >= LIMITS.savedAddresses;
 
   const [quote, setQuote] = useState<ShippingQuote | null>(null);
   const [quoting, setQuoting] = useState(false);
@@ -80,6 +99,12 @@ export default function CheckoutView() {
   const working = placing || paying;
   const placingRef = useRef(false); // blocks a second click before React re-renders
   const savedAddressFor = useRef<string | null>(null); // an address is saved once per distinct address
+
+  // A checkout key left in this tab means an order may have been placed and its cart emptied.
+  const [hadAttempt, setHadAttempt] = useState(false);
+  useEffect(() => {
+    setHadAttempt(!!attemptStorage()?.getItem(ATTEMPT_STORAGE_KEY));
+  }, []);
 
   useEffect(() => {
     void refresh();
@@ -156,7 +181,7 @@ export default function CheckoutView() {
   // Saving the address is a convenience, so it happens only once the order exists, and
   // once per distinct address, never again on a retry.
   const saveNewAddress = async (shipTo: Address) => {
-    if (!usingNew || !saveAddress) return;
+    if (!usingNew || !saveAddress || addressBookFull) return;
     const marker = JSON.stringify(shipTo);
     if (savedAddressFor.current === marker) return;
     savedAddressFor.current = marker;
@@ -278,7 +303,11 @@ export default function CheckoutView() {
       if (result) afterPayment({ ...pending, totalPaise: result.order.total_paise }, result.outcome);
     } catch (err) {
       if (err instanceof ApiError && err.status === 409) {
-        setError(`${err.message} Open the order to see where it stands.`);
+        setError(
+          isNewOrderNeededMessage(err.message)
+            ? `${err.message} Cancel this order below to put your items back in your cart, then check out again.`
+            : `${err.message} Open the order to see where it stands.`,
+        );
       } else {
         setError(err instanceof ApiError ? err.message : 'We could not start the payment. Please try again.');
       }
@@ -386,6 +415,15 @@ export default function CheckoutView() {
         >
           Browse the shop
         </Link>
+        {hadAttempt && (
+          <p className="mt-6 text-sm text-ink-muted">
+            Did you just place an order? It is saved as an{' '}
+            <Link href={UNPAID_ORDERS_HREF} className="font-semibold text-yellow-ink hover:text-ink">
+              unpaid order
+            </Link>{' '}
+            and you can pay for it from your orders.
+          </p>
+        )}
       </div>
     );
   }
@@ -451,6 +489,7 @@ export default function CheckoutView() {
               <input
                 placeholder="Full name"
                 aria-label="Full name"
+                maxLength={LIMITS.name}
                 value={form.name}
                 onChange={(e) => setField('name', e.target.value)}
                 className={FIELD}
@@ -458,6 +497,7 @@ export default function CheckoutView() {
               <input
                 placeholder="Phone"
                 aria-label="Phone"
+                maxLength={LIMITS.phone}
                 value={form.phone}
                 onChange={(e) => setField('phone', e.target.value)}
                 className={FIELD}
@@ -465,6 +505,7 @@ export default function CheckoutView() {
               <input
                 placeholder="Address line 1"
                 aria-label="Address line 1"
+                maxLength={LIMITS.addressLine}
                 value={form.line1}
                 onChange={(e) => setField('line1', e.target.value)}
                 className={`${FIELD} sm:col-span-2`}
@@ -472,6 +513,7 @@ export default function CheckoutView() {
               <input
                 placeholder="Address line 2 (optional)"
                 aria-label="Address line 2"
+                maxLength={LIMITS.addressLine}
                 value={form.line2 ?? ''}
                 onChange={(e) => setField('line2', e.target.value)}
                 className={`${FIELD} sm:col-span-2`}
@@ -479,6 +521,7 @@ export default function CheckoutView() {
               <input
                 placeholder="City"
                 aria-label="City"
+                maxLength={LIMITS.city}
                 value={form.city}
                 onChange={(e) => setField('city', e.target.value)}
                 className={FIELD}
@@ -486,6 +529,7 @@ export default function CheckoutView() {
               <input
                 placeholder="State"
                 aria-label="State"
+                maxLength={LIMITS.state}
                 value={form.state}
                 onChange={(e) => setField('state', e.target.value)}
                 className={FIELD}
@@ -494,7 +538,7 @@ export default function CheckoutView() {
                 placeholder="Pincode"
                 aria-label="Pincode"
                 inputMode="numeric"
-                maxLength={6}
+                maxLength={LIMITS.pincode}
                 value={form.pincode}
                 onChange={(e) => setField('pincode', e.target.value.replace(/\D/g, '').slice(0, 6))}
                 className={FIELD}
@@ -502,11 +546,14 @@ export default function CheckoutView() {
               <label className="flex items-center gap-2 text-sm text-ink-muted sm:col-span-2">
                 <input
                   type="checkbox"
-                  checked={saveAddress}
+                  checked={saveAddress && !addressBookFull}
+                  disabled={addressBookFull}
                   onChange={(e) => setSaveAddress(e.target.checked)}
                   className="h-4 w-4 accent-[#1B5E20]"
                 />
-                Save this address to my account
+                {addressBookFull
+                  ? `Your account already keeps ${LIMITS.savedAddresses} addresses, so this one is used for this order only`
+                  : 'Save this address to my account'}
               </label>
             </div>
           )}
@@ -596,7 +643,8 @@ export default function CheckoutView() {
           )}
           {error && (
             <Notice tone="error" className="mt-4">
-              {error}
+              <p>{error}</p>
+              <UnpaidOrdersLink message={error} />
             </Notice>
           )}
 

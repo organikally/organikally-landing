@@ -7,10 +7,12 @@ import {
   checkPhotoFile,
   checkPhotoSize,
   clampQty,
+  emailRepliesReach,
   shortName,
   validateReturn,
   type ReturnDraft,
 } from '../src/lib/store/return-rules.ts';
+import { LIMITS } from '../src/lib/store/limits.ts';
 import type { ReturnOptions } from '../src/lib/store/types.ts';
 
 const options: ReturnOptions = {
@@ -93,4 +95,23 @@ test('long file names are shortened but keep their extension', () => {
   assert.ok(n.length <= 20);
   assert.ok(n.endsWith('.jpeg'));
   assert.equal(shortName('a.jpg'), 'a.jpg');
+});
+
+test('support and return emails reach only a verified address', () => {
+  assert.equal(emailRepliesReach({ email_verified: true }), true);
+  assert.equal(emailRepliesReach({ email_verified: false }), false);
+  // Nothing known about the account: do not promise less than we did before.
+  assert.equal(emailRepliesReach(null), true);
+  assert.equal(emailRepliesReach({}), true);
+});
+
+test('the form lengths are the ones the server enforces', () => {
+  assert.equal(LIMITS.name, 100);
+  assert.equal(LIMITS.addressLine, 200);
+  assert.equal(LIMITS.city, 80);
+  assert.equal(LIMITS.password, 128);
+  assert.equal(LIMITS.couponCode, 40);
+  assert.equal(LIMITS.qty, 1000);
+  assert.equal(LIMITS.savedAddresses, 20);
+  assert.equal(MAX_NOTE, 1000);
 });

@@ -8,6 +8,7 @@ import { useAuth } from '@/lib/store/auth-context';
 import { storeApi, ApiError } from '@/lib/store/client';
 import { FIELD } from '@/components/store/ui/styles';
 import { Notice } from '@/components/store/ui/Notice';
+import { LIMITS } from '@/lib/store/limits';
 import type { Address } from '@/lib/store/types';
 
 
@@ -24,6 +25,8 @@ export default function AccountView() {
   const [error, setError] = useState<string | null>(null);
   const [listError, setListError] = useState<string | null>(null);
   const [rowBusy, setRowBusy] = useState<string | null>(null);
+  const [verifyBusy, setVerifyBusy] = useState(false);
+  const [verifyNote, setVerifyNote] = useState<{ tone: 'success' | 'error'; text: string } | null>(null);
 
   useEffect(() => {
     void refresh();
@@ -39,6 +42,7 @@ export default function AccountView() {
   }
 
   const addresses = customer.addresses ?? [];
+  const addressBookFull = addresses.length >= LIMITS.savedAddresses;
   const setField = (k: AddressTextField, v: string) => setForm((f) => ({ ...f, [k]: v }));
 
   const addAddress = async (e: React.FormEvent) => {
@@ -83,6 +87,23 @@ export default function AccountView() {
     }
   };
 
+  const sendVerification = async () => {
+    if (verifyBusy) return;
+    setVerifyBusy(true);
+    setVerifyNote(null);
+    try {
+      await storeApi.requestEmailVerification();
+      setVerifyNote({ tone: 'success', text: `We sent a link to ${customer.email}. Open it to verify your email.` });
+    } catch (err) {
+      setVerifyNote({
+        tone: 'error',
+        text: err instanceof ApiError ? err.message : 'We could not send the email. Please try again.',
+      });
+    } finally {
+      setVerifyBusy(false);
+    }
+  };
+
   const doLogout = async () => {
     await logout();
     router.replace('/store/');
@@ -111,6 +132,27 @@ export default function AccountView() {
         </button>
       </div>
 
+      {!customer.email_verified && (
+        <Notice tone="warn" className="mt-6">
+          <p>
+            Your email is not verified yet. Until it is, we answer your support and return requests here on the
+            site only, and do not email them to you.
+          </p>
+          {verifyNote ? (
+            <p className={`mt-2 ${verifyNote.tone === 'error' ? 'text-red-700' : ''}`}>{verifyNote.text}</p>
+          ) : null}
+          <button
+            type="button"
+            onClick={() => void sendVerification()}
+            disabled={verifyBusy}
+            className="mt-2 inline-flex items-center gap-2 font-semibold underline disabled:opacity-60"
+          >
+            {verifyBusy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
+            Send me a verification email
+          </button>
+        </Notice>
+      )}
+
       <nav aria-label="Your account" className="mt-8 grid gap-3 sm:grid-cols-2">
         {[
           { href: '/store/orders/', Icon: Package, title: 'Your orders', sub: 'Track, pay, cancel, invoices' },
@@ -137,7 +179,7 @@ export default function AccountView() {
       <section className="mt-12">
         <div className="flex items-center justify-between">
           <h2 className="t-subtitle font-semibold text-ink">Saved addresses</h2>
-          {!adding && (
+          {!adding && !addressBookFull && (
             <button
               type="button"
               onClick={() => setAdding(true)}
@@ -151,6 +193,12 @@ export default function AccountView() {
         {listError && (
           <Notice tone="error" className="mt-4">
             {listError}
+          </Notice>
+        )}
+
+        {addressBookFull && (
+          <Notice tone="info" className="mt-4">
+            You have saved {LIMITS.savedAddresses} addresses, the most we can keep. Delete one to add another.
           </Notice>
         )}
 
@@ -201,16 +249,16 @@ export default function AccountView() {
 
         {adding && (
           <form onSubmit={addAddress} className="mt-5 grid grid-cols-1 gap-3 rounded-card border border-line bg-surface p-5 sm:grid-cols-2">
-            <input placeholder="Full name" value={form.name} onChange={(e) => setField('name', e.target.value)} className={FIELD} required />
-            <input placeholder="Phone" value={form.phone} onChange={(e) => setField('phone', e.target.value)} className={FIELD} required />
-            <input placeholder="Address line 1" value={form.line1} onChange={(e) => setField('line1', e.target.value)} className={`${FIELD} sm:col-span-2`} required />
-            <input placeholder="Address line 2 (optional)" value={form.line2 ?? ''} onChange={(e) => setField('line2', e.target.value)} className={`${FIELD} sm:col-span-2`} />
-            <input placeholder="City" value={form.city} onChange={(e) => setField('city', e.target.value)} className={FIELD} required />
-            <input placeholder="State" value={form.state} onChange={(e) => setField('state', e.target.value)} className={FIELD} required />
+            <input placeholder="Full name" maxLength={LIMITS.name} value={form.name} onChange={(e) => setField('name', e.target.value)} className={FIELD} required />
+            <input placeholder="Phone" maxLength={LIMITS.phone} value={form.phone} onChange={(e) => setField('phone', e.target.value)} className={FIELD} required />
+            <input placeholder="Address line 1" maxLength={LIMITS.addressLine} value={form.line1} onChange={(e) => setField('line1', e.target.value)} className={`${FIELD} sm:col-span-2`} required />
+            <input placeholder="Address line 2 (optional)" maxLength={LIMITS.addressLine} value={form.line2 ?? ''} onChange={(e) => setField('line2', e.target.value)} className={`${FIELD} sm:col-span-2`} />
+            <input placeholder="City" maxLength={LIMITS.city} value={form.city} onChange={(e) => setField('city', e.target.value)} className={FIELD} required />
+            <input placeholder="State" maxLength={LIMITS.state} value={form.state} onChange={(e) => setField('state', e.target.value)} className={FIELD} required />
             <input
               placeholder="Pincode"
               inputMode="numeric"
-              maxLength={6}
+              maxLength={LIMITS.pincode}
               value={form.pincode}
               onChange={(e) => setField('pincode', e.target.value.replace(/\D/g, '').slice(0, 6))}
               className={FIELD}

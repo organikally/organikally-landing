@@ -5,7 +5,8 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Loader2 } from 'lucide-react';
 import { ApiError, errorMessage, storeApi } from '@/lib/store/client';
-import { MAX_SUBJECT, MAX_TICKET_BODY, TICKET_CATEGORIES } from '@/lib/store/return-rules';
+import { useAuth } from '@/lib/store/auth-context';
+import { MAX_SUBJECT, MAX_TICKET_BODY, TICKET_CATEGORIES, emailRepliesReach } from '@/lib/store/return-rules';
 import { formatDate } from '@/lib/format';
 import { Notice } from '@/components/store/ui/Notice';
 import { BTN_PRIMARY, FIELD, PAGE } from '@/components/store/ui/styles';
@@ -13,6 +14,7 @@ import type { StoreOrderView, TicketCategory } from '@/lib/store/types';
 
 export default function NewTicketView({ presetOrder }: { presetOrder?: string }) {
   const router = useRouter();
+  const { customer } = useAuth();
   const [subject, setSubject] = useState('');
   const [body, setBody] = useState('');
   const [category, setCategory] = useState<TicketCategory>(presetOrder ? 'order' : 'other');
@@ -70,7 +72,20 @@ export default function NewTicketView({ presetOrder }: { presetOrder?: string })
         <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Help and support
       </Link>
       <h1 className="t-headline mt-4 font-semibold text-ink">New request</h1>
-      <p className="mt-2 max-w-xl text-ink-muted">We reply within 2 business days, Monday to Saturday, by email and here.</p>
+      <p className="mt-2 max-w-xl text-ink-muted">
+        We reply within 2 business days, Monday to Saturday,{' '}
+        {emailRepliesReach(customer) ? (
+          'by email and here.'
+        ) : (
+          <>
+            here on this page. Your email is not verified, so we cannot email you the reply.{' '}
+            <Link href="/store/account/" className="font-semibold text-yellow-ink hover:text-ink">
+              Verify your email
+            </Link>{' '}
+            to get it in your inbox too.
+          </>
+        )}
+      </p>
 
       <form onSubmit={submit} className="mt-8 max-w-2xl space-y-5" noValidate>
         <div>

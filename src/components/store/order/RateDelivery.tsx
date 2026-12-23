@@ -3,13 +3,14 @@
 import { forwardRef, useRef, useState } from 'react';
 import { Loader2, Star } from 'lucide-react';
 import { ApiError, storeApi, errorMessage } from '@/lib/store/client';
+import { LIMITS } from '@/lib/store/limits';
 import RatingStars from '@/components/store/RatingStars';
 import { formatDate } from '@/lib/format';
 import { FIELD, BTN_PRIMARY } from '@/components/store/ui/styles';
 import { Notice } from '@/components/store/ui/Notice';
 import type { DeliveryFeedback, StoreOrderView } from '@/lib/store/types';
 
-const MAX_COMMENT = 1000;
+const MAX_COMMENT = LIMITS.feedbackComment;
 const WORDS = ['', 'Poor', 'Not good', 'Okay', 'Good', 'Excellent'];
 
 // "How was the delivery?" One rating per order. Shows the customer's own rating once given.

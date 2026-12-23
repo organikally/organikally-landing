@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Tag, X } from 'lucide-react';
 import { useCart } from '@/lib/store/cart-context';
 import { useAuth } from '@/lib/store/auth-context';
+import { LIMITS } from '@/lib/store/limits';
 import { formatPaise } from '@/lib/format';
 
 // Coupon entry (STORE_CONTRACT §5.3). Validation is server-side — the client only
@@ -58,6 +59,7 @@ export default function CouponField() {
         onChange={(e) => setCode(e.target.value)}
         placeholder="Coupon code"
         aria-label="Coupon code"
+        maxLength={LIMITS.couponCode}
         className="min-w-0 flex-1 rounded-chip border border-line bg-paper px-3 py-2 text-sm uppercase text-ink outline-none transition focus:border-yellow-deep"
       />
       <button

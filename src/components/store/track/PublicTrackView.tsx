@@ -11,12 +11,12 @@ import { ErrorPanel, LoadingBlock, Notice } from '@/components/store/ui/Notice';
 import { BTN_SECONDARY, PAGE } from '@/components/store/ui/styles';
 import { formatDateTime } from '@/lib/format';
 import { useAuth } from '@/lib/store/auth-context';
-import type { StoreOrderView } from '@/lib/store/types';
+import type { PublicTrackOrder } from '@/lib/store/types';
 
 // Tracking from a shared link: no sign-in. The server cuts the order down to what is safe
 // to show to anyone holding the link (first name, city, no street, no payment details).
 export default function PublicTrackView({ token }: { token: string | null }) {
-  const [order, setOrder] = useState<StoreOrderView | null>(null);
+  const [order, setOrder] = useState<PublicTrackOrder | null>(null);
   const [loading, setLoading] = useState(!!token);
   const [error, setError] = useState<string | null>(null);
   const [notFound, setNotFound] = useState(false);

@@ -9,10 +9,15 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default function OrdersPage() {
+export default async function OrdersPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ filter?: string | string[] }>;
+}) {
+  const { filter } = await searchParams;
   return (
     <RequireCustomer>
-      <OrdersView />
+      <OrdersView initialFilter={typeof filter === 'string' ? filter : ''} />
     </RequireCustomer>
   );
 }

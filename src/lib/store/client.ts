@@ -13,6 +13,7 @@ import type {
   Address,
   Paginated,
   StoreOrderView,
+  PublicTrackOrder,
   Serviceability,
   ShippingQuote,
   StoreConfig,
@@ -211,6 +212,10 @@ export const storeApi = {
 
   me: () => request<Customer>('/store/auth/me', { auth: true }),
 
+  /** Sends a fresh verification email to the signed-in customer's address. */
+  requestEmailVerification: () =>
+    request<{ detail: string }>('/store/auth/request-verify', { method: 'POST', auth: true }),
+
   logout: () => request<{ detail: string }>('/store/auth/logout', { method: 'POST', auth: true }),
 
   forgotPassword: (email: string) =>
@@ -318,7 +323,7 @@ export const storeApi = {
   order: (code: string) =>
     request<StoreOrderView>(`/store/orders/${encodeURIComponent(code)}`, { auth: true }),
   trackOrder: (token: string, signal?: AbortSignal) =>
-    request<StoreOrderView>(`/store/orders/track?token=${encodeURIComponent(token)}`, { signal }),
+    request<PublicTrackOrder>(`/store/orders/track?token=${encodeURIComponent(token)}`, { signal }),
 
   // ── Order lifecycle ──────────────────────────────────────────────────────
   cancelOrder: (code: string, reason?: string) =>

@@ -95,12 +95,27 @@ export function pollDelayMs(attempt: number): number | null {
   return attempt < delays.length ? (delays[attempt] ?? null) : null;
 }
 
+// `awaiting_payment` is the server's group for every order still waiting for money: just
+// placed, being paid, or whose last payment failed.
+export const ORDER_FILTERS = [
+  { key: '', label: 'All' },
+  { key: 'awaiting_payment', label: 'Awaiting payment' },
+  { key: 'shipped', label: 'Shipped' },
+  { key: 'delivered', label: 'Delivered' },
+  { key: 'cancelled', label: 'Cancelled' },
+] as const;
+
+/** A filter named in the address (?filter=awaiting_payment); anything unknown means "All". */
+export function orderFilterFrom(value: string | null | undefined): string {
+  return ORDER_FILTERS.some((f) => f.key === value) ? (value as string) : '';
+}
+
 // ── Progress steps ────────────────────────────────────────────────────────
 export const STEP_LABELS = ['Placed', 'Confirmed', 'Packed', 'Shipped', 'Delivered'] as const;
 
 export type Step = { label: (typeof STEP_LABELS)[number]; state: 'done' | 'current' | 'upcoming' };
 
-function reached(order: StoreOrderView): number {
+function reached(order: Pick<StoreOrderView, 'status'>): number {
   switch (order.status) {
     case 'delivered':
       return 4;
@@ -117,7 +132,7 @@ function reached(order: StoreOrderView): number {
 }
 
 /** Five steps for a live order; null for an order that was cancelled or refunded. */
-export function progressSteps(order: StoreOrderView): Step[] | null {
+export function progressSteps(order: Pick<StoreOrderView, 'status'>): Step[] | null {
   if (order.status === 'cancelled' || order.status === 'refunded') return null;
   const at = reached(order);
   return STEP_LABELS.map((label, i) => {

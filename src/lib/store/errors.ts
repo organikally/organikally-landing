@@ -41,7 +41,7 @@ export function statusMessage(status: number): string {
     case 409:
       return 'This changed while you were looking at it. Please reload and try again.';
     case 413:
-      return 'That file is too large.';
+      return 'That is too large to send. Please shorten it, or choose a smaller file, and try again.';
     case 415:
       return 'That file type is not supported.';
     case 422:
@@ -59,12 +59,32 @@ export function statusMessage(status: number): string {
   }
 }
 
+// Names the customer sees on the form, where the server's field name would read oddly.
+const FIELD_LABELS: Record<string, string> = {
+  line1: 'Address line 1',
+  line2: 'Address line 2',
+  new_password: 'Password',
+  coupon_code: 'Coupon code',
+  order_code: 'Order',
+};
+
 function humanizeField(loc: unknown): string {
   if (!Array.isArray(loc)) return '';
   const last = [...loc].reverse().find((p) => typeof p === 'string' && p !== 'body' && p !== 'query');
   if (typeof last !== 'string') return '';
+  if (FIELD_LABELS[last]) return FIELD_LABELS[last];
   const words = last.replace(/_/g, ' ').trim();
   return words ? words.charAt(0).toUpperCase() + words.slice(1) : '';
+}
+
+/** "Name must be 100 characters or fewer" for a value the server found too long. */
+function lengthMessage(item: { type?: unknown; ctx?: unknown }, field: string): string | null {
+  const ctx = (item.ctx && typeof item.ctx === 'object' ? item.ctx : {}) as { max_length?: unknown };
+  const max = typeof ctx.max_length === 'number' ? ctx.max_length : null;
+  if (max === null) return null;
+  if (item.type === 'string_too_long') return `${field || 'That text'} must be ${max} characters or fewer`;
+  if (item.type === 'too_long') return `${field || 'That list'} can have at most ${max} entries`;
+  return null;
 }
 
 function cleanValidationMessage(msg: string): string {
@@ -92,10 +112,16 @@ function fromDetail(detail: unknown, status: number, depth = 0): string | null {
         const s = fromString(item, status);
         if (s) parts.push(s);
       } else if (item && typeof item === 'object') {
-        const o = item as { msg?: unknown; loc?: unknown; message?: unknown };
+        const o = item as { msg?: unknown; loc?: unknown; message?: unknown; type?: unknown; ctx?: unknown };
+        const field = humanizeField(o.loc);
+        const tooLong = lengthMessage(o, field);
+        if (tooLong) {
+          parts.push(tooLong);
+          if (parts.length >= 2) break;
+          continue;
+        }
         const raw = typeof o.msg === 'string' ? o.msg : typeof o.message === 'string' ? o.message : '';
         if (!raw) continue;
-        const field = humanizeField(o.loc);
         const msg = cleanValidationMessage(raw);
         parts.push(field ? `${field}: ${msg}` : msg);
       }
@@ -141,4 +167,19 @@ export function extractDetail(data: unknown, status: number): string {
  */
 export function isUncertainStatus(status: number): boolean {
   return status === 0 || status === 408 || status >= 500;
+}
+
+// ── What to offer next ────────────────────────────────────────────────────
+// The server refuses some requests in words that point at a next step. These tell the
+// screens when to offer the matching link. They read the sentence on purpose: the server
+// sends no code for these refusals.
+
+/** Checkout was refused because the customer already holds the most unpaid orders. */
+export function isTooManyUnpaidMessage(message: string): boolean {
+  return /unpaid orders/i.test(message);
+}
+
+/** Pay-again was refused because the order is too old or changed: only a new order will do. */
+export function isNewOrderNeededMessage(message: string): boolean {
+  return /place a new order/i.test(message);
 }

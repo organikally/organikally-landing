@@ -109,6 +109,9 @@ test('orders list and detail', async () => {
   assert.equal(last().headers['Authorization'], 'Bearer tok-1');
   await storeApi.orders();
   assert.equal(last().url, `${BASE}/store/orders`);
+  // The group of every order still waiting for money (pending_payment, created, payment_failed).
+  await storeApi.orders({ status: 'awaiting_payment', page: 1, page_size: 20 });
+  assert.equal(last().url, `${BASE}/store/orders?status=awaiting_payment&page=1&page_size=20`);
   await storeApi.order('STORE-0042');
   assert.equal(last().url, `${BASE}/store/orders/STORE-0042`);
 });
@@ -292,4 +295,56 @@ test('a 204 and a non-JSON success body do not crash', async () => {
   assert.equal(await storeApi.cancelReturn('R'), undefined);
   queue.push(() => new Response('plain text', { status: 200 }));
   assert.equal(await storeApi.order('X'), 'plain text');
+});
+
+test('the verification email is requested with the login token and no body', async () => {
+  reset();
+  await storeApi.requestEmailVerification();
+  assert.equal(last().url, `${BASE}/store/auth/request-verify`);
+  assert.equal(last().method, 'POST');
+  assert.equal(last().headers['Authorization'], 'Bearer tok-1');
+  assert.equal(last().raw, undefined);
+});
+
+test('the public tracking answer carries no money and the page still gets what it needs', async () => {
+  reset(null);
+  // What the server sends behind the tracking link now: no totals, discounts, coupon, coins or refunds.
+  queue.push(() =>
+    json({
+      id: 'o1',
+      code: 'STORE-0042',
+      status: 'shipped',
+      payment_status: 'captured',
+      items: [{ store_product_id: 'p1', name: 'Mustard Oil 1L', qty: 2, unit_price_paise: 21000, line_total_paise: 42000 }],
+      shipping_address: { name: 'Asha', phone: '\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u20221111', line1: '', city: 'Delhi', state: 'Delhi', pincode: '110001' },
+      shipment: { status: 'shipped', courier: 'Delhivery', awb: 'AWB1' },
+      timeline: [{ status: 'shipped', at: '2026-12-23T10:00:00+00:00' }],
+      events: [{ kind: 'status', status: 'shipped', at: '2026-12-23T10:00:00+00:00', title: 'Shipped', detail: null }],
+      created_at: '2026-12-23T08:55:00+00:00',
+    }),
+  );
+  const o = await storeApi.trackOrder('tok');
+  assert.equal(o.code, 'STORE-0042');
+  assert.equal(o.items[0]?.line_total_paise, 42000);
+  assert.equal(o.shipment.courier, 'Delhivery');
+  for (const k of ['total_paise', 'subtotal_paise', 'shipping_fee_paise', 'refund_total_paise', 'coupon_code']) {
+    assert.equal(k in o, false, `${k} must not be expected on the tracking view`);
+  }
+});
+
+test('checkout refusals reach the customer as the server\'s own sentence', async () => {
+  reset();
+  queue.push(() => json({ detail: 'You already have 5 unpaid orders. Pay for or cancel one before placing another' }, 409));
+  await assert.rejects(
+    storeApi.checkout({ address_id: 'a1' }, 'k1'),
+    (e: unknown) =>
+      e instanceof ApiError &&
+      e.status === 409 &&
+      e.message === 'You already have 5 unpaid orders. Pay for or cancel one before placing another',
+  );
+  queue.push(() => json({ detail: 'You can keep up to 20 saved addresses; delete one first' }, 409));
+  await assert.rejects(
+    storeApi.addAddress({ name: 'A', phone: '1', line1: 'l', city: 'c', state: 's', pincode: '110001' }),
+    (e: unknown) => e instanceof ApiError && e.message === 'You can keep up to 20 saved addresses; delete one first',
+  );
 });

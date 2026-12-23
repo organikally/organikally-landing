@@ -5,7 +5,11 @@ import type { OrderEvent, StoreOrderView } from '@/lib/store/types';
 
 // Five-step progress strip, then the full history (status changes, courier scans and
 // refunds) newest first. Everything comes from the server's own wording.
-export default function OrderTimeline({ order }: { order: StoreOrderView }) {
+export default function OrderTimeline({
+  order,
+}: {
+  order: Pick<StoreOrderView, 'status' | 'events' | 'timeline'>;
+}) {
   const steps = progressSteps(order);
   const items = timelineItems(order);
   return (
