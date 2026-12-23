@@ -3,13 +3,13 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Loader2, Plus, Trash2, Package, LogOut, BadgeCheck } from 'lucide-react';
+import { Loader2, Plus, Trash2, Package, LogOut, BadgeCheck, Undo2, LifeBuoy, Bell, Crown } from 'lucide-react';
 import { useAuth } from '@/lib/store/auth-context';
 import { storeApi, ApiError } from '@/lib/store/client';
+import { FIELD } from '@/components/store/ui/styles';
+import { Notice } from '@/components/store/ui/Notice';
 import type { Address } from '@/lib/store/types';
 
-const FIELD =
-  'w-full rounded-chip border border-line bg-paper px-3.5 py-2.5 text-ink outline-none transition focus:border-yellow-deep';
 
 type AddressTextField = 'name' | 'phone' | 'line1' | 'line2' | 'city' | 'state' | 'pincode';
 
@@ -22,6 +22,8 @@ export default function AccountView() {
   const [form, setForm] = useState<Address>(EMPTY);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [listError, setListError] = useState<string | null>(null);
+  const [rowBusy, setRowBusy] = useState<string | null>(null);
 
   useEffect(() => {
     void refresh();
@@ -56,20 +58,28 @@ export default function AccountView() {
   };
 
   const remove = async (id?: string) => {
-    if (!id) return;
+    if (!id || rowBusy) return;
+    setListError(null);
+    setRowBusy(id);
     try {
       setCustomer(await storeApi.deleteAddress(id));
-    } catch {
-      /* ignore */
+    } catch (err) {
+      setListError(err instanceof ApiError ? err.message : 'We could not delete that address. Please try again.');
+    } finally {
+      setRowBusy(null);
     }
   };
 
   const makeDefault = async (id?: string) => {
-    if (!id) return;
+    if (!id || rowBusy) return;
+    setListError(null);
+    setRowBusy(id);
     try {
       setCustomer(await storeApi.updateAddress(id, { is_default: true }));
-    } catch {
-      /* ignore */
+    } catch (err) {
+      setListError(err instanceof ApiError ? err.message : 'We could not change your default address. Please try again.');
+    } finally {
+      setRowBusy(null);
     }
   };
 
@@ -101,15 +111,27 @@ export default function AccountView() {
         </button>
       </div>
 
-      <Link
-        href="/store/orders/"
-        className="mt-8 flex items-center justify-between rounded-card border border-line bg-surface p-5 transition hover:border-ink/25"
-      >
-        <span className="flex items-center gap-3 font-semibold text-ink">
-          <Package className="h-5 w-5 text-yellow-deep" /> Your orders
-        </span>
-        <span className="text-sm text-ink-faint">View order history →</span>
-      </Link>
+      <nav aria-label="Your account" className="mt-8 grid gap-3 sm:grid-cols-2">
+        {[
+          { href: '/store/orders/', Icon: Package, title: 'Your orders', sub: 'Track, pay, cancel, invoices' },
+          { href: '/store/returns/', Icon: Undo2, title: 'Returns and replacements', sub: 'Your requests and their progress' },
+          { href: '/store/support/', Icon: LifeBuoy, title: 'Help and support', sub: 'Ask us anything, see replies' },
+          { href: '/store/membership/', Icon: Crown, title: 'Organikaly Club', sub: 'Membership and coins' },
+          { href: '/store/account/notifications/', Icon: Bell, title: 'Notifications', sub: 'Choose what we send you' },
+        ].map(({ href, Icon, title, sub }) => (
+          <Link
+            key={href}
+            href={href}
+            className="flex items-center gap-4 rounded-card border border-line bg-surface p-5 transition hover:border-ink/25"
+          >
+            <Icon className="h-5 w-5 shrink-0 text-yellow-deep" aria-hidden="true" />
+            <span className="min-w-0">
+              <span className="block font-semibold text-ink">{title}</span>
+              <span className="block text-sm text-ink-faint">{sub}</span>
+            </span>
+          </Link>
+        ))}
+      </nav>
 
       {/* Saved addresses */}
       <section className="mt-12">
@@ -125,6 +147,12 @@ export default function AccountView() {
             </button>
           )}
         </div>
+
+        {listError && (
+          <Notice tone="error" className="mt-4">
+            {listError}
+          </Notice>
+        )}
 
         {addresses.length === 0 && !adding && (
           <p className="mt-4 text-ink-muted">No saved addresses yet.</p>
@@ -145,6 +173,7 @@ export default function AccountView() {
                 <button
                   type="button"
                   onClick={() => remove(a.id)}
+                  disabled={rowBusy !== null}
                   aria-label="Delete address"
                   className="rounded-full p-1 text-ink-faint transition hover:text-red-700"
                 >
@@ -160,7 +189,8 @@ export default function AccountView() {
                 <button
                   type="button"
                   onClick={() => makeDefault(a.id)}
-                  className="mt-3 text-sm font-semibold text-yellow-ink hover:text-ink"
+                  disabled={rowBusy !== null}
+                  className="mt-3 text-sm font-semibold text-yellow-ink hover:text-ink disabled:opacity-50"
                 >
                   Make default
                 </button>
