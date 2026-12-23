@@ -1,18 +1,26 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Loader2, CheckCircle2, AlertCircle, ArrowLeft } from 'lucide-react';
 import { useCart } from '@/lib/store/cart-context';
 import { useAuth } from '@/lib/store/auth-context';
 import { storeApi, ApiError, newIdempotencyKey } from '@/lib/store/client';
-import { loadRazorpay, openRazorpay } from '@/lib/store/razorpay';
+import { usePayment } from '@/lib/store/use-payment';
+import { loadRazorpay } from '@/lib/store/razorpay';
+import { outcomeNotice, type OutcomeNotice } from '@/lib/store/payment-flow';
+import {
+  attemptKey,
+  checkoutFingerprint,
+  forgetAttempt,
+  isStaleKeyMessage,
+  type KeyValueStorage,
+} from '@/lib/store/checkout-attempt';
 import { formatPaise } from '@/lib/format';
-import type { Address, ShippingQuote } from '@/lib/store/types';
-
-const FIELD =
-  'w-full rounded-chip border border-line bg-paper px-3.5 py-2.5 text-ink outline-none transition focus:border-yellow-deep';
+import { FIELD } from '@/components/store/ui/styles';
+import { Notice } from '@/components/store/ui/Notice';
+import type { Address, RazorpayBlock, ShippingQuote } from '@/lib/store/types';
 
 type AddressTextField = 'name' | 'phone' | 'line1' | 'line2' | 'city' | 'state' | 'pincode';
 
@@ -26,8 +34,21 @@ const EMPTY_ADDRESS: Address = {
   pincode: '',
 };
 
-// Brand yellow for the Razorpay modal theme (matches --yellow token).
-const THEME_COLOR = '#F0B61A';
+function attemptStorage(): KeyValueStorage | null {
+  try {
+    return typeof window !== 'undefined' ? window.sessionStorage : null;
+  } catch {
+    return null;
+  }
+}
+
+const sameAddress = (a: Address, b: Address) =>
+  (['name', 'phone', 'line1', 'line2', 'city', 'state', 'pincode'] as const).every(
+    (k) => (a[k] ?? '').toString().trim().toLowerCase() === (b[k] ?? '').toString().trim().toLowerCase(),
+  );
+
+// An order this visit has already created and that is still waiting for payment.
+type PendingOrder = { code: string; totalPaise: number };
 
 export default function CheckoutView() {
   const { items, itemCount, subtotalPaise, couponCode, couponDiscountPaise, refresh, clearLocal } =
@@ -45,11 +66,21 @@ export default function CheckoutView() {
 
   const [quote, setQuote] = useState<ShippingQuote | null>(null);
   const [quoting, setQuoting] = useState(false);
+  const [quoteError, setQuoteError] = useState(false);
+  const [quoteTry, setQuoteTry] = useState(0);
   const [placing, setPlacing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<OutcomeNotice | null>(null);
+  const [pending, setPending] = useState<PendingOrder | null>(null);
+  const { busy: paying, open: openPayment, payExisting } = usePayment();
+  const working = placing || paying;
+  const placingRef = useRef(false); // blocks a second click before React re-renders
+  const savedAddressFor = useRef<string | null>(null); // an address is saved once per distinct address
 
   useEffect(() => {
     void refresh();
+    // Start downloading the payment window now so it is ready when Pay is pressed.
+    void loadRazorpay();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -62,10 +93,12 @@ export default function CheckoutView() {
   useEffect(() => {
     if (pincode.length < 6 || subtotalPaise <= 0) {
       setQuote(null);
+      setQuoteError(false);
       return;
     }
     let cancelled = false;
     setQuoting(true);
+    setQuoteError(false);
     storeApi
       .shippingQuote({
         pincode,
@@ -76,7 +109,10 @@ export default function CheckoutView() {
         if (!cancelled) setQuote(q);
       })
       .catch(() => {
-        if (!cancelled) setQuote(null);
+        if (!cancelled) {
+          setQuote(null);
+          setQuoteError(true);
+        }
       })
       .finally(() => {
         if (!cancelled) setQuoting(false);
@@ -84,7 +120,7 @@ export default function CheckoutView() {
     return () => {
       cancelled = true;
     };
-  }, [pincode, subtotalPaise, couponCode]);
+  }, [pincode, subtotalPaise, couponCode, quoteTry]);
 
   const shippingFeePaise = quote?.shipping_fee_paise ?? null;
   const displayTotalPaise =
@@ -103,89 +139,214 @@ export default function CheckoutView() {
     serviceable === true &&
     (usingNew ? validNewAddress : !!selectedId);
 
+  const selectedAddress = !usingNew ? addresses.find((a) => a.id === selectedId) : undefined;
+
+  const finish = (code: string, hint?: 'paid') => {
+    forgetAttempt(attemptStorage());
+    setPending(null);
+    clearLocal();
+    void refresh();
+    router.push(`/store/order/${encodeURIComponent(code)}/${hint ? `?${hint}=1` : ''}`);
+  };
+
+  // Saving the address is a convenience, so it happens only once the order exists, and
+  // once per distinct address, never again on a retry.
+  const saveNewAddress = async (shipTo: Address) => {
+    if (!usingNew || !saveAddress) return;
+    const marker = JSON.stringify(shipTo);
+    if (savedAddressFor.current === marker) return;
+    savedAddressFor.current = marker;
+    if (addresses.some((a) => sameAddress(a, shipTo))) return;
+    try {
+      setCustomer(await storeApi.addAddress(shipTo));
+    } catch {
+      /* the order is placed with this address either way */
+    }
+  };
+
+  const afterPayment = (code: string, outcome: Awaited<ReturnType<typeof openPayment>>, totalPaise: number) => {
+    if (!outcome) return;
+    if (outcome.kind === 'paid') return finish(code);
+    if (outcome.kind === 'confirming') return finish(code, 'paid');
+    // Not paid yet: the order exists and is saved. Offer to pay it, not to start over.
+    setPending({ code, totalPaise });
+    setNotice(outcomeNotice(outcome));
+  };
+
   const placeOrder = async () => {
+    if (placingRef.current) return;
     setError(null);
+    setNotice(null);
     if (!canPay) return;
+    placingRef.current = true;
     setPlacing(true);
     try {
-      // Optionally persist a new address to the account first.
-      let addressId = usingNew ? undefined : selectedId;
-      let shippingAddress: Address | undefined = usingNew ? form : undefined;
-      if (usingNew && saveAddress) {
-        try {
-          const updated = await storeApi.addAddress(form);
-          setCustomer(updated);
-          const saved = updated.addresses[updated.addresses.length - 1];
-          if (saved?.id) {
-            addressId = saved.id;
-            shippingAddress = undefined;
-          }
-        } catch {
-          // Non-fatal — fall back to an inline shipping address.
+      if (!usingNew && !selectedAddress) {
+        setError('Choose a delivery address first.');
+        return;
+      }
+      const typed: Address = {
+        ...form,
+        name: form.name.trim(),
+        phone: form.phone.trim(),
+        line1: form.line1.trim(),
+        line2: form.line2?.trim() || null,
+        city: form.city.trim(),
+        state: form.state.trim(),
+      };
+      const address: Address = usingNew ? typed : (selectedAddress as Address);
+      const body = {
+        ...(usingNew ? { shipping_address: typed } : { address_id: selectedId }),
+        coupon_code: couponCode ?? undefined,
+      };
+      const fingerprint = checkoutFingerprint({
+        items: items.map((l) => ({ id: l.store_product_id, qty: l.qty })),
+        coupon: couponCode,
+        address,
+      });
+      const store = attemptStorage();
+
+      // Same cart + coupon + address = same key, so a second click or a lost reply gives
+      // back the order that exists instead of creating another.
+      let res;
+      try {
+        res = await storeApi.checkout(body, attemptKey(store, fingerprint, newIdempotencyKey));
+      } catch (err) {
+        if (err instanceof ApiError && err.status === 409 && isStaleKeyMessage(err.message)) {
+          // That earlier attempt is over (expired or cancelled): this is a fresh purchase.
+          forgetAttempt(store);
+          res = await storeApi.checkout(body, attemptKey(store, fingerprint, newIdempotencyKey));
+        } else {
+          throw err;
         }
       }
 
-      const ok = await loadRazorpay();
-      if (!ok) {
-        setError('Could not load the payment gateway. Please retry.');
-        setPlacing(false);
-        return;
-      }
+      const order = res.store_order;
+      const block = res.razorpay;
+      void saveNewAddress(typed);
 
-      // Idempotency-Key required (§5.5); a fresh key per attempt.
-      const res = await storeApi.checkout(
-        {
-          address_id: addressId,
-          shipping_address: shippingAddress,
-          coupon_code: couponCode ?? undefined,
-        },
-        newIdempotencyKey(),
-      );
+      // A free order (a discount covers everything) has nothing to pay: no payment window.
+      if (!block || !block.order_id) return finish(order.code);
+      // A repeated request for an order that is already paid.
+      if (order.status === 'paid' || order.status === 'confirmed') return finish(order.code);
 
-      const opened = openRazorpay({
-        key: res.razorpay.key_id,
-        amount: res.razorpay.amount,
-        currency: res.razorpay.currency,
-        order_id: res.razorpay.order_id,
-        name: res.razorpay.name,
-        description: res.razorpay.description,
-        prefill: res.razorpay.prefill,
-        theme: { color: THEME_COLOR },
-        handler: (resp) => {
-          // Fast-path verify (UX only); the webhook is the source of truth (§5.5).
-          storeApi
-            .verifyPayment({
-              razorpay_payment_id: resp.razorpay_payment_id,
-              razorpay_order_id: resp.razorpay_order_id,
-              razorpay_signature: resp.razorpay_signature,
-            })
-            .catch(() => {
-              /* ignore — confirmation page polls the authoritative status */
-            })
-            .finally(() => {
-              clearLocal();
-              void refresh();
-              router.push(`/store/order/${res.store_order.code}/`);
-            });
-        },
-        modal: {
-          ondismiss: () => setPlacing(false),
-        },
-      });
-
-      if (!opened) {
-        setError('Could not open checkout. Please retry.');
-        setPlacing(false);
-      }
+      const outcome = await openPayment(block as RazorpayBlock, order.code);
+      afterPayment(order.code, outcome, order.total_paise);
     } catch (err) {
-      setError(
-        err instanceof ApiError
-          ? err.message
-          : 'Checkout failed. No payment was taken — please try again.',
-      );
+      if (err instanceof ApiError) {
+        // Stock or price changed under the shopper: show the real cart again.
+        if (err.status === 409 || err.status === 422) void refresh();
+        setError(
+          err.uncertain
+            ? `${err.message} If you tap Pay again, your order will not be placed twice.`
+            : err.message,
+        );
+      } else {
+        setError('Checkout did not complete. No payment was taken. Please try again.');
+      }
+    } finally {
+      placingRef.current = false;
       setPlacing(false);
     }
   };
+
+  // The order exists and is waiting: pay it through the server, which reuses the same payment.
+  const payPending = async () => {
+    if (!pending || placingRef.current) return;
+    placingRef.current = true;
+    setError(null);
+    setNotice(null);
+    try {
+      const result = await payExisting(pending.code);
+      if (result) afterPayment(pending.code, result.outcome, result.order.total_paise);
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 409) {
+        setError(`${err.message} Open the order to see where it stands.`);
+      } else {
+        setError(err instanceof ApiError ? err.message : 'We could not start the payment. Please try again.');
+      }
+    } finally {
+      placingRef.current = false;
+    }
+  };
+
+  // Changing the cart or address means cancelling the unpaid order; the server puts the
+  // items back in the cart.
+  const cancelPending = async () => {
+    if (!pending || placingRef.current) return;
+    placingRef.current = true;
+    setPlacing(true);
+    setError(null);
+    try {
+      await storeApi.cancelOrder(pending.code);
+      forgetAttempt(attemptStorage());
+      setPending(null);
+      setNotice(null);
+      await refresh();
+    } catch (err) {
+      setError(
+        err instanceof ApiError
+          ? `${err.message} Open the order to see where it stands.`
+          : 'We could not cancel that order. Please try again.',
+      );
+    } finally {
+      placingRef.current = false;
+      setPlacing(false);
+    }
+  };
+
+  if (pending) {
+    return (
+      <div className="mx-auto max-w-xl px-5 pb-24 pt-10 md:px-0">
+        <h1 className="t-headline font-semibold text-ink">Your order is saved</h1>
+        <p className="mt-3 text-ink-muted">
+          Order <span className="font-semibold text-ink">{pending.code}</span> is waiting for payment
+          {pending.totalPaise > 0 ? (
+            <>
+              {' '}
+              of <span className="tnum font-semibold text-ink">{formatPaise(pending.totalPaise)}</span>
+            </>
+          ) : null}
+          . Your items are held for a short while.
+        </p>
+        {notice && (
+          <Notice tone={notice.tone} className="mt-5">
+            {notice.text}
+          </Notice>
+        )}
+        {error && (
+          <Notice tone="error" className="mt-5">
+            {error}
+          </Notice>
+        )}
+        <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+          <button
+            type="button"
+            onClick={payPending}
+            disabled={working}
+            className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-yellow px-6 py-3.5 font-semibold text-ink transition hover:bg-yellow-deep disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {working && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
+            Pay now
+          </button>
+          <Link
+            href={`/store/orders/${encodeURIComponent(pending.code)}/`}
+            className="inline-flex items-center justify-center rounded-full border border-ink/15 px-6 py-3.5 font-semibold text-ink transition hover:bg-surface"
+          >
+            View order
+          </Link>
+        </div>
+        <button
+          type="button"
+          onClick={cancelPending}
+          disabled={working}
+          className="mt-5 text-sm font-semibold text-yellow-ink hover:text-ink disabled:opacity-50"
+        >
+          Cancel this order to change my cart or address
+        </button>
+      </div>
+    );
+  }
 
   if (items.length === 0) {
     return (
@@ -334,6 +495,17 @@ export default function CheckoutView() {
                 <span className="inline-flex items-center gap-2 text-[#1B5E20]">
                   <CheckCircle2 className="h-4 w-4" /> We deliver to {pincode}.
                 </span>
+              ) : quoteError ? (
+                <span className="inline-flex flex-wrap items-center gap-2 text-red-700" role="alert">
+                  <AlertCircle className="h-4 w-4" /> We could not check delivery to {pincode}.
+                  <button
+                    type="button"
+                    onClick={() => setQuoteTry((n) => n + 1)}
+                    className="font-semibold underline"
+                  >
+                    Try again
+                  </button>
+                </span>
               ) : serviceable === false ? (
                 <span className="inline-flex items-center gap-2 text-red-700">
                   <AlertCircle className="h-4 w-4" /> Sorry, we don&apos;t deliver to {pincode} yet.
@@ -390,20 +562,26 @@ export default function CheckoutView() {
             Final amount is confirmed by the server before payment.
           </p>
 
+          {hasOOS && (
+            <Notice tone="warn" className="mt-4">
+              Some items in your cart are out of stock. Remove them from your cart to continue.
+            </Notice>
+          )}
           {error && (
-            <p className="mt-4 rounded-chip bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">
+            <Notice tone="error" className="mt-4">
               {error}
-            </p>
+            </Notice>
           )}
 
           <button
             type="button"
             onClick={placeOrder}
-            disabled={!canPay || placing}
+            disabled={!canPay || working}
+            aria-busy={working}
             className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-full bg-yellow px-6 py-3.5 font-semibold text-ink transition hover:bg-yellow-deep disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {placing && <Loader2 className="h-4 w-4 animate-spin" />}
-            Pay securely
+            {working && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
+            {shippingFeePaise != null && displayTotalPaise <= 0 ? 'Place order' : 'Pay securely'}
           </button>
           <p className="mt-3 text-center text-xs text-ink-faint">
             Payments are processed securely by Razorpay.

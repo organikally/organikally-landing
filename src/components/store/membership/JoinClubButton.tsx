@@ -5,15 +5,12 @@ import { useRouter } from 'next/navigation';
 import { Loader2 } from 'lucide-react';
 import { useAuth } from '@/lib/store/auth-context';
 import { storeApi, ApiError, newIdempotencyKey } from '@/lib/store/client';
-import { loadRazorpay, openRazorpay } from '@/lib/store/razorpay';
+import { loadRazorpay, openRazorpay, THEME_COLOR } from '@/lib/store/razorpay';
 
 // Join flow (MEMBERSHIP_CONTRACT §7). Guests are routed to sign in with a return to
 // this page; members-to-be create a membership checkout, pay through Razorpay, then
 // fast-path verify. The webhook is the source of truth for activation, so `onJoined`
 // simply asks the parent to re-read GET /store/membership for the fresh state.
-
-// Brand yellow for the Razorpay modal theme (matches --yellow), same as store checkout.
-const THEME_COLOR = '#F0B61A';
 
 export default function JoinClubButton({
   planId,

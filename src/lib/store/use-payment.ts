@@ -1,0 +1,88 @@
+'use client';
+
+// Opens the payment window for an order that already exists and reports one plain
+// outcome. Shared by checkout, the order page and the confirmation page, so a double
+// click, a lost verify call or a failed card behaves the same everywhere.
+
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { storeApi } from './client';
+import { loadRazorpay, openRazorpay, THEME_COLOR } from './razorpay';
+import { runPayment, type PaymentDeps, type PaymentOutcome } from './payment-flow';
+import type { RazorpayBlock, StoreOrderView } from './types';
+
+const realDeps: PaymentDeps = {
+  load: loadRazorpay,
+  open: ({ block, onSuccess, onDismiss, onFailed }) =>
+    openRazorpay(
+      {
+        key: block.key_id,
+        amount: block.amount,
+        currency: block.currency,
+        order_id: block.order_id,
+        name: block.name,
+        description: block.description,
+        prefill: block.prefill,
+        theme: { color: THEME_COLOR },
+        handler: onSuccess,
+        modal: { ondismiss: onDismiss },
+      },
+      onFailed,
+    ),
+  verify: (resp) => storeApi.verifyPayment(resp),
+  wait: (ms) => new Promise((r) => setTimeout(r, ms)),
+};
+
+export type PayExistingResult = { outcome: PaymentOutcome; order: StoreOrderView };
+
+export function usePayment() {
+  const [busy, setBusy] = useState(false);
+  const inFlight = useRef(false);
+  const mounted = useRef(true);
+
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
+
+  /** Runs `job` once at a time; a second call while one is running returns null. */
+  const exclusive = useCallback(async <T,>(job: () => Promise<T>): Promise<T | null> => {
+    if (inFlight.current) return null;
+    inFlight.current = true;
+    setBusy(true);
+    try {
+      return await job();
+    } finally {
+      inFlight.current = false;
+      if (mounted.current) setBusy(false);
+    }
+  }, []);
+
+  /** Open the window for a payment the server has already prepared. */
+  const open = useCallback(
+    (block: RazorpayBlock, orderCode: string) =>
+      exclusive(() => runPayment(realDeps, block, orderCode)),
+    [exclusive],
+  );
+
+  /**
+   * "Pay again" for an order that is waiting for payment. The server reuses the same
+   * payment, so this cannot charge twice. Throws ApiError (409 means the order changed:
+   * the caller should reload it and show the message).
+   */
+  const payExisting = useCallback(
+    (orderCode: string): Promise<PayExistingResult | null> =>
+      exclusive(async () => {
+        const res = await storeApi.payOrder(orderCode);
+        if (res.status === 'paid' || !res.razorpay) {
+          return { outcome: { kind: 'paid', orderCode } as PaymentOutcome, order: res.store_order };
+        }
+        const outcome = await runPayment(realDeps, res.razorpay, orderCode);
+        return { outcome, order: res.store_order };
+      }),
+    [exclusive],
+  );
+
+  return { busy, open, payExisting };
+}
