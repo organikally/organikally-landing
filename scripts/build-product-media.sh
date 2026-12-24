@@ -55,12 +55,18 @@ for dir in "$SRC"/*/; do
 
   # Short product commercial (optional). Re-encode lean + web-friendly + faststart.
   if [ -f "$dir/ad.mp4" ]; then
+    # Widescreen clips are cropped square for the product page frame, sliding left
+    # in the second half so the bowl beside the jar stays in view.
+    fit="scale='min(720,iw)':-2:flags=lanczos"
+    if [ "$(ffprobe -v error -select_streams v:0 -show_entries stream=width -of csv=p=0 "$dir/ad.mp4")" = 1920 ]; then
+      fit="crop=1080:1080:x='420-110*clip((t-5)/1.5,0,1)':y=0,scale=900:900:flags=lanczos"
+    fi
     ffmpeg -y -hide_banner -loglevel error -i "$dir/ad.mp4" \
-      -vf "scale='min(720,iw)':-2:flags=lanczos" \
+      -vf "$fit" \
       -c:v libx264 -profile:v high -pix_fmt yuv420p -crf 26 -preset veryfast \
       -movflags +faststart -an "$dest/ad.mp4"
     # Poster = first frame of the clip (falls back to pack.jpg on the storefront).
-    ffmpeg -y -hide_banner -loglevel error -i "$dir/ad.mp4" -frames:v 1 -q:v 3 "$dest/ad-poster.jpg"
+    ffmpeg -y -hide_banner -loglevel error -i "$dest/ad.mp4" -frames:v 1 -q:v 3 "$dest/ad-poster.jpg"
     vids=$((vids+1))
     echo "→ $slug  (3 stills + ad.mp4 $(du -h "$dest/ad.mp4" | cut -f1))"
   else
