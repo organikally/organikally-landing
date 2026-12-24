@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { permanentRedirect } from 'next/navigation';
 import JsonLd from '@/components/seo/JsonLd';
 import Filters from '@/components/store/Filters';
 import Pagination from '@/components/store/Pagination';
@@ -17,8 +18,11 @@ import {
   getStoreConfig,
   getFeatured,
   getHero,
+  isBuildPhase,
   type ProductQuery,
 } from '@/lib/store/api';
+import { categoryRedirect, findCategory } from '@/lib/store/categories';
+import type { Paginated, StorefrontProduct } from '@/lib/store/types';
 import { storeBreadcrumbSchema } from '@/lib/schema';
 import { SITE_URL } from '@/lib/site';
 
@@ -62,6 +66,23 @@ function num(v: string | string[] | undefined): number | undefined {
   return Number.isFinite(n) ? n : undefined;
 }
 
+const NO_PRODUCTS: Paginated<StorefrontProduct> = { items: [], total: 0, page: 1, page_size: 0 };
+
+/**
+ * The main product grid. A read failure is NOT turned into an empty list (that would be
+ * shown, and cached, as "no products"): it throws, and the shop's error screen offers a
+ * retry. The one exception is `next build` with no server to read from yet, where the
+ * page is built with a "try again shortly" notice and nothing is kept.
+ */
+async function loadGrid(query: ProductQuery): Promise<{ products: Paginated<StorefrontProduct>; unavailable: boolean }> {
+  try {
+    return { products: await getProducts(query), unavailable: false };
+  } catch (err) {
+    if (isBuildPhase()) return { products: NO_PRODUCTS, unavailable: true };
+    throw err;
+  }
+}
+
 /** Integer-rupee display for banner copy — ₹999, never ₹999.00. */
 function inr(paise: number): string {
   return `₹${Math.round(paise / 100).toLocaleString('en-IN')}`;
@@ -103,21 +124,27 @@ export default async function StoreListingPage({
       page > 1,
   );
 
-  const [products, categories, config, hero, featured, oils, pulses, everything] =
-    await Promise.all([
-      getProducts(query),
-      getCategories(),
-      getStoreConfig(),
-      isBrowsing ? Promise.resolve(null) : getHero(),
-      isBrowsing ? Promise.resolve([]) : getFeatured(),
-      isBrowsing
-        ? Promise.resolve(null)
-        : getProducts({ category: 'Oils', sort: 'featured', page_size: 8 }),
-      isBrowsing
-        ? Promise.resolve(null)
-        : getProducts({ category: 'Pulses', sort: 'featured', page_size: 8 }),
-      isBrowsing ? Promise.resolve(null) : getProducts({ page_size: 100 }),
-    ]);
+  // An old `/store/?category=Oils` link goes to the category page (308, permanent). Other
+  // filters stay on the address. A category we do not list stays here, as an empty result.
+  if (query.category) {
+    const target = categoryRedirect(await getCategories(), sp);
+    if (target) permanentRedirect(target);
+  }
+
+  // The shelves under the banner are extras: if one cannot be read it is left out, while the
+  // main grid below still throws (see loadGrid).
+  const shelf = (q: ProductQuery) => getProducts(q).catch(() => null);
+  const [grid, categories, config, hero, featured, oils, pulses, everything] = await Promise.all([
+    loadGrid(query),
+    getCategories(),
+    getStoreConfig(),
+    isBrowsing ? Promise.resolve(null) : getHero(),
+    isBrowsing ? Promise.resolve([]) : getFeatured(),
+    isBrowsing ? Promise.resolve(null) : shelf({ category: 'Oils', sort: 'featured', page_size: 8 }),
+    isBrowsing ? Promise.resolve(null) : shelf({ category: 'Pulses', sort: 'featured', page_size: 8 }),
+    isBrowsing ? Promise.resolve(null) : shelf({ page_size: 100 }),
+  ]);
+  const { products, unavailable } = grid;
 
   // Shop-by-Concern curation — merchandising groups over the live catalog.
   // Slugs that aren't published simply drop out of their shelf.
@@ -215,8 +242,8 @@ export default async function StoreListingPage({
       body: 'Yellow mustard oil pressed slow from organically grown seed — nothing added, nothing stripped away.',
       cta: hero
         ? { label: 'Shop mustard oil', href: `/store/${hero.slug}/` }
-        : { label: 'Shop oils', href: '/store/?category=Oils' },
-      cta2: { label: 'All oils', href: '/store/?category=Oils' },
+        : { label: 'Shop oils', href: '/store/category/oils/' },
+      cta2: { label: 'All oils', href: '/store/category/oils/' },
     },
     {
       key: 'pantry',
@@ -255,7 +282,7 @@ export default async function StoreListingPage({
             <p className="eyebrow">The Organikaly store</p>
             <h1 className="mt-4 font-display text-3xl font-semibold text-ink md:text-4xl">
               {query.category
-                ? categories.find((c) => c.key === query.category)?.label ?? 'Shop'
+                ? findCategory(categories, query.category)?.label ?? 'Shop'
                 : query.q
                   ? `Results for “${query.q}”`
                   : 'Shop the pantry'}
@@ -279,13 +306,13 @@ export default async function StoreListingPage({
               eyebrow="The ghani section"
               title="Cold-pressed oils"
               products={oils?.items ?? []}
-              viewAll={{ label: 'All oils', href: '/store/?category=Oils' }}
+              viewAll={{ label: 'All oils', href: '/store/category/oils/' }}
             />
             <ProductRail
               eyebrow="Everyday staples"
               title="Dals & pulses"
               products={pulses?.items ?? []}
-              viewAll={{ label: 'All pulses', href: '/store/?category=Pulses' }}
+              viewAll={{ label: 'All pulses', href: '/store/category/pulses/' }}
             />
             <MembershipBanner />
             <StoreTrustBand />
@@ -313,7 +340,12 @@ export default async function StoreListingPage({
             <Filters categories={categories} />
           </div>
 
-          {products.items.length === 0 ? (
+          {unavailable ? (
+            <div className="mt-16 rounded-card border border-line bg-surface px-6 py-16 text-center">
+              <p className="font-display text-2xl text-ink">The shop is loading slowly.</p>
+              <p className="mt-2 text-ink-muted">Please try again shortly.</p>
+            </div>
+          ) : products.items.length === 0 ? (
             <div className="mt-16 rounded-card border border-line bg-surface px-6 py-16 text-center">
               <p className="font-display text-2xl text-ink">No products match your filters.</p>
               <p className="mt-2 text-ink-muted">

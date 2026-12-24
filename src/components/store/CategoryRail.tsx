@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { CategoryIcon } from './CategoryIcons';
+import { categoryHref, categorySlug } from '@/lib/store/categories';
 import type { StoreCategory } from '@/lib/store/types';
 
 // Circular category tiles — the "shop by aisle" rail. Server-rendered links to
@@ -39,7 +40,7 @@ export default function CategoryRail({ categories }: { categories: StoreCategory
         {ordered.map((c) => (
           <Link
             key={c.key}
-            href={`/store/?category=${encodeURIComponent(c.key)}`}
+            href={categoryHref(categorySlug(c))}
             className="group flex w-[92px] shrink-0 snap-start flex-col items-center gap-3 sm:w-[104px]"
           >
             <span className="flex h-[84px] w-[84px] items-center justify-center rounded-full border border-line bg-surface text-forest transition duration-300 ease-brand group-hover:-translate-y-1 group-hover:border-yellow-deep/50 group-hover:shadow-md sm:h-[96px] sm:w-[96px]">

@@ -101,6 +101,9 @@ Legend: 🔴 blocks a real build deliverable · 🟡 needed before launch · �
 - [ ] 🔴 **Landing env vars** (set in Vercel; template in `.env.example`):
   - `API_BASE` — server-only backend base, e.g. `https://api.organikaly.com/api/v1`.
   - `NEXT_PUBLIC_API_BASE` — same base, exposed to the browser for cart/checkout/auth.
+  - A production build (Vercel environment "Production") now **stops** with a plain message if
+    `NEXT_PUBLIC_API_BASE` is missing or either address points at localhost, instead of
+    publishing a shop that looks empty. Check both are set under "Production" before the next deploy.
   - `NEXT_PUBLIC_RAZORPAY_KEY_ID` — optional; if unset the client uses the key the backend
     returns from checkout / `GET /store/config`.
   - `REVALIDATE_SECRET` — generate once, set on **both** Vercel and the backend (it calls

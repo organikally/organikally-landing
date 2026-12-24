@@ -1,7 +1,8 @@
 import type { MetadataRoute } from 'next';
 import { SITE_URL } from '@/lib/site';
 import { posts } from '@/content/blog/posts';
-import { getSitemapEntries, getRecipeSitemapEntries } from '@/lib/store/api';
+import { getSitemapEntries, getSitemapCategories, getRecipeSitemapEntries } from '@/lib/store/api';
+import { categoryHref } from '@/lib/store/categories';
 
 // ISR with a 1h floor; the fetches below are tagged (`store-products`, `recipes`)
 // so a catalog or recipe publish revalidates this sitemap on-demand
@@ -43,10 +44,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Every published product + recipe, slug-based with the trailing slash
   // (trailingSlash:true). Resilient: an unreachable backend yields no URLs
   // rather than a build error.
-  const [products, recipes] = await Promise.all([
+  const [products, categories, recipes] = await Promise.all([
     getSitemapEntries(),
+    getSitemapCategories(),
     getRecipeSitemapEntries(),
   ]);
+  const categoryRoutes: MetadataRoute.Sitemap = categories.map((c) => ({
+    url: `${SITE_URL}${categoryHref(c.slug)}`,
+    ...(c.updated_at ? { lastModified: c.updated_at } : {}),
+    changeFrequency: 'daily',
+    priority: 0.8,
+  }));
   const productRoutes: MetadataRoute.Sitemap = products.map((p) => ({
     url: `${SITE_URL}/store/${p.slug}/`,
     lastModified: p.updated_at,
@@ -60,5 +68,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.7,
   }));
 
-  return [...staticRoutes, ...postRoutes, ...productRoutes, ...recipeRoutes];
+  return [...staticRoutes, ...postRoutes, ...categoryRoutes, ...productRoutes, ...recipeRoutes];
 }

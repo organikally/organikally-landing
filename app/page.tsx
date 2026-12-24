@@ -47,7 +47,8 @@ export default async function Home() {
     getFeatured(),
     getHero(),
     getStoreConfig(),
-    getProducts({ page_size: 100 }),
+    // The showcase top-up is an extra: if the list cannot be read the featured picks still show.
+    getProducts({ page_size: 100 }).catch(() => null),
   ]);
 
   // Two-row showcase: the featured/bestseller picks first, topped up from the
@@ -76,7 +77,7 @@ export default async function Home() {
       body: 'Yellow mustard oil pressed slow from organically grown seed — nothing added, nothing stripped away.',
       cta: hero
         ? { label: 'Shop mustard oil', href: `/store/${hero.slug}/` }
-        : { label: 'Shop oils', href: '/store/?category=Oils' },
+        : { label: 'Shop oils', href: '/store/category/oils/' },
       cta2: { label: 'See the range', href: '#range' },
     },
     {

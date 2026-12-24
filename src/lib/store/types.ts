@@ -93,7 +93,30 @@ export type StorefrontProductDetail = StorefrontProduct & {
   related?: StorefrontProduct[];
 };
 
-export type StoreCategory = { key: string; label: string; count: number };
+// `slug` and `updated_at` come from the newer server; the older one sends only the first
+// three, so read them through lib/store/categories (which derives a slug when it is missing).
+export type StoreCategory = {
+  key: string;
+  label: string;
+  count: number;
+  slug?: string;
+  updated_at?: string | null;
+};
+
+// GET /store/policy-values: the numbers the shipping, refund and FAQ pages quote.
+export type ServiceableArea =
+  | { mode: 'all' }
+  | { mode: 'list'; pincode_count: number }
+  | { mode: 'prefix'; pincode_prefixes: string[] };
+
+export type PolicyValues = {
+  flat_fee_paise: number;
+  free_shipping_threshold_paise: number;
+  return_window_hours: number;
+  serviceable_area: ServiceableArea;
+  terms_version: string;
+  privacy_response_days: number;
+};
 
 // Recipes (RECIPES CONTRACT §2) — card on the listing, detail on /recipes/[slug].
 export type RecipeCard = {
@@ -148,6 +171,9 @@ export type StoreConfig = {
 
 export type SitemapEntry = { slug: string; updated_at: string };
 
+// GET /store/sitemap also lists the category pages (newer server only).
+export type SitemapCategory = { slug: string; updated_at?: string | null };
+
 // §4.1 Address (embedded)
 export type Address = {
   id?: string;
@@ -169,11 +195,44 @@ export type Customer = {
   email: string;
   phone?: string | null;
   email_verified: boolean;
-  status: 'active' | 'blocked';
+  status: 'active' | 'blocked' | 'deletion_requested' | 'erased';
   addresses: Address[];
   default_address_id?: string | null;
   marketing_opt_in: boolean;
+  /** A new email waiting for its confirmation link to be opened (newer server). */
+  pending_email?: string | null;
+  /** The terms version the customer accepted, and whether they did (newer server). */
+  terms_version?: string | null;
+  terms_accepted?: boolean;
   created_at: string;
+};
+
+// POST /store/auth/register: 201 with a session on the newer server. The older one answers
+// 202 with only a message and no session.
+export type RegisterResult = {
+  detail?: string;
+  customer?: Customer;
+  access_token?: string;
+};
+
+// POST /store/checkout/preview: what checkout would charge, to the paisa, reserving nothing.
+export type CheckoutPreview = {
+  subtotal_paise: number;
+  member_discount_paise: number;
+  coupon_code: string | null;
+  coupon_discount_paise: number;
+  coupon_error: string | null;
+  coin_discount_paise: number;
+  shipping_fee_paise: number;
+  total_paise: number;
+  is_member: boolean;
+  wallet_balance_coins: number;
+  coins_requested: number;
+  effective_coins: number;
+  max_redeemable_coins: number;
+  per_coin_paise: number;
+  coins_adjusted: boolean;
+  below_minimum_charge: boolean;
 };
 
 // §5.3 CartView
@@ -240,6 +299,9 @@ export type Serviceability = { pincode: string; serviceable: boolean };
 // §5.5 checkout response. `razorpay.order_id` is null for a free order (total 0):
 // there is nothing to pay, so the payment window must not open.
 export type CheckoutResponse = {
+  /** What was asked for and what was used (newer server): they differ when the balance moved. */
+  coins_requested?: number;
+  coins_applied?: number;
   store_order: StoreOrderView;
   razorpay: (Omit<RazorpayBlock, 'order_id'> & { order_id: string | null }) | null;
 };

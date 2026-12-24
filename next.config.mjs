@@ -1,3 +1,10 @@
+import { assertApiBase } from './scripts/api-base-check.mjs';
+
+// A live (Vercel production) build with no server address, or a local one, would publish
+// a shop that looks empty. Stop the build with the reason instead. Development and
+// preview builds are not checked.
+assertApiBase(process.env);
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   // `output: 'export'` REMOVED (STORE_CONTRACT §2.1): Vercel runs the Next.js server

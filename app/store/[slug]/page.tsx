@@ -14,6 +14,7 @@ import DeliveryCheck from '@/components/store/DeliveryCheck';
 import { RecordRecentlyViewed } from '@/components/store/RecentlyViewed';
 import RatingStars from '@/components/store/RatingStars';
 import { getProduct, getRelated, getProductReviews } from '@/lib/store/api';
+import { categoryHref } from '@/lib/store/categories';
 import { storeProductSchema, storeBreadcrumbSchema } from '@/lib/schema';
 import { SITE_URL } from '@/lib/site';
 
@@ -91,7 +92,7 @@ export default async function ProductDetailPage({
           storeBreadcrumbSchema([
             { name: 'Home', path: '/' },
             { name: 'Shop', path: '/store/' },
-            { name: product.category, path: `/store/?category=${encodeURIComponent(product.category)}` },
+            { name: product.category, path: categoryHref(product.category) },
             { name: product.name, path: canonical },
           ]),
         ]}
@@ -110,7 +111,7 @@ export default async function ProductDetailPage({
             Shop
           </Link>
           <ChevronRight className="h-3.5 w-3.5" />
-          <Link href={`/store/?category=${encodeURIComponent(product.category)}`} className="hover:text-ink">
+          <Link href={categoryHref(product.category)} className="hover:text-ink">
             {product.category}
           </Link>
           <ChevronRight className="h-3.5 w-3.5" />

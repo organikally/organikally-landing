@@ -174,6 +174,27 @@ export function storeBreadcrumbSchema(items: Array<{ name: string; path: string 
   };
 }
 
+/** ItemList for a category page: the products on it, in the order shown. */
+export function storeItemListSchema(
+  name: string,
+  path: string,
+  items: Array<{ name: string; path: string }>,
+) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name,
+    url: abs(path),
+    numberOfItems: items.length,
+    itemListElement: items.map((it, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name: it.name,
+      url: abs(it.path),
+    })),
+  };
+}
+
 /**
  * Recipe rich-result schema (RECIPES CONTRACT §4). Times in ISO-8601 durations;
  * ingredients flattened from their display groups; instructions as HowToSteps.

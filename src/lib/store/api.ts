@@ -1,7 +1,10 @@
 // Server-side storefront API client (STORE_CONTRACT §2.4 wiring).
 // Used by server components / route handlers ONLY — reads the server-only API_BASE.
-// Every call is resilient: on a network/backend failure it returns a safe fallback
-// so the marketing build and ISR/SSR pages never crash when the backend is down.
+// Marketing-side reads (legal details, policy numbers, recipes, the sitemap) are resilient:
+// on a failure they return a safe fallback so those pages never crash when the backend is
+// down. The SHOP reads (product list, product page) are the opposite on purpose: a failure
+// throws, so a page that is cached keeps its last good copy instead of being replaced by a
+// cached "no products" page. See StoreUnavailableError.
 //
 // Server-only by convention: reads the server-only `API_BASE` and is imported solely
 // from server components / route handlers (never from a `'use client'` module).
@@ -20,7 +23,12 @@ import type {
   MembershipPlan,
   MembershipView,
   LegalDetails,
+  PolicyValues,
+  SitemapCategory,
 } from './types';
+import { apiBaseProblems } from '../../../scripts/api-base-check.mjs';
+import { FALLBACK_POLICY, readPolicy, type PolicyNumbers } from './policy-values.ts';
+import { categorySlug } from './categories.ts';
 
 // Server-only base (e.g. https://api.organikaly.com/api/v1). Falls back to the
 // public base, then to a local dev default, so a build without env still succeeds.
@@ -30,6 +38,53 @@ export const API_BASE =
 const PRODUCTS_TAG = 'store-products';
 
 type FetchOpts = RequestInit & { next?: { tags?: string[]; revalidate?: number } };
+
+/**
+ * The shop could not be read just now (server down, slow, or answering with an error).
+ * Thrown by the shop reads instead of returning an empty list, so Next keeps serving the
+ * last good copy of a cached page and shows the shop's error screen otherwise.
+ */
+export class StoreUnavailableError extends Error {
+  status: number;
+  constructor(message: string, status = 0) {
+    super(message);
+    this.name = 'StoreUnavailableError';
+    this.status = status;
+  }
+}
+
+/** True while `next build` is collecting pages (there may be no server to read from yet). */
+export function isBuildPhase(): boolean {
+  return process.env.NEXT_PHASE === 'phase-production-build';
+}
+
+function assertBaseUsable(): void {
+  // A live server that has lost its address would call localhost and see an empty shop.
+  const problems = apiBaseProblems({
+    VERCEL_ENV: process.env.VERCEL_ENV,
+    API_BASE: process.env.API_BASE,
+    NEXT_PUBLIC_API_BASE: process.env.NEXT_PUBLIC_API_BASE,
+  });
+  if (problems.length > 0) throw new StoreUnavailableError(`Store server address is wrong. ${problems[0]}`);
+}
+
+/** Like getJson, but a failure throws (a 404 can map to null when `notFoundIsNull`). */
+async function getJsonStrict<T>(path: string, opts: FetchOpts, notFoundIsNull = false): Promise<T | null> {
+  assertBaseUsable();
+  let res: Response;
+  try {
+    res = await fetch(`${API_BASE}${path}`, opts);
+  } catch {
+    throw new StoreUnavailableError('The store server could not be reached.');
+  }
+  if (res.status === 404 && notFoundIsNull) return null;
+  if (!res.ok) throw new StoreUnavailableError(`The store server answered ${res.status}.`, res.status);
+  try {
+    return (await res.json()) as T;
+  } catch {
+    throw new StoreUnavailableError('The store server sent an answer we could not read.', res.status);
+  }
+}
 
 async function getJson<T>(path: string, opts: FetchOpts, fallback: T): Promise<T> {
   try {
@@ -67,23 +122,30 @@ function productSearchParams(query: ProductQuery): string {
   return s ? `?${s}` : '';
 }
 
-const EMPTY_PAGE: Paginated<StorefrontProduct> = { items: [], total: 0, page: 1, page_size: 0 };
-
-/** §5.2 listing — ISR + on-demand (tagged `store-products`). */
-export function getProducts(query: ProductQuery = {}): Promise<Paginated<StorefrontProduct>> {
-  return getJson(
+/**
+ * §5.2 listing — ISR + on-demand (tagged `store-products`).
+ * A failure throws StoreUnavailableError: it never answers with an empty list, because an
+ * empty list would be cached and shown as "no products" until the next refresh.
+ */
+export async function getProducts(query: ProductQuery = {}): Promise<Paginated<StorefrontProduct>> {
+  const page = await getJsonStrict<Paginated<StorefrontProduct>>(
     `/store/products${productSearchParams(query)}`,
     { next: { tags: [PRODUCTS_TAG], revalidate: 300 } },
-    EMPTY_PAGE,
   );
+  if (!page || !Array.isArray(page.items)) throw new StoreUnavailableError('The product list came back in an unexpected shape.');
+  return page;
 }
 
-/** §5.2 PDP — request-time SSR; product fetch is `no-store` so stock/price are fresh. */
+/**
+ * §5.2 PDP — request-time SSR; product fetch is `no-store` so stock/price are fresh.
+ * Null only when the server says the product does not exist (404). Any other failure
+ * throws, so a server hiccup is never shown to people and search engines as "not found".
+ */
 export async function getProduct(slug: string): Promise<StorefrontProductDetail | null> {
-  return getJson<StorefrontProductDetail | null>(
+  return getJsonStrict<StorefrontProductDetail>(
     `/store/products/${encodeURIComponent(slug)}`,
     { cache: 'no-store' },
-    null,
+    true,
   );
 }
 
@@ -123,6 +185,14 @@ export async function getCategories(): Promise<StoreCategory[]> {
   return data.items ?? [];
 }
 
+/** The category list for the category pages: a failure throws instead of reading as "no such category". */
+export async function getCategoriesStrict(): Promise<StoreCategory[]> {
+  const data = await getJsonStrict<{ items: StoreCategory[] }>(`/store/categories`, {
+    next: { tags: [PRODUCTS_TAG], revalidate: 300 },
+  });
+  return data?.items ?? [];
+}
+
 export async function getStoreConfig(): Promise<StoreConfig | null> {
   return getJson<StoreConfig | null>(
     `/store/config`,
@@ -139,6 +209,35 @@ export async function getSitemapEntries(): Promise<SitemapEntry[]> {
     { items: [] },
   );
   return data.items ?? [];
+}
+
+/**
+ * The category pages for the sitemap. The newer server lists them in the same answer as the
+ * products; the older one does not, so they are worked out from the category list.
+ */
+export async function getSitemapCategories(): Promise<SitemapCategory[]> {
+  const data = await getJson<{ items: SitemapEntry[]; categories?: SitemapCategory[] }>(
+    `/store/sitemap`,
+    { next: { tags: [PRODUCTS_TAG], revalidate: 3600 } },
+    { items: [] },
+  );
+  if (Array.isArray(data.categories)) return data.categories;
+  const cats = await getCategories();
+  return cats.map((c) => ({ slug: categorySlug(c), updated_at: c.updated_at ?? null }));
+}
+
+/**
+ * Shipping fee, free-shipping line and return window for the policy pages, the FAQ and the
+ * checkout. Refreshed every 5 minutes. Falls back to the last known settings when the
+ * call fails or the older server has no such call, so those pages always render.
+ */
+export async function getPolicyNumbers(): Promise<PolicyNumbers> {
+  const raw = await getJson<PolicyValues | null>(
+    `/store/policy-values`,
+    { next: { tags: [PRODUCTS_TAG], revalidate: 300 } },
+    null,
+  );
+  return readPolicy(raw, FALLBACK_POLICY);
 }
 
 /** Reviews for a PDP — fresh like the product itself (no-store, §2.2 idiom). */

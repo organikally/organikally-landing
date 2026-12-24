@@ -2,6 +2,7 @@
 
 import { useCallback } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { categoryHref, categorySlug } from '@/lib/store/categories';
 import type { StoreCategory } from '@/lib/store/types';
 
 // Listing filters (category, price range, availability) + sort (STORE_CONTRACT §5.2).
@@ -14,7 +15,14 @@ const SORTS: { value: string; label: string }[] = [
   { value: 'price_desc', label: 'Price: high to low' },
 ];
 
-export default function Filters({ categories }: { categories: StoreCategory[] }) {
+export default function Filters({
+  categories,
+  activeSlug,
+}: {
+  categories: StoreCategory[];
+  /** Set on a category page: that category is the active chip, and the other chips are pages. */
+  activeSlug?: string;
+}) {
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
@@ -34,7 +42,18 @@ export default function Filters({ categories }: { categories: StoreCategory[] })
     [params, pathname, router],
   );
 
-  const activeCategory = params.get('category') ?? '';
+  const activeCategory = activeSlug ?? params.get('category') ?? '';
+
+  // Moving to another category (or back to everything) keeps the price, stock and sort
+  // choices and starts again from page 1.
+  const goToCategory = (slug: string | null) => {
+    const next = new URLSearchParams(params.toString());
+    next.delete('page');
+    next.delete('category');
+    const qs = next.toString();
+    const base = slug ? categoryHref(slug) : '/store/';
+    router.push(qs ? `${base}?${qs}` : base, { scroll: false });
+  };
   const availability = params.get('availability') ?? 'all';
   const sort = params.get('sort') ?? 'featured';
 
@@ -53,7 +72,7 @@ export default function Filters({ categories }: { categories: StoreCategory[] })
       <div className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
         <button
           type="button"
-          onClick={() => update({ category: null })}
+          onClick={() => goToCategory(null)}
           aria-pressed={activeCategory === ''}
           className={`shrink-0 rounded-full border px-4 py-1.5 text-sm font-medium transition ${
             activeCategory === ''
@@ -67,10 +86,10 @@ export default function Filters({ categories }: { categories: StoreCategory[] })
           <button
             key={c.key}
             type="button"
-            onClick={() => update({ category: c.key })}
-            aria-pressed={activeCategory === c.key}
+            onClick={() => goToCategory(categorySlug(c))}
+            aria-pressed={activeCategory === c.key || activeCategory === categorySlug(c)}
             className={`shrink-0 rounded-full border px-4 py-1.5 text-sm font-medium transition ${
-              activeCategory === c.key
+              activeCategory === c.key || activeCategory === categorySlug(c)
                 ? 'border-ink bg-ink text-paper'
                 : 'border-line bg-paper text-ink-muted hover:border-ink/40'
             }`}
