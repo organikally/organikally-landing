@@ -7,7 +7,7 @@ import { storeApi, errorMessage } from '@/lib/store/client';
 import { FIELD, BTN_PRIMARY, BTN_SECONDARY, CARD } from '@/components/store/ui/styles';
 import { Notice } from '@/components/store/ui/Notice';
 import { LIMITS } from '@/lib/store/limits';
-import { looksLikeEmail, passwordOk, PASSWORD_HELP } from '@/lib/store/account-rules';
+import { endSentence, looksLikeEmail, passwordOk, PASSWORD_HELP } from '@/lib/store/account-rules';
 
 type Note = { tone: 'success' | 'error'; text: string } | null;
 
@@ -72,7 +72,7 @@ export default function SignInDetailsCard() {
       setEmailPw('');
       setEmNote({
         tone: 'success',
-        text: `${res.detail || 'We sent a confirmation link to the new address.'} Your email stays ${customer.email} until you open it.`,
+        text: `${endSentence(res.detail || 'We sent a confirmation link to the new address.')} Your email stays ${customer.email} until you open it.`,
       });
       setNewEmail('');
       setOpen(null);

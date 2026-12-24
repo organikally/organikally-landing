@@ -46,3 +46,9 @@ export function readDueDate(raw: string | null | undefined): Date | null {
   const d = new Date(raw);
   return Number.isNaN(d.getTime()) ? null : d;
 }
+
+/** Closes a sentence from the server with a full stop when it has none, so more text can follow it. */
+export function endSentence(text: string): string {
+  const t = text.trim();
+  return /[.!?]$/.test(t) ? t : `${t}.`;
+}

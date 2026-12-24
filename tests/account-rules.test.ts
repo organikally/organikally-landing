@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { closeConfirmed, looksLikeEmail, passwordOk, phoneProblem, readDueDate } from '../src/lib/store/account-rules.ts';
+import { closeConfirmed, endSentence, looksLikeEmail, passwordOk, phoneProblem, readDueDate } from '../src/lib/store/account-rules.ts';
 import { readListingFilters } from '../src/lib/store/listing-query.ts';
 
 test('password rule matches the server: 8 characters and 3 of 4 kinds', () => {
@@ -52,4 +52,11 @@ test('listing filters from the address', () => {
   assert.equal(g.sort, undefined);
   assert.equal(g.page, 1);
   assert.equal(g.availability, 'all');
+});
+
+test('a server sentence is closed with a full stop before more text is added to it', () => {
+  assert.equal(endSentence('If that address can be used, we sent a link to it'), 'If that address can be used, we sent a link to it.');
+  assert.equal(endSentence('Done.'), 'Done.');
+  assert.equal(endSentence('Really?'), 'Really?');
+  assert.equal(endSentence('  spaced  '), 'spaced.');
 });
