@@ -17,7 +17,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { storeApi, ApiError, GUEST_CART_KEY } from './client';
+import { storeApi, ApiError, errorMessage, GUEST_CART_KEY } from './client';
 import { LIMITS } from './limits';
 import { useAuth } from './auth-context';
 import type { CartNotice, CartView, GuestCartLine } from './types';
@@ -61,7 +61,12 @@ type CartContextValue = {
   isOpen: boolean;
   openCart: () => void;
   closeCart: () => void;
-  add: (input: AddInput, qty?: number) => Promise<void>;
+  /**
+   * Resolves to null when the item went into the cart, or to the sentence to show the
+   * shopper when the server refused it. Not put in `error`: the button that was pressed
+   * shows it, and it would be out of place on the cart page.
+   */
+  add: (input: AddInput, qty?: number) => Promise<string | null>;
   updateQty: (storeProductId: string, qty: number) => Promise<void>;
   remove: (storeProductId: string) => Promise<void>;
   applyCoupon: (code: string) => Promise<void>;
@@ -204,19 +209,19 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, [token]);
 
   const add = useCallback(
-    async (input: AddInput, qty = 1) => {
+    async (input: AddInput, qty = 1): Promise<string | null> => {
       setError(null);
       if (token) {
         setBusy(true);
         try {
           setServer(await storeApi.addCartItem(input.store_product_id, qty));
           setOpen(true);
+          return null;
         } catch (e) {
-          setError(e instanceof ApiError ? e.message : 'Could not add to cart.');
+          return errorMessage(e, 'Could not add to cart.');
         } finally {
           setBusy(false);
         }
-        return;
       }
       // Guest: increment + clamp locally.
       setGuest((prev) => {
@@ -235,6 +240,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         return lines;
       });
       setOpen(true);
+      return null;
     },
     [token],
   );

@@ -12,7 +12,7 @@ import QuantityStepper from './QuantityStepper';
 import FreeShippingNudge from './FreeShippingNudge';
 
 export default function CartDrawer() {
-  const { isOpen, closeCart, items, subtotalPaise, itemCount, notices, updateQty, remove } =
+  const { isOpen, closeCart, items, subtotalPaise, itemCount, notices, error, updateQty, remove } =
     useCart();
   const { isAuthed } = useAuth();
   const router = useRouter();
@@ -75,6 +75,12 @@ export default function CartDrawer() {
               <p key={i}>{n.message}</p>
             ))}
           </div>
+        )}
+
+        {error && (
+          <p role="alert" className="border-b border-line px-5 py-2.5 text-sm font-medium text-red-700">
+            {error}
+          </p>
         )}
 
         {items.length === 0 ? (

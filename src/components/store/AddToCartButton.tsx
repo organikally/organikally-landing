@@ -22,6 +22,7 @@ export default function AddToCartButton({
 }) {
   const { add, busy } = useCart();
   const [added, setAdded] = useState(false);
+  const [refusal, setRefusal] = useState<string | null>(null);
 
   if (!product.in_stock) {
     return (
@@ -37,7 +38,8 @@ export default function AddToCartButton({
   }
 
   const onAdd = async () => {
-    await add(
+    setRefusal(null);
+    const refused = await add(
       {
         store_product_id: product.id,
         slug: product.slug,
@@ -50,6 +52,11 @@ export default function AddToCartButton({
       },
       qty,
     );
+    if (refused) {
+      setAdded(false);
+      setRefusal(refused);
+      return;
+    }
     setAdded(true);
     window.setTimeout(() => setAdded(false), 1600);
   };
@@ -62,21 +69,28 @@ export default function AddToCartButton({
       : 'bg-yellow px-6 py-3 text-[0.95rem] text-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.5),0_10px_24px_-14px_rgba(206,150,10,0.7)] hover:-translate-y-[2px] hover:bg-yellow-deep';
 
   return (
-    <button
-      type="button"
-      onClick={onAdd}
-      disabled={busy}
-      className={`${base} ${styles} ${className}`}
-    >
-      {added ? (
-        <>
-          <Check className="h-4 w-4" /> Added
-        </>
-      ) : (
-        <>
-          <ShoppingBag className="h-4 w-4" /> {label}
-        </>
+    <>
+      <button
+        type="button"
+        onClick={onAdd}
+        disabled={busy}
+        className={`${base} ${styles} ${className}`}
+      >
+        {added ? (
+          <>
+            <Check className="h-4 w-4" /> Added
+          </>
+        ) : (
+          <>
+            <ShoppingBag className="h-4 w-4" /> {label}
+          </>
+        )}
+      </button>
+      {refusal && (
+        <p role="alert" className="mt-2 basis-full text-sm font-medium text-red-700">
+          {refusal}
+        </p>
       )}
-    </button>
+    </>
   );
 }
