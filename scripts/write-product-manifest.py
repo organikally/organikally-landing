@@ -8,12 +8,14 @@ drops out). Written INTO the backend repo (scripts/product_media.json) so the se
 can read it on the EC2 host, where the landing repo isn't checked out.
 
 Paths are storefront-root-relative ("/media/products/<slug>/pack.webp"); the seed
-prefixes them with settings.storefront_url.
+prefixes them with settings.storefront_url. Each still ends in "?v=<content hash>":
+browsers keep /media files for a year, so a replaced picture needs a new address.
 
     ../.venv-imagegen/bin/python scripts/write-product-manifest.py   # (plain python3 works too)
 """
 from __future__ import annotations
 
+import hashlib
 import json
 from pathlib import Path
 
@@ -22,6 +24,12 @@ MEDIA = ROOT / "public" / "media" / "products"
 OUT = ROOT.parent / "organikally-backend" / "scripts" / "product_media.json"
 
 STILL_ORDER = ["pack", "ingredient", "lifestyle"]  # pack is primary + the label slot
+
+
+def stamped(path: Path) -> str:
+    """Storefront address of a still, with a hash of its content on the end."""
+    digest = hashlib.sha256(path.read_bytes()).hexdigest()[:8]
+    return f"/media/products/{path.parent.name}/{path.name}?v={digest}"
 
 
 def main() -> None:
@@ -36,7 +44,7 @@ def main() -> None:
         slug = slug_dir.name
         base = f"/media/products/{slug}"
         images = [
-            f"{base}/{name}.webp"
+            stamped(slug_dir / f"{name}.webp")
             for name in STILL_ORDER
             if (slug_dir / f"{name}.webp").exists()
         ]
@@ -44,7 +52,7 @@ def main() -> None:
             continue
         # og image: prefer a jpg of the pack shot (social scrapers), else the webp.
         og = (
-            f"{base}/pack.jpg"
+            stamped(slug_dir / "pack.jpg")
             if (slug_dir / "pack.jpg").exists()
             else images[0]
         )
