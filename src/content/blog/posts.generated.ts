@@ -214,8 +214,8 @@ export const generatedPosts: Post[] = [
     "cold-pressed",
     "best mustard oil"
   ],
-  "cover": "products",
-  "coverAlt": "Several bottles of mustard oil on a shelf, one being chosen",
+  "cover": "kitchen",
+  "coverAlt": "A glass bottle of golden mustard oil on a wooden board in a home kitchen, beside cut vegetables",
   "body": [
     {
       "type": "p",

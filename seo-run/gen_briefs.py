@@ -8,7 +8,7 @@ COVER = {
     "N1":"oil-swirl","N2":"benefit-2","N3":"benefit-3","N4":"benefit-4","N5":"seed-macro",
     "N6":"seeds","N7":"step-pressed","N8":"compare-coldpressed","N9":"blog-cooking",
     "N11":"benefit-1","N12":"heritage-hands","N13":"proof-date","N14":"bottle-hero",
-    "N15":"pour","N16":"products","N17":"tadka","N18":"shop-oil",
+    "N15":"pour","N16":"kitchen","N17":"tadka","N18":"shop-oil",
 }
 COVER_ALT = {
     "N1":"A glass of deep golden cold-pressed mustard oil beside fresh yellow mustard seeds",
@@ -25,7 +25,7 @@ COVER_ALT = {
     "N13":"Hands holding a plain bottle of mustard oil up to the light to check its colour",
     "N14":"A capped bottle of mustard oil stored in a cool, dark kitchen shelf",
     "N15":"A tin and a bottle of mustard oil on a market shelf",
-    "N16":"Several bottles of mustard oil on a shelf, one being chosen",
+    "N16":"A glass bottle of golden mustard oil on a wooden board in a home kitchen, beside cut vegetables",
     "N17":"A kitchen shelf with mustard oil among everyday Indian pantry staples",
     "N18":"A bottle of yellow mustard oil labelled sarson ka tel",
 }

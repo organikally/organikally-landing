@@ -8,7 +8,7 @@ rebuild. Alt text is already authored per post (below = the generation brief).
 | id | intended cover slug | placeholder now | generation prompt / alt |
 |---|---|---|---|
 | N15 | `blog-mustard-oil-price` | `pour` | A tin and a bottle of mustard oil on a market shelf |
-| N16 | `blog-best-mustard-oil` | `products` | Several bottles of mustard oil on a shelf, one being chosen |
+| N16 | `blog-best-mustard-oil` | `kitchen` | Several bottles of mustard oil on a shelf, one being chosen |
 | N8 | `blog-oil-comparison` | `compare-coldpressed` | Several cooking oils in glass bottles lined up for comparison, mustard oil in front |
 | N13 | `blog-mustard-oil-purity` | `proof-date` | Hands holding a plain bottle of mustard oil up to the light to check its colour |
 | N5 | `blog-mustard-oil-erucic` | `seed-macro` | Macro close-up of yellow mustard seeds, showing their texture and colour |
