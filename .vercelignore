@@ -2,6 +2,9 @@
 # local tooling out of the Vercel upload (they're not part of the deployed site).
 assets/
 docs/
-scripts/
+# next.config.mjs imports the API address check, so that one file must be uploaded.
+scripts/*
+!scripts/api-base-check.mjs
+!scripts/api-base-check.d.mts
 .claude/
 MANUAL_STEPS.md
