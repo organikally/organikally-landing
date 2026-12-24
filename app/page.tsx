@@ -40,6 +40,8 @@ function inr(paise: number): string {
 // self-canonical (every other route has one — REPORT §4.2).
 export const metadata: Metadata = {
   alternates: { canonical: '/' },
+  // Business profile ownership check for ChatGPT. Keep it: removing it can drop the verification.
+  other: { 'business-profile-verification': 'Up6X30Dvq-M8pLgov_MOJfDGzUEvG20UXEYnjwe2hUk' },
 };
 
 export default async function Home() {
