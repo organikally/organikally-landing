@@ -14,6 +14,7 @@ export default function ConfirmDialog({
   cancelLabel = 'Keep it',
   danger = false,
   busy = false,
+  confirmDisabled = false,
   error,
   onConfirm,
   onClose,
@@ -25,6 +26,8 @@ export default function ConfirmDialog({
   cancelLabel?: string;
   danger?: boolean;
   busy?: boolean;
+  /** Keeps the confirm button off until the dialog's own fields are filled in. */
+  confirmDisabled?: boolean;
   error?: string | null;
   onConfirm: () => void;
   onClose: () => void;
@@ -101,7 +104,7 @@ export default function ConfirmDialog({
           <button
             type="button"
             onClick={onConfirm}
-            disabled={busy}
+            disabled={busy || confirmDisabled}
             className={danger ? BTN_DANGER : BTN_PRIMARY}
           >
             {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}

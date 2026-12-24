@@ -77,7 +77,15 @@ test('checkout: POST /store/checkout with Idempotency-Key, bearer token and only
   assert.equal(c.headers['Idempotency-Key'], 'key-123');
   assert.equal(c.headers['Authorization'], 'Bearer tok-1');
   assert.equal(c.headers['Content-Type'], 'application/json');
-  const allowed = new Set(['address_id', 'shipping_address', 'coupon_code', 'items', 'redeem_coins']);
+  const allowed = new Set([
+    'address_id',
+    'shipping_address',
+    'coupon_code',
+    'items',
+    'redeem_coins',
+    'terms_accepted',
+    'terms_version',
+  ]);
   for (const k of Object.keys(c.body as object)) assert.ok(allowed.has(k), `unknown checkout field ${k}`);
   const addr = new Set(['label', 'name', 'phone', 'line1', 'line2', 'city', 'state', 'pincode', 'is_default']);
   for (const k of Object.keys((c.body as { shipping_address: object }).shipping_address)) {
@@ -346,5 +354,125 @@ test('checkout refusals reach the customer as the server\'s own sentence', async
   await assert.rejects(
     storeApi.addAddress({ name: 'A', phone: '1', line1: 'l', city: 'c', state: 's', pincode: '110001' }),
     (e: unknown) => e instanceof ApiError && e.message === 'You can keep up to 20 saved addresses; delete one first',
+  );
+});
+
+
+// ── Account, consent, coins, policy values (app/api/store/account.py, auth.py, checkout.py) ──
+test('register sends the consent tick and terms version, no marketing field, and reads the new 201 session', async () => {
+  reset(null);
+  queue.push(() => json({ customer: { id: 'c1' }, access_token: 'tok-new' }, 201));
+  const res = await storeApi.register({
+    name: 'Asha',
+    email: 'a@x.com',
+    password: 'Passw0rd!x',
+    terms_accepted: true,
+    terms_version: '1',
+  });
+  assert.equal(last().url, `${BASE}/store/auth/register`);
+  assert.equal(last().method, 'POST');
+  assert.equal(last().headers['Authorization'], undefined);
+  const allowed = new Set(['name', 'email', 'password', 'phone', 'marketing_opt_in', 'terms_accepted', 'terms_version']);
+  for (const k of Object.keys(last().body as object)) assert.ok(allowed.has(k), `unknown register field ${k}`);
+  assert.equal((last().body as { terms_accepted: boolean }).terms_accepted, true);
+  assert.equal(res.access_token, 'tok-new');
+});
+
+test('register against the older server (202 with only a message) still resolves, with no session', async () => {
+  reset(null);
+  queue.push(() => json({ detail: 'Check your email' }, 202));
+  const res = await storeApi.register({ name: 'A', email: 'a@x.com', password: 'Passw0rd!x', terms_accepted: true });
+  assert.equal(res.access_token, undefined);
+  assert.equal(res.detail, 'Check your email');
+});
+
+test('profile, password, email: paths, methods and exactly the fields the server reads', async () => {
+  reset();
+  await storeApi.updateProfile({ name: 'Asha', phone: '' });
+  assert.equal(last().url, `${BASE}/store/auth/me`);
+  assert.equal(last().method, 'PATCH');
+  assert.deepEqual(last().body, { name: 'Asha', phone: '' });
+  assert.equal(last().headers['Authorization'], 'Bearer tok-1');
+
+  await storeApi.changePassword({ current_password: 'old', new_password: 'New1!aaa' });
+  assert.equal(last().url, `${BASE}/store/auth/me/change-password`);
+  assert.deepEqual(last().body, { current_password: 'old', new_password: 'New1!aaa' });
+
+  await storeApi.changeEmail({ password: 'pw', new_email: 'n@x.com' });
+  assert.equal(last().url, `${BASE}/store/auth/me/change-email`);
+  assert.deepEqual(last().body, { password: 'pw', new_email: 'n@x.com' });
+});
+
+test('confirming a new email is public: POST {token}, no bearer token', async () => {
+  reset();
+  await storeApi.confirmEmailChange('tkn');
+  assert.equal(last().url, `${BASE}/store/auth/confirm-email-change`);
+  assert.equal(last().method, 'POST');
+  assert.deepEqual(last().body, { token: 'tkn' });
+  assert.equal(last().headers['Authorization'], undefined);
+});
+
+test('data copy, closing the account and the public privacy request', async () => {
+  reset();
+  await storeApi.exportMyData();
+  assert.equal(last().url, `${BASE}/store/auth/me/export`);
+  assert.equal(last().method, 'GET');
+  assert.equal(last().headers['Authorization'], 'Bearer tok-1');
+
+  await storeApi.requestAccountDeletion({ password: 'pw' });
+  assert.equal(last().url, `${BASE}/store/auth/me/delete-request`);
+  assert.equal(last().method, 'POST');
+  assert.deepEqual(last().body, { password: 'pw' });
+
+  await storeApi.privacyRequest({ email: 'a@x.com', type: 'delete' });
+  assert.equal(last().url, `${BASE}/store/privacy-request`);
+  assert.deepEqual(last().body, { email: 'a@x.com', type: 'delete' });
+  assert.equal(last().headers['Authorization'], undefined);
+});
+
+test('a wrong password on the account forms is a 403 and must NOT sign the shopper out', async () => {
+  reset();
+  queue.push(() => json({ detail: 'That password is not correct' }, 403));
+  await assert.rejects(
+    () => storeApi.changePassword({ current_password: 'bad', new_password: 'New1!aaa' }),
+    (e: unknown) => e instanceof ApiError && e.status === 403 && /not correct/.test(e.message),
+  );
+  assert.deepEqual(events, []);
+  assert.equal(store.get(TOKEN_KEY), 'tok-1');
+});
+
+test('closing the account while something is open is a 409 with the server\'s reason', async () => {
+  reset();
+  queue.push(() => json({ detail: 'You have a paid order that has not been delivered yet.' }, 409));
+  await assert.rejects(
+    () => storeApi.requestAccountDeletion({ password: 'pw' }),
+    (e: unknown) => e instanceof ApiError && e.status === 409 && /not been delivered/.test(e.message),
+  );
+});
+
+test('price check: POST /store/checkout/preview with redeem_coins, coupon and bearer token, nothing else', async () => {
+  reset();
+  await storeApi.checkoutPreview({ redeem_coins: 120, coupon_code: 'SAVE10' });
+  assert.equal(last().url, `${BASE}/store/checkout/preview`);
+  assert.equal(last().method, 'POST');
+  assert.equal(last().headers['Authorization'], 'Bearer tok-1');
+  assert.equal(last().headers['Idempotency-Key'], undefined);
+  assert.deepEqual(last().body, { redeem_coins: 120, coupon_code: 'SAVE10' });
+});
+
+test('policy values are public', async () => {
+  reset();
+  await storeApi.policyValues();
+  assert.equal(last().url, `${BASE}/store/policy-values`);
+  assert.equal(last().method, 'GET');
+  assert.equal(last().headers['Authorization'], undefined);
+});
+
+test('the older server answers the price check with 404: the error carries the status the page keys on', async () => {
+  reset();
+  queue.push(() => json({ detail: 'Not Found' }, 404));
+  await assert.rejects(
+    () => storeApi.checkoutPreview({ redeem_coins: 0 }),
+    (e: unknown) => e instanceof ApiError && e.status === 404,
   );
 });

@@ -113,6 +113,12 @@ export default function LoginForm() {
           Create an account
         </Link>
       </p>
+      <p className="mt-3 text-center text-xs text-ink-faint">
+        Cannot sign in and want your data deleted or sent to you?{' '}
+        <Link href="/store/privacy-request/" className="font-semibold text-yellow-ink hover:text-ink">
+          Make a privacy request
+        </Link>
+      </p>
     </div>
   );
 }

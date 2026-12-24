@@ -20,6 +20,8 @@ export const ATTEMPT_MAX_AGE_MS = 25 * 60 * 1000;
 export type FingerprintInput = {
   items: { id: string; qty: number }[];
   coupon?: string | null;
+  /** Coins the shopper asked to use. The server counts them as part of the request. */
+  coins?: number;
   address: {
     name?: string | null;
     phone?: string | null;
@@ -37,7 +39,7 @@ export type FingerprintInput = {
 const norm = (v: string | null | undefined) => (v ?? '').trim();
 
 /**
- * Same shape the server hashes: the lines, the coupon and WHERE it ships (not the
+ * Same shape the server hashes: the lines, the coupon, the coins and WHERE it ships (not the
  * address id, which differs between a saved and a typed-in copy of one address).
  */
 export function checkoutFingerprint(input: FingerprintInput): string {
@@ -49,6 +51,7 @@ export function checkoutFingerprint(input: FingerprintInput): string {
   return JSON.stringify({
     items,
     coupon: norm(input.coupon).toUpperCase(),
+    coins: Math.max(0, Math.trunc(input.coins ?? 0)),
     address: [a.name, a.phone, a.line1, a.line2, a.city, a.state, a.pincode].map(norm),
   });
 }

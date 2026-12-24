@@ -22,6 +22,11 @@ import {
 import { isNewOrderNeededMessage, isTooManyUnpaidMessage } from '@/lib/store/errors';
 import { LIMITS } from '@/lib/store/limits';
 import { formatPaise } from '@/lib/format';
+import { useCheckoutPreview } from '@/lib/store/use-checkout-preview';
+import { clampCoins, coinsAdjustedMessage } from '@/lib/store/coins';
+import { refundSummary, type PolicyNumbers } from '@/lib/store/policy-values';
+import ConsentLine from '@/components/store/ConsentLine';
+import VerifyEmailNotice from '@/components/store/VerifyEmailNotice';
 import { FIELD } from '@/components/store/ui/styles';
 import { Notice } from '@/components/store/ui/Notice';
 import type { Address, RazorpayBlock, ShippingQuote } from '@/lib/store/types';
@@ -70,10 +75,10 @@ const sameAddress = (a: Address, b: Address) =>
 // reopens the same payment.
 type PendingOrder = { code: string; totalPaise: number; block: RazorpayBlock; lifecycle: boolean };
 
-export default function CheckoutView() {
+export default function CheckoutView({ policy }: { policy: PolicyNumbers }) {
   const { items, itemCount, subtotalPaise, couponCode, couponDiscountPaise, refresh, clearLocal } =
     useCart();
-  const { customer, setCustomer } = useAuth();
+  const { customer, setCustomer, isAuthed } = useAuth();
   const router = useRouter();
 
   const addresses = useMemo(() => customer?.addresses ?? [], [customer]);
@@ -97,6 +102,56 @@ export default function CheckoutView() {
   const [pending, setPending] = useState<PendingOrder | null>(null);
   const { busy: paying, open: openPayment, payExisting } = usePayment();
   const working = placing || paying;
+
+  // Coins and the server's own price. The total on screen is what the server's price check
+  // says checkout will charge (the older server has no price check: then the cart's own
+  // totals are shown, as before).
+  const [coinsOn, setCoinsOn] = useState(false);
+  const [coinsText, setCoinsText] = useState('');
+  const [coinsNote, setCoinsNote] = useState<string | null>(null);
+  const [previewTry, setPreviewTry] = useState(0);
+  const [agreed, setAgreed] = useState(false);
+  const [needTick, setNeedTick] = useState(false);
+  const [forceTick, setForceTick] = useState(false);
+
+  const cartKey = useMemo(() => items.map((l) => `${l.store_product_id}x${l.qty}`).join(','), [items]);
+  const knownMax = useRef(0);
+  const requestedCoins = coinsOn ? clampCoins(coinsText, knownMax.current || Number.MAX_SAFE_INTEGER) : 0;
+  const preview = useCheckoutPreview({
+    enabled: isAuthed && items.length > 0,
+    coins: requestedCoins,
+    couponCode,
+    cartKey,
+    retry: previewTry,
+  });
+  const ready = preview.kind === 'ready' ? preview.preview : null;
+  const shown = ready ?? (preview.kind === 'loading' || preview.kind === 'error' ? preview.last : null);
+  if (shown) knownMax.current = shown.max_redeemable_coins;
+  const previewStale = preview.kind === 'loading';
+
+  // The server may use fewer coins than were asked (balance or per-order cap): follow it, so
+  // the box always shows the real number.
+  useEffect(() => {
+    if (!ready || !coinsOn || !ready.coins_adjusted || ready.coins_requested !== requestedCoins) return;
+    if (ready.effective_coins <= 0) {
+      setCoinsOn(false);
+      setCoinsText('');
+      setCoinsNote('No coins can be used on this order.');
+    } else {
+      setCoinsText(String(ready.effective_coins));
+      setCoinsNote(`You can use up to ${ready.effective_coins} coins on this order.`);
+    }
+  }, [ready, coinsOn, requestedCoins]);
+
+  const priceOk =
+    preview.kind === 'unsupported' ||
+    (ready !== null && !ready.coupon_error && !ready.below_minimum_charge && !previewStale);
+
+  const alreadyAccepted =
+    !forceTick &&
+    customer?.terms_accepted === true &&
+    !!policy.termsVersion &&
+    customer.terms_version === policy.termsVersion;
   const placingRef = useRef(false); // blocks a second click before React re-renders
   const savedAddressFor = useRef<string | null>(null); // an address is saved once per distinct address
 
@@ -151,11 +206,13 @@ export default function CheckoutView() {
     };
   }, [pincode, subtotalPaise, couponCode, quoteTry]);
 
-  const shippingFeePaise = quote?.shipping_fee_paise ?? null;
-  const displayTotalPaise =
-    subtotalPaise - couponDiscountPaise + (shippingFeePaise ?? 0);
+  const shippingFeePaise = shown ? shown.shipping_fee_paise : (quote?.shipping_fee_paise ?? null);
+  const displayTotalPaise = shown
+    ? shown.total_paise
+    : subtotalPaise - couponDiscountPaise + (shippingFeePaise ?? 0);
   const serviceable = quote ? quote.serviceable : null;
   const hasOOS = items.some((l) => !l.in_stock);
+
 
   const setField = (k: AddressTextField, v: string) => setForm((f) => ({ ...f, [k]: v }));
 
@@ -166,6 +223,7 @@ export default function CheckoutView() {
     items.length > 0 &&
     !hasOOS &&
     serviceable === true &&
+    priceOk &&
     (usingNew ? validNewAddress : !!selectedId);
 
   const selectedAddress = !usingNew ? addresses.find((a) => a.id === selectedId) : undefined;
@@ -207,6 +265,11 @@ export default function CheckoutView() {
     setError(null);
     setNotice(null);
     if (!canPay) return;
+    // The consent tick: needed unless the shopper already accepted the current terms.
+    if (!alreadyAccepted && !agreed) {
+      setNeedTick(true);
+      return;
+    }
     placingRef.current = true;
     setPlacing(true);
     try {
@@ -227,10 +290,17 @@ export default function CheckoutView() {
       const body = {
         ...(usingNew ? { shipping_address: typed } : { address_id: selectedId }),
         coupon_code: couponCode ?? undefined,
+        // Sent only when used, so the request is the same as before for anyone with no coins.
+        ...(requestedCoins > 0 ? { redeem_coins: requestedCoins } : {}),
+        // The tick is sent only when the shopper gave it now (not when it is already on file).
+        ...(!alreadyAccepted
+          ? { terms_accepted: true, ...(policy.termsVersion ? { terms_version: policy.termsVersion } : {}) }
+          : {}),
       };
       const fingerprint = checkoutFingerprint({
         items: items.map((l) => ({ id: l.store_product_id, qty: l.qty })),
         coupon: couponCode,
+        coins: requestedCoins,
         address,
       });
       const store = attemptStorage();
@@ -266,12 +336,27 @@ export default function CheckoutView() {
         block: block as RazorpayBlock,
         lifecycle: supportsLifecycle(order),
       };
+      // The server used a different number of coins than the shopper chose (the balance
+      // moved): the amount is not the one they saw. Say so and let them pay it knowingly.
+      const adjusted = coinsAdjustedMessage(res.coins_requested, res.coins_applied, order.total_paise);
+      if (adjusted) {
+        setPending(pend);
+        setNotice({ tone: 'warn', text: adjusted });
+        return;
+      }
       const outcome = await openPayment(pend.block, pend.code);
       afterPayment(pend, outcome);
     } catch (err) {
+      // Whatever went wrong, ask the server for the price again, so the page matches it.
+      setPreviewTry((n) => n + 1);
       if (err instanceof ApiError) {
         // Stock or price changed under the shopper: show the real cart again.
         if (err.status === 409 || err.status === 422) void refresh();
+        // The terms moved on since the tick was last given: ask for it again.
+        if (err.status === 422 && /accept the terms/i.test(err.message)) {
+          setForceTick(true);
+          setNeedTick(true);
+        }
         setError(
           err.uncertain
             ? `${err.message} If you tap Pay again, your order will not be placed twice.`
@@ -603,15 +688,87 @@ export default function CheckoutView() {
             ))}
           </ul>
 
-          <div className="mt-4 space-y-2 border-t border-line pt-4 text-sm">
+          {/* Coins: only for a signed-in member with a balance. The amounts come from the server. */}
+          {shown && shown.is_member && shown.wallet_balance_coins > 0 && (
+            <div className="mt-4 rounded-card border border-line bg-paper p-4 text-sm">
+              <label className="flex cursor-pointer items-start gap-2.5">
+                <input
+                  type="checkbox"
+                  checked={coinsOn}
+                  disabled={shown.max_redeemable_coins <= 0 || working}
+                  onChange={(e) => {
+                    setCoinsNote(null);
+                    setCoinsOn(e.target.checked);
+                    setCoinsText(e.target.checked ? String(shown.max_redeemable_coins) : '');
+                  }}
+                  className="mt-0.5 h-4 w-4 accent-[#1B5E20]"
+                />
+                <span>
+                  <span className="font-semibold text-ink">Use my Organikaly Coins</span>
+                  <span className="mt-0.5 block text-ink-muted">
+                    You have {shown.wallet_balance_coins} coins.{' '}
+                    {shown.max_redeemable_coins > 0
+                      ? `Up to ${shown.max_redeemable_coins} can be used on this order (${formatPaise(
+                          shown.max_redeemable_coins * shown.per_coin_paise,
+                        )}).`
+                      : 'None can be used on this order.'}
+                  </span>
+                </span>
+              </label>
+              {coinsOn && (
+                <div className="mt-3 flex flex-wrap items-center gap-2">
+                  <label htmlFor="coins-amount" className="text-ink-muted">
+                    Coins to use
+                  </label>
+                  <input
+                    id="coins-amount"
+                    inputMode="numeric"
+                    value={coinsText}
+                    disabled={working}
+                    onChange={(e) => {
+                      setCoinsNote(null);
+                      setCoinsText(String(clampCoins(e.target.value, shown.max_redeemable_coins) || ''));
+                    }}
+                    className="w-28 rounded-chip border border-line bg-surface px-3 py-2 text-ink outline-none focus:border-yellow-deep"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setCoinsText(String(shown.max_redeemable_coins))}
+                    disabled={working}
+                    className="text-sm font-semibold text-yellow-ink hover:text-ink disabled:opacity-50"
+                  >
+                    Use the most I can
+                  </button>
+                </div>
+              )}
+              {coinsNote && <p className="mt-2 text-ink-muted">{coinsNote}</p>}
+            </div>
+          )}
+
+          <div
+            className={`mt-4 space-y-2 border-t border-line pt-4 text-sm transition-opacity ${previewStale ? 'opacity-60' : ''}`}
+            aria-busy={previewStale}
+          >
             <div className="flex justify-between">
               <span className="text-ink-muted">Subtotal ({itemCount})</span>
-              <span className="tnum text-ink">{formatPaise(subtotalPaise)}</span>
+              <span className="tnum text-ink">{formatPaise(shown ? shown.subtotal_paise : subtotalPaise)}</span>
             </div>
-            {couponDiscountPaise > 0 && (
+            {shown && shown.member_discount_paise > 0 && (
+              <div className="flex justify-between text-yellow-ink">
+                <span>Member savings</span>
+                <span className="tnum">−{formatPaise(shown.member_discount_paise)}</span>
+              </div>
+            )}
+            {(shown ? shown.coupon_discount_paise : couponDiscountPaise) > 0 && (
               <div className="flex justify-between text-yellow-ink">
                 <span>Discount {couponCode ? `(${couponCode})` : ''}</span>
-                <span className="tnum">−{formatPaise(couponDiscountPaise)}</span>
+                <span className="tnum">−{formatPaise(shown ? shown.coupon_discount_paise : couponDiscountPaise)}</span>
+              </div>
+            )}
+            {shown && shown.coin_discount_paise > 0 && (
+              <div className="flex justify-between text-yellow-ink">
+                <span>Coins applied ({shown.effective_coins})</span>
+                <span className="tnum">−{formatPaise(shown.coin_discount_paise)}</span>
               </div>
             )}
             <div className="flex justify-between">
@@ -633,8 +790,34 @@ export default function CheckoutView() {
             </span>
           </div>
           <p className="mt-1 text-xs text-ink-faint">
-            Final amount is confirmed by the server before payment.
+            {shown ? 'This is the amount we will charge.' : 'Final amount is confirmed by the server before payment.'}
           </p>
+
+          {preview.kind === 'error' && (
+            <Notice tone="error" className="mt-4">
+              <p>{preview.message} We cannot take payment until we have checked the amount.</p>
+              <button
+                type="button"
+                onClick={() => setPreviewTry((n) => n + 1)}
+                className="mt-1.5 font-semibold underline"
+              >
+                Try again
+              </button>
+            </Notice>
+          )}
+          {ready?.coupon_error && (
+            <Notice tone="warn" className="mt-4">
+              <p>{ready.coupon_error}</p>
+              <Link href="/store/cart/" className="mt-1.5 inline-block font-semibold underline">
+                Change the coupon in your cart
+              </Link>
+            </Notice>
+          )}
+          {ready?.below_minimum_charge && (
+            <Notice tone="warn" className="mt-4">
+              The smallest amount we can charge is ₹1. Use fewer coins, or add something to your cart.
+            </Notice>
+          )}
 
           {hasOOS && (
             <Notice tone="warn" className="mt-4">
@@ -647,6 +830,50 @@ export default function CheckoutView() {
               <UnpaidOrdersLink message={error} />
             </Notice>
           )}
+
+          <VerifyEmailNotice className="mt-4" />
+
+          <p className="mt-4 rounded-card bg-paper px-4 py-3 text-xs leading-relaxed text-ink-muted">
+            <span className="font-semibold text-ink">Returns: </span>
+            {refundSummary(policy)}{' '}
+            <a href="/policies/refunds/" target="_blank" rel="noopener" className="font-semibold text-yellow-ink underline">
+              Refund policy
+            </a>
+          </p>
+
+          <div className="mt-4">
+            {alreadyAccepted ? (
+              <p className="text-xs leading-relaxed text-ink-muted">
+                You have agreed to our{' '}
+                <a href="/policies/terms/" target="_blank" rel="noopener" className="font-semibold text-yellow-ink underline">
+                  Terms
+                </a>
+                ,{' '}
+                <a href="/policies/privacy/" target="_blank" rel="noopener" className="font-semibold text-yellow-ink underline">
+                  Privacy Policy
+                </a>
+                ,{' '}
+                <a href="/policies/shipping/" target="_blank" rel="noopener" className="font-semibold text-yellow-ink underline">
+                  Shipping policy
+                </a>{' '}
+                and{' '}
+                <a href="/policies/refunds/" target="_blank" rel="noopener" className="font-semibold text-yellow-ink underline">
+                  Refund policy
+                </a>
+                .
+              </p>
+            ) : (
+              <ConsentLine
+                checked={agreed}
+                onChange={(v) => {
+                  setAgreed(v);
+                  if (v) setNeedTick(false);
+                }}
+                invalid={needTick && !agreed}
+                action="place your order"
+              />
+            )}
+          </div>
 
           <button
             type="button"

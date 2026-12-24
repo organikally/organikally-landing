@@ -33,6 +33,9 @@ import type {
   OrderDocument,
   DeliveryFeedback,
   NotificationPrefs,
+  RegisterResult,
+  CheckoutPreview,
+  PolicyValues,
 } from './types';
 import { extractDetail } from './errors.ts';
 
@@ -196,13 +199,17 @@ export const storeApi = {
     request<StorefrontProductDetail>(`/store/products/${encodeURIComponent(slug)}`),
 
   // ── Auth (§5.1) ──────────────────────────────────────────────────────────
+  // The newer server answers 201 with the customer and a session; the older one answers
+  // 202 with only a message. `terms_accepted` is the consent tick (required by the newer
+  // server; the older one ignores it). `terms_version` is sent only when we know it.
   register: (body: {
     name: string;
     email: string;
     password: string;
     phone?: string;
-    marketing_opt_in?: boolean;
-  }) => request<{ detail: string }>('/store/auth/register', { method: 'POST', body }),
+      terms_accepted: boolean;
+    terms_version?: string;
+  }) => request<RegisterResult>('/store/auth/register', { method: 'POST', body }),
 
   login: (body: { email: string; password: string }) =>
     request<{ customer: Customer; access_token: string }>('/store/auth/login', {
@@ -217,6 +224,44 @@ export const storeApi = {
     request<{ detail: string }>('/store/auth/request-verify', { method: 'POST', auth: true }),
 
   logout: () => request<{ detail: string }>('/store/auth/logout', { method: 'POST', auth: true }),
+
+  // ── Your account: profile, password, email, data copy, closing it ──────────
+  updateProfile: (body: { name?: string; phone?: string }) =>
+    request<Customer>('/store/auth/me', { method: 'PATCH', body, auth: true }),
+
+  /** 403 for a wrong current password. Ends every session; the answer carries a fresh token for this one. */
+  changePassword: (body: { current_password: string; new_password: string }) =>
+    request<{ detail: string; access_token: string }>('/store/auth/me/change-password', {
+      method: 'POST',
+      body,
+      auth: true,
+    }),
+
+  /** 202, always the same answer. The email changes only when the link sent to the new address is opened. */
+  changeEmail: (body: { password: string; new_email: string }) =>
+    request<{ detail: string }>('/store/auth/me/change-email', { method: 'POST', body, auth: true }),
+
+  /** Public: opened from the link emailed to the new address. Ends every session. */
+  confirmEmailChange: (token: string) =>
+    request<{ detail: string }>('/store/auth/confirm-email-change', { method: 'POST', body: { token } }),
+
+  /** Everything we hold about the signed-in customer (a JSON file on the server's side). */
+  exportMyData: () => request<unknown>('/store/auth/me/export', { auth: true }),
+
+  /** 403 for a wrong password, 409 (with the reason) while an order, refund or return is open. */
+  requestAccountDeletion: (body: { password: string }) =>
+    request<{ detail: string; due_at: string }>('/store/auth/me/delete-request', {
+      method: 'POST',
+      body,
+      auth: true,
+    }),
+
+  /** Public, for people who cannot sign in. Always the same answer; nothing is erased by it. */
+  privacyRequest: (body: { email: string; type: 'delete' | 'export' }) =>
+    request<{ detail: string }>('/store/privacy-request', { method: 'POST', body }),
+
+  /** The numbers the policy pages and the checkout refund line quote (public, cached 5 min). */
+  policyValues: () => request<PolicyValues>('/store/policy-values'),
 
   forgotPassword: (email: string) =>
     request<{ detail: string }>('/store/auth/forgot-password', { method: 'POST', body: { email } }),
@@ -284,12 +329,30 @@ export const storeApi = {
   }) => request<ShippingQuote>('/store/shipping/quote', { method: 'POST', body }),
 
   // ── Checkout (§5.5) ──────────────────────────────────────────────────────
+  /**
+   * What checkout would charge, to the paisa, for this cart, coupon and coins. Reserves
+   * nothing. The older server has no such call (404 or 405): callers fall back to the cart's
+   * own totals.
+   */
+  checkoutPreview: (
+    body: {
+      redeem_coins: number;
+      coupon_code?: string;
+      items?: { store_product_id: string; qty: number }[];
+    },
+    signal?: AbortSignal,
+  ) => request<CheckoutPreview>('/store/checkout/preview', { method: 'POST', body, auth: true, signal }),
+
   checkout: (
     body: {
       address_id?: string;
       shipping_address?: Address;
       coupon_code?: string;
       items?: { store_product_id: string; qty: number }[];
+      redeem_coins?: number;
+      /** The consent tick next to the Pay button. Not needed again once accepted for the current terms. */
+      terms_accepted?: boolean;
+      terms_version?: string;
     },
     idempotencyKey: string,
   ) =>

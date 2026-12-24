@@ -14,6 +14,7 @@ import {
   type ReactNode,
 } from 'react';
 import { storeApi, TOKEN_KEY, CUSTOMER_KEY, SESSION_EXPIRED_EVENT } from './client';
+import { termsFields } from './terms';
 import type { Customer } from './types';
 
 type AuthContextValue = {
@@ -24,16 +25,23 @@ type AuthContextValue = {
   /** True after the server refused our token (as opposed to the shopper signing out). */
   sessionExpired: boolean;
   login: (email: string, password: string) => Promise<void>;
-  signup: (input: {
-    name: string;
-    email: string;
-    password: string;
-    phone?: string;
-    marketing_opt_in?: boolean;
-  }) => Promise<{ loggedIn: boolean; detail: string }>;
+  signup: (input: SignupInput) => Promise<{ loggedIn: boolean; detail: string }>;
   logout: () => Promise<void>;
   refresh: () => Promise<void>;
   setCustomer: (c: Customer) => void;
+  /** Keeps the shopper signed in on this device with a token the server just issued (after a password change). */
+  replaceToken: (token: string) => void;
+  /** Drops the session on this device without calling the server (it already ended it). */
+  endSessionLocally: () => void;
+};
+
+export type SignupInput = {
+  name: string;
+  email: string;
+  password: string;
+  phone?: string;
+  /** The consent tick. */
+  terms_accepted: boolean;
 };
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -100,26 +108,43 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const signup = useCallback(
-    async (input: {
-      name: string;
-      email: string;
-      password: string;
-      phone?: string;
-      marketing_opt_in?: boolean;
-    }) => {
-      const reg = await storeApi.register(input);
-      // §5.1.1: register is anti-enumeration (202) and does NOT auto-login. Attempt a
-      // login so a brand-new shopper flows straight to checkout; if the backend gates
-      // on verification, surface the "check your email" detail instead.
+    async (input: SignupInput) => {
+      const terms = await termsFields(input.terms_accepted);
+      const reg = await storeApi.register({ ...input, ...terms });
+      // The server signs the new shopper in (201 with a session) and email verification
+      // stays optional, so the shopper carries straight on to where they were going.
+      if (reg.access_token && reg.customer) {
+        setToken(reg.access_token);
+        setCustomerState(reg.customer);
+        setSessionExpired(false);
+        persist(reg.access_token, reg.customer);
+        return { loggedIn: true, detail: reg.detail ?? '' };
+      }
+      // The older server answered 202 with no session. Try to sign in with what was just
+      // typed; if that is not allowed, show its "check your email" message.
       try {
         await login(input.email, input.password);
-        return { loggedIn: true, detail: reg.detail };
+        return { loggedIn: true, detail: reg.detail ?? '' };
       } catch {
-        return { loggedIn: false, detail: reg.detail };
+        return { loggedIn: false, detail: reg.detail ?? 'Please check your email to continue.' };
       }
     },
-    [login],
+    [login, persist],
   );
+
+  const replaceToken = useCallback(
+    (t: string) => {
+      setToken(t);
+      persist(t, customer);
+    },
+    [persist, customer],
+  );
+
+  const endSessionLocally = useCallback(() => {
+    setToken(null);
+    setCustomerState(null);
+    persist(null, null);
+  }, [persist]);
 
   const logout = useCallback(async () => {
     try {
@@ -158,8 +183,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       logout,
       refresh,
       setCustomer,
+      replaceToken,
+      endSessionLocally,
     }),
-    [customer, token, ready, sessionExpired, login, signup, logout, refresh, setCustomer],
+    [customer, token, ready, sessionExpired, login, signup, logout, refresh, setCustomer, replaceToken, endSessionLocally],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

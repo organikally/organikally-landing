@@ -3,30 +3,25 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Loader2, Plus, Trash2, Package, LogOut, BadgeCheck, Undo2, LifeBuoy, Bell, Crown } from 'lucide-react';
+import { Loader2, Plus, Trash2, Pencil, Package, LogOut, BadgeCheck, Undo2, LifeBuoy, Bell, Crown } from 'lucide-react';
 import { useAuth } from '@/lib/store/auth-context';
 import { storeApi, ApiError } from '@/lib/store/client';
-import { FIELD } from '@/components/store/ui/styles';
 import { Notice } from '@/components/store/ui/Notice';
 import { LIMITS } from '@/lib/store/limits';
+import VerifyEmailNotice from '@/components/store/VerifyEmailNotice';
+import AddressForm from './AddressForm';
+import ProfileCard from './ProfileCard';
+import SignInDetailsCard from './SignInDetailsCard';
+import DataAndClosingCard from './DataAndClosingCard';
 import type { Address } from '@/lib/store/types';
 
-
-type AddressTextField = 'name' | 'phone' | 'line1' | 'line2' | 'city' | 'state' | 'pincode';
-
-const EMPTY: Address = { name: '', phone: '', line1: '', line2: '', city: '', state: '', pincode: '' };
-
-export default function AccountView() {
+export default function AccountView({ privacyDays = 30 }: { privacyDays?: number }) {
   const { customer, setCustomer, refresh, logout } = useAuth();
   const router = useRouter();
   const [adding, setAdding] = useState(false);
-  const [form, setForm] = useState<Address>(EMPTY);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [listError, setListError] = useState<string | null>(null);
   const [rowBusy, setRowBusy] = useState<string | null>(null);
-  const [verifyBusy, setVerifyBusy] = useState(false);
-  const [verifyNote, setVerifyNote] = useState<{ tone: 'success' | 'error'; text: string } | null>(null);
 
   useEffect(() => {
     void refresh();
@@ -43,22 +38,19 @@ export default function AccountView() {
 
   const addresses = customer.addresses ?? [];
   const addressBookFull = addresses.length >= LIMITS.savedAddresses;
-  const setField = (k: AddressTextField, v: string) => setForm((f) => ({ ...f, [k]: v }));
 
-  const addAddress = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError(null);
-    setBusy(true);
-    try {
-      const updated = await storeApi.addAddress(form);
-      setCustomer(updated);
-      setForm(EMPTY);
-      setAdding(false);
-    } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Could not save address.');
-    } finally {
-      setBusy(false);
-    }
+  // The form shows its own error and stays open when these throw.
+  const addAddress = async (address: Address) => {
+    setCustomer(await storeApi.addAddress(address));
+    setAdding(false);
+  };
+
+  const editAddress = async (id: string, address: Address) => {
+    const { id: _ignored, is_default: _default, ...fields } = address;
+    void _ignored;
+    void _default;
+    setCustomer(await storeApi.updateAddress(id, fields));
+    setEditingId(null);
   };
 
   const remove = async (id?: string) => {
@@ -84,23 +76,6 @@ export default function AccountView() {
       setListError(err instanceof ApiError ? err.message : 'We could not change your default address. Please try again.');
     } finally {
       setRowBusy(null);
-    }
-  };
-
-  const sendVerification = async () => {
-    if (verifyBusy) return;
-    setVerifyBusy(true);
-    setVerifyNote(null);
-    try {
-      await storeApi.requestEmailVerification();
-      setVerifyNote({ tone: 'success', text: `We sent a link to ${customer.email}. Open it to verify your email.` });
-    } catch (err) {
-      setVerifyNote({
-        tone: 'error',
-        text: err instanceof ApiError ? err.message : 'We could not send the email. Please try again.',
-      });
-    } finally {
-      setVerifyBusy(false);
     }
   };
 
@@ -132,26 +107,7 @@ export default function AccountView() {
         </button>
       </div>
 
-      {!customer.email_verified && (
-        <Notice tone="warn" className="mt-6">
-          <p>
-            Your email is not verified yet. Until it is, we answer your support and return requests here on the
-            site only, and do not email them to you.
-          </p>
-          {verifyNote ? (
-            <p className={`mt-2 ${verifyNote.tone === 'error' ? 'text-red-700' : ''}`}>{verifyNote.text}</p>
-          ) : null}
-          <button
-            type="button"
-            onClick={() => void sendVerification()}
-            disabled={verifyBusy}
-            className="mt-2 inline-flex items-center gap-2 font-semibold underline disabled:opacity-60"
-          >
-            {verifyBusy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
-            Send me a verification email
-          </button>
-        </Notice>
-      )}
+      <VerifyEmailNotice className="mt-6" />
 
       <nav aria-label="Your account" className="mt-8 grid gap-3 sm:grid-cols-2">
         {[
@@ -175,6 +131,11 @@ export default function AccountView() {
         ))}
       </nav>
 
+      <div className="mt-10 grid gap-6 lg:grid-cols-2">
+        <ProfileCard />
+        <SignInDetailsCard />
+      </div>
+
       {/* Saved addresses */}
       <section className="mt-12">
         <div className="flex items-center justify-between">
@@ -182,7 +143,10 @@ export default function AccountView() {
           {!adding && !addressBookFull && (
             <button
               type="button"
-              onClick={() => setAdding(true)}
+              onClick={() => {
+                setEditingId(null);
+                setAdding(true);
+              }}
               className="inline-flex items-center gap-1.5 rounded-full border border-ink/15 px-4 py-2 text-sm font-semibold text-ink transition hover:bg-surface"
             >
               <Plus className="h-4 w-4" /> Add
@@ -207,7 +171,17 @@ export default function AccountView() {
         )}
 
         <div className="mt-5 grid gap-3 sm:grid-cols-2">
-          {addresses.map((a) => (
+          {addresses.map((a) =>
+            editingId && editingId === a.id ? (
+              <div key={a.id} className="sm:col-span-2">
+                <AddressForm
+                  initial={a}
+                  submitLabel="Save changes"
+                  onSubmit={(address) => editAddress(a.id as string, address)}
+                  onCancel={() => setEditingId(null)}
+                />
+              </div>
+            ) : (
             <div key={a.id} className="rounded-card border border-line p-5">
               <div className="flex items-start justify-between gap-2">
                 <p className="font-semibold text-ink">
@@ -218,15 +192,29 @@ export default function AccountView() {
                     </span>
                   )}
                 </p>
-                <button
-                  type="button"
-                  onClick={() => remove(a.id)}
-                  disabled={rowBusy !== null}
-                  aria-label="Delete address"
-                  className="rounded-full p-1 text-ink-faint transition hover:text-red-700"
-                >
-                  <Trash2 className="h-4 w-4" />
-                </button>
+                <span className="flex shrink-0 items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAdding(false);
+                      setEditingId(a.id ?? null);
+                    }}
+                    disabled={rowBusy !== null}
+                    aria-label={`Edit address for ${a.name}`}
+                    className="rounded-full p-1.5 text-ink-faint transition hover:text-ink"
+                  >
+                    <Pencil className="h-4 w-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => remove(a.id)}
+                    disabled={rowBusy !== null}
+                    aria-label={`Delete address for ${a.name}`}
+                    className="rounded-full p-1.5 text-ink-faint transition hover:text-red-700"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                </span>
               </div>
               <p className="mt-1.5 text-sm leading-relaxed text-ink-muted">
                 {a.line1}
@@ -244,51 +232,20 @@ export default function AccountView() {
                 </button>
               )}
             </div>
-          ))}
+            ),
+          )}
         </div>
 
         {adding && (
-          <form onSubmit={addAddress} className="mt-5 grid grid-cols-1 gap-3 rounded-card border border-line bg-surface p-5 sm:grid-cols-2">
-            <input placeholder="Full name" maxLength={LIMITS.name} value={form.name} onChange={(e) => setField('name', e.target.value)} className={FIELD} required />
-            <input placeholder="Phone" maxLength={LIMITS.phone} value={form.phone} onChange={(e) => setField('phone', e.target.value)} className={FIELD} required />
-            <input placeholder="Address line 1" maxLength={LIMITS.addressLine} value={form.line1} onChange={(e) => setField('line1', e.target.value)} className={`${FIELD} sm:col-span-2`} required />
-            <input placeholder="Address line 2 (optional)" maxLength={LIMITS.addressLine} value={form.line2 ?? ''} onChange={(e) => setField('line2', e.target.value)} className={`${FIELD} sm:col-span-2`} />
-            <input placeholder="City" maxLength={LIMITS.city} value={form.city} onChange={(e) => setField('city', e.target.value)} className={FIELD} required />
-            <input placeholder="State" maxLength={LIMITS.state} value={form.state} onChange={(e) => setField('state', e.target.value)} className={FIELD} required />
-            <input
-              placeholder="Pincode"
-              inputMode="numeric"
-              maxLength={LIMITS.pincode}
-              value={form.pincode}
-              onChange={(e) => setField('pincode', e.target.value.replace(/\D/g, '').slice(0, 6))}
-              className={FIELD}
-              required
-            />
-            {error && <p className="text-sm text-red-700 sm:col-span-2">{error}</p>}
-            <div className="flex gap-3 sm:col-span-2">
-              <button
-                type="submit"
-                disabled={busy}
-                className="inline-flex items-center gap-2 rounded-full bg-yellow px-5 py-2.5 text-sm font-semibold text-ink transition hover:bg-yellow-deep disabled:opacity-60"
-              >
-                {busy && <Loader2 className="h-4 w-4 animate-spin" />}
-                Save address
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setAdding(false);
-                  setForm(EMPTY);
-                  setError(null);
-                }}
-                className="rounded-full border border-ink/15 px-5 py-2.5 text-sm font-semibold text-ink transition hover:bg-paper"
-              >
-                Cancel
-              </button>
-            </div>
-          </form>
+          <div className="mt-5">
+            <AddressForm submitLabel="Save address" onSubmit={addAddress} onCancel={() => setAdding(false)} />
+          </div>
         )}
       </section>
+
+      <div className="mt-12">
+        <DataAndClosingCard days={privacyDays} />
+      </div>
     </div>
   );
 }

@@ -8,20 +8,11 @@ import { useAuth } from '@/lib/store/auth-context';
 import { ApiError } from '@/lib/store/client';
 import { safeNext } from '@/lib/store/safe-next';
 import { LIMITS } from '@/lib/store/limits';
+import { passwordOk, PASSWORD_HELP } from '@/lib/store/account-rules';
+import ConsentLine from '@/components/store/ConsentLine';
 
 const FIELD =
   'w-full rounded-chip border border-line bg-paper px-4 py-2.5 text-ink outline-none transition focus:border-yellow-deep';
-
-// Mirrors the server policy (§8): ≥8 chars and ≥3 of {lower, upper, digit, symbol}.
-function passwordOk(pw: string): boolean {
-  if (pw.length < 8) return false;
-  let classes = 0;
-  if (/[a-z]/.test(pw)) classes++;
-  if (/[A-Z]/.test(pw)) classes++;
-  if (/[0-9]/.test(pw)) classes++;
-  if (/[^a-zA-Z0-9]/.test(pw)) classes++;
-  return classes >= 3;
-}
 
 export default function SignupForm() {
   const { signup, isAuthed, ready } = useAuth();
@@ -33,7 +24,9 @@ export default function SignupForm() {
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
-  const [optIn, setOptIn] = useState(false);
+  const [agreed, setAgreed] = useState(false);
+  const [needTick, setNeedTick] = useState(false);
+  const [accountExists, setAccountExists] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
@@ -46,6 +39,11 @@ export default function SignupForm() {
     e.preventDefault();
     setError(null);
     setInfo(null);
+    setAccountExists(false);
+    if (!agreed) {
+      setNeedTick(true);
+      return;
+    }
     if (!passwordOk(password)) {
       setError('Password must be at least 8 characters and mix upper, lower, number or symbol.');
       return;
@@ -57,7 +55,7 @@ export default function SignupForm() {
         email: email.trim(),
         password,
         phone: phone.trim() || undefined,
-        marketing_opt_in: optIn,
+        terms_accepted: agreed,
       });
       if (res.loggedIn) {
         router.replace(next);
@@ -66,6 +64,9 @@ export default function SignupForm() {
         setInfo(res.detail || 'Please check your email to continue.');
       }
     } catch (err) {
+      if (err instanceof ApiError && err.status === 409 && /already has an account/i.test(err.message)) {
+        setAccountExists(true);
+      }
       setError(err instanceof ApiError ? err.message : 'Could not create your account.');
     } finally {
       setBusy(false);
@@ -93,7 +94,9 @@ export default function SignupForm() {
   return (
     <div className="mx-auto max-w-md px-5 py-16 md:py-24">
       <h1 className="t-title font-semibold text-ink">Create your account</h1>
-      <p className="mt-2 text-ink-muted">It only takes a moment, then you can check out.</p>
+      <p className="mt-2 text-ink-muted">
+        It only takes a moment, and you carry straight on to where you were. You can verify your email later.
+      </p>
 
       <form onSubmit={submit} className="mt-8 flex flex-col gap-4">
         <div>
@@ -154,24 +157,39 @@ export default function SignupForm() {
             className={FIELD}
           />
           <p className="mt-1.5 text-xs text-ink-faint">
-            At least 8 characters, mixing upper/lower case, a number or a symbol.
+            {PASSWORD_HELP}
           </p>
         </div>
 
-        <label className="flex cursor-pointer items-start gap-2.5 text-sm text-ink-muted">
-          <input
-            type="checkbox"
-            checked={optIn}
-            onChange={(e) => setOptIn(e.target.checked)}
-            className="mt-0.5 h-4 w-4 accent-[#1B5E20]"
-          />
-          Send me occasional notes &amp; offers from Organikaly.
-        </label>
+        <ConsentLine
+          checked={agreed}
+          onChange={(v) => {
+            setAgreed(v);
+            if (v) setNeedTick(false);
+          }}
+          invalid={needTick && !agreed}
+          action="create your account"
+        />
 
         {error && (
-          <p className="rounded-chip bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">
-            {error}
-          </p>
+          <div className="rounded-chip bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">
+            <p>{error}</p>
+            {accountExists && (
+              <p className="mt-1.5">
+                <Link
+                  href={`/store/login/?next=${encodeURIComponent(next)}`}
+                  className="font-semibold underline"
+                >
+                  Sign in
+                </Link>
+                {' or '}
+                <Link href="/store/forgot-password/" className="font-semibold underline">
+                  reset your password
+                </Link>
+                .
+              </p>
+            )}
+          </div>
         )}
 
         <button
