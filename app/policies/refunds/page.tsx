@@ -1,6 +1,11 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import PolicyPage from '@/components/policies/PolicyPage';
+import { getPolicyNumbers } from '@/lib/store/api';
+import { windowText } from '@/lib/store/policy-values';
+
+// The return window is read from the store settings (refreshed every 5 minutes).
+export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: 'Cancellation & Refund Policy',
@@ -9,7 +14,9 @@ export const metadata: Metadata = {
   alternates: { canonical: '/policies/refunds/' },
 };
 
-export default function RefundPolicyPage() {
+export default async function RefundPolicyPage() {
+  const { returnWindowHours } = await getPolicyNumbers();
+  const windowLabel = windowText(returnWindowHours);
   return (
     <PolicyPage
       title="Cancellation & refund policy"
@@ -65,12 +72,13 @@ export default function RefundPolicyPage() {
               <p>
                 Open the delivered order in your account and choose “Return or replace an item”.
                 Pick the items, tell us what went wrong and add clear photos of the product and its
-                packaging (up to 6). The request window is 48 hours from delivery; your order page
+                packaging (up to 6). The request window is {windowLabel} from delivery; your order page
                 shows exactly when it closes.
               </p>
               <p>
-                We review every request and update you by email. You can follow it, or withdraw it
-                while it is still being reviewed, from your returns page.
+                We review every request. Updates show on your returns page, where you can follow it
+                or withdraw it while it is still being reviewed. We also email each update to your
+                address, once your email is verified; until then you see them on the site only.
               </p>
             </>
           ),

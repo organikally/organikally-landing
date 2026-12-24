@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import PolicyPage from '@/components/policies/PolicyPage';
-import { getLegal } from '@/lib/store/api';
+import { getLegal, getPolicyNumbers } from '@/lib/store/api';
 import { entityLine, supportEmail } from '@/lib/legal';
 
 export const metadata: Metadata = {
@@ -10,13 +11,14 @@ export const metadata: Metadata = {
 };
 
 export default async function PrivacyPage() {
-  const legal = await getLegal();
+  const [legal, policy] = await Promise.all([getLegal(), getPolicyNumbers()]);
+  const days = policy.privacyResponseDays;
   const entity = entityLine(legal);
   const email = supportEmail(legal);
   return (
     <PolicyPage
       title="Privacy policy"
-      updated="2026-12-23"
+      updated="2026-12-24"
       intro="We collect the minimum needed to run a store: your account, your orders, and how the site is used. We don’t sell personal data."
       sections={[
         {
@@ -61,8 +63,8 @@ export default async function PrivacyPage() {
           body: (
             <p>
               Fulfilling and supporting your orders (including payment, delivery updates, returns,
-              refunds and GST invoices), account access, fraud prevention, legally required records
-              (tax, consumer protection), and — only if you opted in — occasional product emails. We don’t sell or rent personal data to anyone.
+              refunds and GST invoices), account access, fraud prevention and legally required records
+              (tax, consumer protection). We don’t send marketing emails, and we don’t sell or rent personal data to anyone.
             </p>
           ),
         },
@@ -79,20 +81,61 @@ export default async function PrivacyPage() {
         {
           heading: 'How long we keep it',
           body: (
-            <p>
-              Order and invoice records are kept as long as tax and consumer-protection law
-              requires. Account data is kept while your account is active; write to us to delete
-              your account and we’ll remove personal data not legally required to be retained.
-            </p>
+            <>
+              <p>
+                <strong className="text-ink">Orders and GST invoices</strong> (and credit notes) are
+                kept as long as tax law requires, with the name and address printed on them. They
+                are not erased when you close your account.
+              </p>
+              <p>
+                <strong className="text-ink">Account details</strong> are kept while your account is
+                open. When you close it, we erase your profile, saved addresses, cart, phone-app
+                devices, notification settings and the text of your support messages and return
+                notes. Your reviews stay, shown under “Former customer”. Return photos are kept
+                with the return. Records of staff actions are kept for security.
+              </p>
+            </>
           ),
         },
         {
           heading: 'Your choices',
           body: (
             <ul className="list-disc space-y-1.5 pl-5">
-              <li>Access, correct or delete your data: write to us through your account’s Help and support page.</li>
+              <li>
+                <strong className="text-ink">Correct your details</strong> — change your name, phone,
+                email, password and saved addresses on your{' '}
+                <Link href="/store/account/" className="font-medium text-forest hover:text-forest-deep">
+                  account page
+                </Link>
+                .
+              </li>
+              <li>
+                <strong className="text-ink">Get a copy of your data</strong> — download it from your
+                account page.
+              </li>
+              <li>
+                <strong className="text-ink">Close your account</strong> — ask on your account page.
+                Sign-in is switched off at once and we erase your personal details, as described
+                above. It cannot be done while a paid order is still on its way, an order is waiting
+                for payment, or a refund or return is open.
+              </li>
+              <li>
+                <strong className="text-ink">Cannot sign in?</strong> Use the{' '}
+                <Link
+                  href="/store/privacy-request/"
+                  className="font-medium text-forest hover:text-forest-deep"
+                >
+                  privacy request form
+                </Link>
+                . We check that the request really comes from you before we send or erase anything.
+              </li>
+              <li>We answer every request within {days} days.</li>
+              <li>
+                <strong className="text-ink">Email replies</strong> — replies about returns and
+                support are emailed only to a verified email address. Until yours is verified, they
+                show on the site only.
+              </li>
               <li>Choose which app, SMS and WhatsApp updates you get in your account’s Notification settings.</li>
-              <li>Marketing emails are strictly opt-in and every one carries an unsubscribe.</li>
               <li>You can browse and fill a cart without an account; sign-in is needed only to pay.</li>
             </ul>
           ),

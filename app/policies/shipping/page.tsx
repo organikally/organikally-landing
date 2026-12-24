@@ -1,6 +1,12 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import PolicyPage from '@/components/policies/PolicyPage';
+import { getPolicyNumbers } from '@/lib/store/api';
+import { areaSentence, shippingSentence } from '@/lib/store/policy-values';
+
+// The fee and the free-shipping line are read from the store settings (refreshed every 5
+// minutes), so this page never says something the checkout does not do.
+export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: 'Shipping Policy',
@@ -9,7 +15,9 @@ export const metadata: Metadata = {
   alternates: { canonical: '/policies/shipping/' },
 };
 
-export default function ShippingPolicyPage() {
+export default async function ShippingPolicyPage() {
+  const policy = await getPolicyNumbers();
+  const area = areaSentence(policy.area);
   return (
     <PolicyPage
       title="Shipping policy"
@@ -21,9 +29,8 @@ export default function ShippingPolicyPage() {
           body: (
             <>
               <p>
-                Shipping is a flat ₹49 per order. Orders of ₹999 or more ship free. The exact
-                charge for your order is always shown at checkout before you pay — there are no
-                surprises after payment.
+                {shippingSentence(policy)} The exact charge for your order is always shown at
+                checkout before you pay — there are no surprises after payment.
               </p>
             </>
           ),
@@ -31,10 +38,13 @@ export default function ShippingPolicyPage() {
         {
           heading: 'Where we deliver',
           body: (
-            <p>
-              Serviceable pincodes are checked at checkout. If we can’t deliver to your pincode
-              yet, checkout will tell you before any payment is taken.
-            </p>
+            <>
+              {area && <p>{area}</p>}
+              <p>
+                Serviceable pincodes are checked at checkout. If we can’t deliver to your pincode
+                yet, checkout will tell you before any payment is taken.
+              </p>
+            </>
           ),
         },
         {

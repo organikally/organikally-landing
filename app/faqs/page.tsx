@@ -7,6 +7,12 @@ import JsonLd from '@/components/seo/JsonLd';
 import FaqAccordion, { type FaqGroup } from './FaqAccordion';
 import { faqs } from '@/content/faqs';
 import { faqSchema } from '@/lib/schema';
+import { getPolicyNumbers } from '@/lib/store/api';
+import { areaSentence, shippingSentence, windowText, type PolicyNumbers } from '@/lib/store/policy-values';
+
+// Shipping fee, free-shipping line and return window come from the store settings, refreshed
+// every 5 minutes, so the answers below never say something the checkout does not do.
+export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: 'Frequently asked questions',
@@ -24,18 +30,22 @@ const linkCls = 'font-semibold text-forest underline-offset-2 hover:text-forest-
 
 // Store/membership answers: plain-text `a` feeds the JSON-LD, `body` renders on the
 // page with live links. Both say the same thing, honestly.
-const storeFaqs = [
+function buildStoreFaqs(policy: PolicyNumbers) {
+  const area = areaSentence(policy.area);
+  const shipping = shippingSentence(policy);
+  const returnWindow = windowText(policy.returnWindowHours);
+  return [
   {
     q: 'Where do you deliver, and how soon?',
-    a: 'We are still expanding the pincodes we serve, so enter yours at checkout or on a product page to see whether we currently deliver to you. Once an order is placed, the dispatch and delivery timeline for your address is shown at checkout and set out in full in our shipping policy.',
+    a: `${area ? `${area} ` : ''}We are still expanding the pincodes we serve, so enter yours at checkout or on a product page to see whether we currently deliver to you. ${shipping} The dispatch and delivery timeline for your address is set out in full in our shipping policy.`,
     body: (
       <>
-        We are still expanding the pincodes we serve, so enter yours at checkout or on a{' '}
+        {area ? `${area} ` : ''}We are still expanding the pincodes we serve, so enter yours at checkout or on a{' '}
         <Link href="/store/" className={linkCls}>
           product page
         </Link>{' '}
-        to see whether we currently deliver to you. Once an order is placed, the dispatch and
-        delivery timeline for your address is shown at checkout and set out in full in our{' '}
+        to see whether we currently deliver to you. {shipping} The dispatch and delivery
+        timeline for your address is set out in full in our{' '}
         <Link href="/policies/shipping/" className={linkCls}>
           shipping policy
         </Link>
@@ -45,12 +55,14 @@ const storeFaqs = [
   },
   {
     q: 'What is your return and refund policy?',
-    a: 'Because we sell food, we accept returns or replacements only when something is genuinely wrong, such as a damaged, leaking or incorrect item. Write to us within 48 hours of delivery with photos and your order number. Our cancellation and refund policy explains exactly what we do and how fast.',
+    a: `Because we sell food, we accept returns or replacements only when something is genuinely wrong, such as a damaged, leaking or incorrect item. Ask within ${returnWindow} of delivery, from the delivered order in your account, with photos. Replies about a return or support request are emailed to a verified email address; until your email is verified they show on the site only. Our cancellation and refund policy explains exactly what we do and how fast.`,
     body: (
       <>
         Because we sell food, we accept returns or replacements only when something is genuinely
-        wrong, such as a damaged, leaking or incorrect item. Write to us within 48 hours of
-        delivery with photos and your order number. Our{' '}
+        wrong, such as a damaged, leaking or incorrect item. Ask within {returnWindow} of delivery,
+        from the delivered order in your account, with photos. Replies about a return or support
+        request are emailed to a verified email address; until your email is verified they show
+        on the site only. Our{' '}
         <Link href="/policies/refunds/" className={linkCls}>
           cancellation and refund policy
         </Link>{' '}
@@ -91,29 +103,31 @@ const storeFaqs = [
       </>
     ),
   },
-];
+  ];
+}
 
-const groups: FaqGroup[] = [
-  { title: 'About our oil', items: faqs.map((f) => ({ q: f.q, a: f.a })) },
-  { title: 'Ordering, delivery and membership', items: storeFaqs.map((f) => ({ q: f.q, a: f.body })) },
-];
+export default async function FaqsPage() {
+  const storeFaqs = buildStoreFaqs(await getPolicyNumbers());
+  const groups: FaqGroup[] = [
+    { title: 'About our oil', items: faqs.map((f) => ({ q: f.q, a: f.a })) },
+    { title: 'Ordering, delivery and membership', items: storeFaqs.map((f) => ({ q: f.q, a: f.body })) },
+  ];
 
-// FAQPage structured data: reuse the shared faqSchema() for the product set, then
-// extend its mainEntity with the store answers so the schema mirrors the full page.
-const productFaqSchema = faqSchema();
-const faqPageSchema = {
-  ...productFaqSchema,
-  mainEntity: [
-    ...productFaqSchema.mainEntity,
-    ...storeFaqs.map((f) => ({
-      '@type': 'Question',
-      name: f.q,
-      acceptedAnswer: { '@type': 'Answer', text: f.a },
-    })),
-  ],
-};
+  // FAQPage structured data: reuse the shared faqSchema() for the product set, then
+  // extend its mainEntity with the store answers so the schema mirrors the full page.
+  const productFaqSchema = faqSchema();
+  const faqPageSchema = {
+    ...productFaqSchema,
+    mainEntity: [
+      ...productFaqSchema.mainEntity,
+      ...storeFaqs.map((f) => ({
+        '@type': 'Question',
+        name: f.q,
+        acceptedAnswer: { '@type': 'Answer', text: f.a },
+      })),
+    ],
+  };
 
-export default function FaqsPage() {
   return (
     <MarketingShell>
       <JsonLd data={faqPageSchema} />

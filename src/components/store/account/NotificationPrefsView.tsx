@@ -8,12 +8,12 @@ import { ErrorPanel, LoadingBlock, Notice } from '@/components/store/ui/Notice';
 import { PAGE } from '@/components/store/ui/styles';
 import type { NotificationPrefs } from '@/lib/store/types';
 
+// Cart reminders and "offers and news" are not listed on purpose: we do not send either, so a
+// switch for them would promise something we do not do.
 const ROWS: { key: keyof NotificationPrefs; title: string; help: string }[] = [
-  { key: 'order_updates', title: 'Order updates on your phone', help: 'App alerts for orders, refunds, returns and support replies.' },
-  { key: 'membership', title: 'Club membership', help: 'App alerts about your Organikaly Club membership.' },
-  { key: 'promotions', title: 'Offers and news', help: 'Occasional notes about new products and offers.' },
+  { key: 'order_updates', title: 'App alerts: orders', help: 'Alerts in the Organikaly phone app for orders, refunds, returns and support replies. They do nothing if you do not use the app.' },
+  { key: 'membership', title: 'App alerts: Club membership', help: 'Alerts in the Organikaly phone app about your Club membership. They do nothing if you do not use the app.' },
   { key: 'back_in_stock', title: 'Back in stock', help: 'Tell me when something I wanted is available again.' },
-  { key: 'cart_reminders', title: 'Cart reminders', help: 'A nudge if I leave items in my cart.' },
   { key: 'sms_updates', title: 'Text messages (SMS)', help: 'Delivery updates by SMS, where we offer them.' },
   { key: 'whatsapp_updates', title: 'WhatsApp updates', help: 'Delivery updates on WhatsApp. Off unless you switch it on.' },
 ];

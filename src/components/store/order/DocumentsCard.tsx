@@ -71,7 +71,7 @@ export default function DocumentsCard({ order }: { order: StoreOrderView }) {
       </h2>
       {!hasDocs ? (
         <p className="mt-2 text-sm text-ink-muted">
-          Your GST invoice appears here once your order has been packed.
+          Your GST invoice appears here once your order has been packed, and we email you a link to it.
         </p>
       ) : error ? (
         <div className="mt-3">
@@ -131,7 +131,10 @@ export default function DocumentsCard({ order }: { order: StoreOrderView }) {
         </Notice>
       )}
       {hasDocs && (
-        <p className="mt-3 text-xs text-ink-faint">Opens in a new tab. Use Print, then Save as PDF to keep a copy.</p>
+        <p className="mt-3 text-xs text-ink-faint">
+          Opens in a new tab. Use Print, then Save as PDF to keep a copy. We also email you a link when an invoice is issued;
+          that link stops working after a few days, and this page always gives you a fresh one.
+        </p>
       )}
     </section>
   );
