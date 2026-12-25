@@ -2,17 +2,21 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  applyTick,
+  isDone,
   mergeDone,
   progress,
-  sectionTasks,
+  tickIds,
   visibleSections,
   type Checklist,
   type ChecklistRow,
   type ChecklistTask,
   type DoneMap,
   type View,
+  type VisibleRow,
 } from '@/lib/checklist';
 import { PUBLIC_API_BASE } from '@/lib/store/client';
+import AnswerBox from './AnswerBox';
 
 const REFRESH_MS = 20_000;
 const VIEWS: { id: View; label: string }[] = [
@@ -22,7 +26,9 @@ const VIEWS: { id: View; label: string }[] = [
 ];
 
 export default function ChecklistBoard({ listKey, initial }: { listKey: string; initial: Checklist }) {
-  const [done, setDone] = useState<DoneMap>(initial.done);
+  const [ticks, setTicks] = useState<DoneMap>(initial.done);
+  const [answers, setAnswers] = useState<Record<string, string>>(initial.answers);
+  const done = useMemo<DoneMap>(() => ({ ...ticks, ...answers }), [ticks, answers]);
   const [view, setView] = useState<View>('all');
   const [query, setQuery] = useState('');
   const [keep, setKeep] = useState<ReadonlySet<string>>(new Set());
@@ -30,6 +36,16 @@ export default function ChecklistBoard({ listKey, initial }: { listKey: string; 
   const saving = useRef(new Set<string>());
   // Counts local changes, so an answer that was asked for before a tick is not used after it.
   const version = useRef(0);
+  const taskOfField = useMemo(
+    () =>
+      new Map(
+        initial.sections
+          .flatMap((s) => s.rows)
+          .flatMap((r) => r.tasks)
+          .flatMap((t) => t.fields.map((f) => [f.id, t.id] as const)),
+      ),
+    [initial.sections],
+  );
   const url = `${PUBLIC_API_BASE}/store/checklists/${listKey}`;
 
   const refresh = useCallback(async () => {
@@ -39,7 +55,9 @@ export default function ChecklistBoard({ listKey, initial }: { listKey: string; 
       const res = await fetch(url, { cache: 'no-store' });
       if (!res.ok) return;
       const body = (await res.json()) as Checklist;
-      if (asked === version.current) setDone((local) => mergeDone(body.done, local, saving.current));
+      if (asked !== version.current) return;
+      setTicks((local) => mergeDone(body.done, local, saving.current));
+      setAnswers(body.answers);
     } catch {
       // Offline: keep what is on screen. The next refresh catches up.
     }
@@ -47,51 +65,80 @@ export default function ChecklistBoard({ listKey, initial }: { listKey: string; 
 
   // Show ticks made by other people without a reload.
   useEffect(() => {
+    // Once early: an answer typed just before a reload may still have been on its way.
+    const early = setTimeout(refresh, 1500);
     const timer = setInterval(refresh, REFRESH_MS);
     document.addEventListener('visibilitychange', refresh);
     return () => {
+      clearTimeout(early);
       clearInterval(timer);
       document.removeEventListener('visibilitychange', refresh);
     };
   }, [refresh]);
 
-  const toggle = async (task: ChecklistTask, checked: boolean) => {
-    if (saving.current.has(task.id)) return;
-    const put = (on: boolean) =>
-      setDone((d) => {
-        const next = { ...d };
-        if (on) next[task.id] = new Date().toISOString();
-        else delete next[task.id];
-        return next;
-      });
-    saving.current.add(task.id);
+  const toggle = async (task: ChecklistTask, id: string, on: boolean) => {
+    const touched = tickIds(task);
+    if (touched.some((x) => saving.current.has(x))) return;
+    const before = ticks;
+    touched.forEach((x) => saving.current.add(x));
     version.current += 1;
     setError('');
     setKeep((k) => new Set(k).add(task.id));
-    put(checked);
+    setTicks((d) => applyTick(d, task, id, on, new Date().toISOString()));
     try {
-      const res = await fetch(`${url}/tasks/${task.id}`, {
+      const res = await fetch(`${url}/tasks/${id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ done: checked }),
+        body: JSON.stringify({ done: on }),
         signal: AbortSignal.timeout(15_000),
       });
       if (!res.ok) throw new Error(String(res.status));
     } catch {
-      put(!checked);
-      setError(`Not saved: “${task.text}”. Check your internet and try again.`);
+      // Put back only this task: other ticks may have changed meanwhile.
+      setTicks((d) => mergeDone(d, before, new Set(touched)));
+      setError(`Not saved: “${task.text}” Check your internet and try again.`);
     } finally {
-      saving.current.delete(task.id);
+      touched.forEach((x) => saving.current.delete(x));
       version.current += 1;
     }
   };
+
+  const saveAnswer = useCallback(
+    async (fieldId: string, text: string) => {
+      version.current += 1;
+      try {
+        const res = await fetch(`${url}/answers/${fieldId}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text }),
+          keepalive: true, // let it finish when the page is being closed
+          signal: AbortSignal.timeout(15_000),
+        });
+        if (!res.ok) return false;
+        const taskId = taskOfField.get(fieldId);
+        if (taskId) setKeep((k) => new Set(k).add(taskId));
+        setAnswers((a) => {
+          const next = { ...a };
+          if (text) next[fieldId] = text;
+          else delete next[fieldId];
+          return next;
+        });
+        return true;
+      } catch {
+        return false;
+      } finally {
+        version.current += 1;
+      }
+    },
+    [url, taskOfField],
+  );
 
   const rowsById = useMemo(
     () => new Map(initial.sections.flatMap((s) => s.rows).map((r) => [r.id, r])),
     [initial.sections],
   );
   const shown = visibleSections(initial.sections, done, view, query, keep);
-  const total = progress(initial.sections.flatMap(sectionTasks), done);
+  const total = progress(initial.sections.flatMap((s) => s.rows), done);
   const percent = total.total ? (total.done / total.total) * 100 : 0;
 
   return (
@@ -123,12 +170,12 @@ export default function ChecklistBoard({ listKey, initial }: { listKey: string; 
             <h1 className="t-headline text-paper">{initial.title}</h1>
             {initial.intro && <p className="mt-4 max-w-measure text-lg text-paper/90">{initial.intro}</p>}
             <p className="mt-3 max-w-measure text-base text-paper/80">
-              Ticks save by themselves. Everyone with this link sees them.
+              Ticks and typed answers save by themselves, and some answers open new tasks. Everyone with this link sees them.
               {initial.checked_on && ` List checked on ${initial.checked_on}.`}
             </p>
             <nav aria-label="Sections" className="mt-7 flex flex-wrap gap-2">
               {initial.sections.map((s) => {
-                const p = progress(sectionTasks(s), done);
+                const p = progress(s.rows, done);
                 return (
                   <a
                     key={s.id}
@@ -189,21 +236,21 @@ export default function ChecklistBoard({ listKey, initial }: { listKey: string; 
             </p>
           )}
 
-          {shown.map((s) => (
+          {shown.map(({ section: s, rows }) => (
             <section key={s.id} id={s.id} aria-labelledby={`${s.id}-title`} className="scroll-mt-14 pt-12">
               <h2 id={`${s.id}-title`} className="t-title text-forest">
                 {s.title}
               </h2>
               {s.note && <p className="mt-2 max-w-measure text-base text-ink-muted">{s.note}</p>}
               <div className="mt-5 border-b border-line">
-                {s.rows.map((r) => (
+                {rows.map((r) => (
                   <Row
-                    key={r.id}
-                    row={r}
-                    full={rowsById.get(r.id) ?? r}
-                    see={r.see.map((id) => rowsById.get(id)).filter((x): x is ChecklistRow => !!x)}
+                    key={r.row.id}
+                    {...r}
+                    see={r.row.see.map((id) => rowsById.get(id)).filter((x): x is ChecklistRow => !!x)}
                     done={done}
                     onToggle={toggle}
+                    onSave={saveAnswer}
                     onSee={() => {
                       setView('all');
                       setQuery('');
@@ -236,23 +283,26 @@ export default function ChecklistBoard({ listKey, initial }: { listKey: string; 
 
 function Row({
   row,
-  full,
+  tasks,
   see,
   done,
   onToggle,
+  onSave,
   onSee,
-}: {
-  row: ChecklistRow; // the tasks to show now
-  full: ChecklistRow; // every task, for the count
+}: VisibleRow & {
   see: ChecklistRow[];
   done: DoneMap;
-  onToggle: (task: ChecklistTask, checked: boolean) => void;
+  onToggle: (task: ChecklistTask, id: string, on: boolean) => void;
+  onSave: SaveAnswer;
   onSee: () => void;
 }) {
-  const own = progress(full.tasks, done);
+  const own = progress([row], done);
   const complete = own.done === own.total;
   return (
-    <article id={row.id} className="grid scroll-mt-20 gap-x-10 gap-y-3 border-t border-line py-6 md:grid-cols-[17rem_minmax(0,1fr)]">
+    <article
+      id={row.id}
+      className="grid scroll-mt-20 gap-x-10 gap-y-3 border-t border-line py-6 md:grid-cols-[17rem_minmax(0,1fr)]"
+    >
       <div>
         <h3 className="font-sans text-lg font-semibold leading-snug">{row.title}</h3>
         {row.meta && <p className="mt-1 text-base leading-snug text-ink-muted">{row.meta}</p>}
@@ -260,7 +310,7 @@ function Row({
           {complete ? 'All done here' : `${own.done} of ${own.total} done`}
         </p>
         {see.map((r) => {
-          const p = progress(r.tasks, done);
+          const p = progress([r], done);
           return (
             <a
               key={r.id}
@@ -274,32 +324,103 @@ function Row({
         })}
       </div>
       <ul className="-mt-2">
-        {row.tasks.map((t) => {
-          const on = t.id in done;
-          return (
-            <li key={t.id}>
-              <label className="flex min-h-11 cursor-pointer items-start gap-3 rounded-chip px-2 py-2 hover:bg-surface">
-                <input
-                  id={`task-${t.id}`}
-                  type="checkbox"
-                  checked={on}
-                  onChange={(e) => onToggle(t, e.target.checked)}
-                  className="mt-0.5 h-6 w-6 flex-none cursor-pointer accent-forest"
-                />
-                <span className="min-w-0 text-base leading-normal">
-                  <span className={on ? 'text-ink-muted line-through' : 'font-medium'}>{t.text}</span>
-                  {t.first && !on && (
-                    <span className="ml-2 inline-block whitespace-nowrap rounded-full bg-yellow px-2.5 text-sm font-semibold leading-6 text-ink">
-                      Do first
-                    </span>
-                  )}
-                  {t.now && !on && <span className="block text-ink-muted">Now: {t.now}</span>}
-                </span>
-              </label>
-            </li>
-          );
-        })}
+        {tasks.map(({ task, depth }) => (
+          <li key={task.id} className={depth === 0 ? '' : depth === 1 ? 'pl-7 md:pl-9' : 'pl-14 md:pl-[4.5rem]'}>
+            <Task task={task} done={done} onToggle={onToggle} onSave={onSave} />
+          </li>
+        ))}
       </ul>
     </article>
+  );
+}
+
+type SaveAnswer = (fieldId: string, text: string) => Promise<boolean>;
+
+const BOX = 'h-6 w-6 flex-none cursor-pointer accent-forest';
+
+function Task({
+  task,
+  done,
+  onToggle,
+  onSave,
+}: {
+  task: ChecklistTask;
+  done: DoneMap;
+  onToggle: (task: ChecklistTask, id: string, on: boolean) => void;
+  onSave: SaveAnswer;
+}) {
+  const complete = isDone(task, done);
+  const urgent = task.first && !complete && (
+    <span className="ml-2 inline-block whitespace-nowrap rounded-full bg-yellow px-2.5 text-sm font-semibold leading-6 text-ink">
+      Do first
+    </span>
+  );
+
+  if (task.fields.length > 0) {
+    return (
+      <fieldset className="px-2 py-2">
+        <legend className="float-left w-full text-base font-medium leading-normal">
+          {task.text}
+          {urgent}
+        </legend>
+        {task.now && <p className="clear-both text-base leading-normal text-ink-muted">Now: {task.now}</p>}
+        <div className="clear-both flex flex-wrap gap-x-4 gap-y-1 pt-1">
+          {task.fields.map((f) => (
+            <AnswerBox key={f.id} field={f} saved={done[f.id] ?? ''} onSave={onSave} />
+          ))}
+        </div>
+      </fieldset>
+    );
+  }
+
+  if (task.options.length > 0) {
+    return (
+      <fieldset className="px-2 py-2">
+        <legend className="float-left w-full text-base font-medium leading-normal">
+          {task.text}
+          {urgent}
+        </legend>
+        {task.now && <p className="clear-both text-base leading-normal text-ink-muted">Now: {task.now}</p>}
+        <div className="clear-both flex flex-wrap gap-2 pt-2">
+          {task.options.map((o) => {
+            const on = o.id in done;
+            return (
+              <label
+                key={o.id}
+                className={`flex min-h-11 cursor-pointer items-center gap-2.5 rounded-chip border px-3 py-1.5 text-base leading-snug ${
+                  on ? 'border-forest bg-forest/10 font-semibold' : 'border-ink-faint bg-white hover:border-forest'
+                }`}
+              >
+                <input
+                  id={`task-${o.id}`}
+                  type="checkbox"
+                  checked={on}
+                  onChange={(e) => onToggle(task, o.id, e.target.checked)}
+                  className={BOX}
+                />
+                {o.text}
+              </label>
+            );
+          })}
+        </div>
+      </fieldset>
+    );
+  }
+
+  return (
+    <label className="flex min-h-11 cursor-pointer items-start gap-3 rounded-chip px-2 py-2 hover:bg-surface">
+      <input
+        id={`task-${task.id}`}
+        type="checkbox"
+        checked={complete}
+        onChange={(e) => onToggle(task, task.id, e.target.checked)}
+        className={`mt-0.5 ${BOX}`}
+      />
+      <span className="min-w-0 text-base leading-normal">
+        <span className={complete ? 'text-ink-muted line-through' : 'font-medium'}>{task.text}</span>
+        {urgent}
+        {task.now && !complete && <span className="block text-ink-muted">Now: {task.now}</span>}
+      </span>
+    </label>
   );
 }
