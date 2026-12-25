@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { Coins } from 'lucide-react';
-import { useCart } from '@/lib/store/cart-context';
+import { useCart, useIsMember } from '@/lib/store/cart-context';
 import AddToCartButton from './AddToCartButton';
 import QuantityStepper from './QuantityStepper';
 import BackInStockForm from './BackInStockForm';
@@ -13,6 +13,7 @@ import { formatPaise } from '@/lib/format';
 // PDP purchase panel: quantity + add-to-cart (disabled OOS → back-in-stock capture).
 export default function PdpBuyBox({ product }: { product: StorefrontProductDetail }) {
   const { openCart, itemCount } = useCart();
+  const isMember = useIsMember();
   const [qty, setQty] = useState(1);
   const max = product.max_qty_per_order
     ? Math.min(product.max_qty_per_order, product.sellable_qty)
@@ -66,8 +67,9 @@ export default function PdpBuyBox({ product }: { product: StorefrontProductDetai
           <span className="font-semibold text-forest">Organikaly Club</span>
           <span className="text-ink-muted">
             {' '}
-            members get {product.member_price_paise ? `this pack at ${formatPaise(product.member_price_paise)}, ` : ''}free
-            delivery and earn coins on every order.
+            {isMember
+              ? 'benefits are on: your member price applies, delivery is free and you earn coins faster.'
+              : `members get ${product.member_price_paise ? `this pack at ${formatPaise(product.member_price_paise)}, ` : ''}free delivery and earn coins on every order.`}
           </span>
         </span>
       </Link>

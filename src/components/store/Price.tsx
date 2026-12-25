@@ -35,7 +35,10 @@ export default function Price({
           <Crown className="h-4 w-4 text-yellow-ink" strokeWidth={2} aria-label="Club member price" />
           {formatPaise(memberPaise)}
         </span>
-        <span className="tnum text-sm text-ink-faint line-through">{formatPaise(pricePaise)}</span>
+        <span className="tnum text-sm text-ink-faint line-through">
+          <span className="sr-only">Regular price </span>
+          {formatPaise(pricePaise)}
+        </span>
       </span>
     );
   }

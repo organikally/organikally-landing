@@ -200,7 +200,7 @@ export default async function MembershipPage() {
                 </a>
               </div>
               <p className="mt-4 text-sm text-ink-faint">
-                {priceLabel} for {months} months. Cancel renewal anytime.
+                {priceLabel} for {months} months. Nothing renews by itself.
               </p>
             </Reveal>
           </div>
