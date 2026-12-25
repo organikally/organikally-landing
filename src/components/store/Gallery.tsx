@@ -12,6 +12,8 @@ type Slide =
   | { kind: 'image'; src: string }
   | { kind: 'video'; src: string; poster: string };
 
+const isNutrition = (src: string) => src.includes('/nutrition.webp');
+
 export default function Gallery({
   images,
   alt,
@@ -72,7 +74,7 @@ export default function Gallery({
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={current.src}
-              alt={alt}
+              alt={isNutrition(current.src) ? `${alt}, nutrition facts table` : alt}
               width={900}
               height={900}
               loading="eager"
@@ -93,7 +95,13 @@ export default function Gallery({
               key={s.src + i}
               type="button"
               onClick={() => setActive(i)}
-              aria-label={s.kind === 'video' ? 'Play product video' : `View image ${i + 1}`}
+              aria-label={
+                s.kind === 'video'
+                  ? 'Play product video'
+                  : isNutrition(s.src)
+                    ? 'View nutrition facts'
+                    : `View image ${i + 1}`
+              }
               aria-current={i === active}
               className={`relative h-20 w-20 shrink-0 overflow-hidden rounded-media border transition ${
                 i === active ? 'border-ink' : 'border-line hover:border-ink/40'

@@ -1,0 +1,1091 @@
+{
+  "cold-pressed-yellow-mustard-oil-1l": {
+    "name": "Cold-Pressed Yellow Mustard Oil",
+    "per": "100 g",
+    "rows": [
+      {
+        "label": "Energy",
+        "value": "900 kcal"
+      },
+      {
+        "label": "Protein",
+        "value": "0 g"
+      },
+      {
+        "label": "Carbohydrate",
+        "value": "0 g"
+      },
+      {
+        "label": "Total fat",
+        "value": "99.97 g"
+      },
+      {
+        "label": "Omega-3 fatty acids",
+        "value": "10.50 g",
+        "sub": true
+      },
+      {
+        "label": "Omega-6 fatty acids",
+        "value": "14.4 g",
+        "sub": true
+      },
+      {
+        "label": "Trans fat",
+        "value": "0 g",
+        "sub": true
+      },
+      {
+        "label": "Cholesterol",
+        "value": "0 mg"
+      },
+      {
+        "label": "Sodium",
+        "value": "0 mg"
+      },
+      {
+        "label": "Vitamin E",
+        "value": "320 mcg"
+      },
+      {
+        "label": "Vitamin K1",
+        "value": "0.79 mcg"
+      }
+    ]
+  },
+  "cold-pressed-yellow-mustard-oil-5l": {
+    "name": "Cold-Pressed Yellow Mustard Oil",
+    "per": "100 g",
+    "rows": [
+      {
+        "label": "Energy",
+        "value": "900 kcal"
+      },
+      {
+        "label": "Protein",
+        "value": "0 g"
+      },
+      {
+        "label": "Carbohydrate",
+        "value": "0 g"
+      },
+      {
+        "label": "Total fat",
+        "value": "99.97 g"
+      },
+      {
+        "label": "Omega-3 fatty acids",
+        "value": "10.50 g",
+        "sub": true
+      },
+      {
+        "label": "Omega-6 fatty acids",
+        "value": "14.4 g",
+        "sub": true
+      },
+      {
+        "label": "Trans fat",
+        "value": "0 g",
+        "sub": true
+      },
+      {
+        "label": "Cholesterol",
+        "value": "0 mg"
+      },
+      {
+        "label": "Sodium",
+        "value": "0 mg"
+      },
+      {
+        "label": "Vitamin E",
+        "value": "320 mcg"
+      },
+      {
+        "label": "Vitamin K1",
+        "value": "0.79 mcg"
+      }
+    ]
+  },
+  "organic-toor-arhar-dal-1kg": {
+    "name": "Toor (Arhar) Dal",
+    "per": "100 g",
+    "rows": [
+      {
+        "label": "Energy",
+        "value": "350 kcal"
+      },
+      {
+        "label": "Protein",
+        "value": "22 g"
+      },
+      {
+        "label": "Carbohydrate",
+        "value": "63 g"
+      },
+      {
+        "label": "Total fat",
+        "value": "1 g"
+      },
+      {
+        "label": "Cholesterol",
+        "value": "0 mg"
+      },
+      {
+        "label": "Potassium",
+        "value": "1340 mg"
+      }
+    ]
+  },
+  "organic-chana-dal-1kg": {
+    "name": "Chana Dal",
+    "per": "100 g",
+    "rows": [
+      {
+        "label": "Energy",
+        "value": "350 kcal"
+      },
+      {
+        "label": "Protein",
+        "value": "22 g"
+      },
+      {
+        "label": "Carbohydrate",
+        "value": "60 g"
+      },
+      {
+        "label": "Total sugars",
+        "value": "8 g",
+        "sub": true
+      },
+      {
+        "label": "Total fat",
+        "value": "2 g"
+      },
+      {
+        "label": "Saturated fat",
+        "value": "0 g",
+        "sub": true
+      },
+      {
+        "label": "Sodium",
+        "value": "40 mg"
+      }
+    ]
+  },
+  "masoor-dal-1kg": {
+    "name": "Masoor Dal (Split Red Lentil)",
+    "per": "100 g",
+    "rows": [
+      {
+        "label": "Energy",
+        "value": "324 kcal"
+      },
+      {
+        "label": "Protein",
+        "value": "25.8 g"
+      },
+      {
+        "label": "Carbohydrate",
+        "value": "59.9 g"
+      },
+      {
+        "label": "Total sugars",
+        "value": "0 g",
+        "sub": true
+      },
+      {
+        "label": "Dietary fibre",
+        "value": "2.4 g",
+        "sub": true
+      },
+      {
+        "label": "Total fat",
+        "value": "0.8 g"
+      },
+      {
+        "label": "Saturated fat",
+        "value": "0 g",
+        "sub": true
+      }
+    ]
+  },
+  "masoor-whole-1kg": {
+    "name": "Masoor Whole (Brown Lentil)",
+    "per": "100 g",
+    "rows": [
+      {
+        "label": "Energy",
+        "value": "350.3 kcal"
+      },
+      {
+        "label": "Protein",
+        "value": "25.29 g"
+      },
+      {
+        "label": "Carbohydrate",
+        "value": "61 g"
+      },
+      {
+        "label": "Total sugars",
+        "value": "2.2 g",
+        "sub": true
+      },
+      {
+        "label": "Total fat",
+        "value": "0.58 g"
+      },
+      {
+        "label": "Saturated fat",
+        "value": "0.12 g",
+        "sub": true
+      },
+      {
+        "label": "Cholesterol",
+        "value": "0 mg"
+      },
+      {
+        "label": "Sodium",
+        "value": "40 mg"
+      }
+    ]
+  },
+  "organic-moong-dal-split-1kg": {
+    "name": "Moong Dal (Split)",
+    "per": "100 g",
+    "rows": [
+      {
+        "label": "Energy",
+        "value": "349 kcal"
+      },
+      {
+        "label": "Protein",
+        "value": "24 g"
+      },
+      {
+        "label": "Carbohydrate",
+        "value": "61 g"
+      },
+      {
+        "label": "Dietary fibre",
+        "value": "4 g",
+        "sub": true
+      },
+      {
+        "label": "Total fat",
+        "value": "1 g"
+      },
+      {
+        "label": "Cholesterol",
+        "value": "0 mg"
+      },
+      {
+        "label": "Sodium",
+        "value": "32 mg"
+      }
+    ]
+  },
+  "organic-rajma-kidney-beans-1kg": {
+    "name": "Rajma (Kidney Beans)",
+    "per": "100 g",
+    "rows": [
+      {
+        "label": "Energy",
+        "value": "337.3 kcal"
+      },
+      {
+        "label": "Protein",
+        "value": "24 g"
+      },
+      {
+        "label": "Carbohydrate",
+        "value": "60 g"
+      },
+      {
+        "label": "Total sugars",
+        "value": "2.1 g",
+        "sub": true
+      },
+      {
+        "label": "Total fat",
+        "value": "1.18 g"
+      },
+      {
+        "label": "Saturated fat",
+        "value": "0.2 g",
+        "sub": true
+      },
+      {
+        "label": "Cholesterol",
+        "value": "0 mg"
+      },
+      {
+        "label": "Sodium",
+        "value": "24 mg"
+      }
+    ]
+  },
+  "rajma-red-small-jammu-1kg": {
+    "name": "Rajma Jammu (Small Red)",
+    "per": "100 g",
+    "rows": [
+      {
+        "label": "Energy",
+        "value": "350 kcal"
+      },
+      {
+        "label": "Protein",
+        "value": "22 g"
+      },
+      {
+        "label": "Carbohydrate",
+        "value": "65 g"
+      },
+      {
+        "label": "Total fat",
+        "value": "0 g"
+      },
+      {
+        "label": "Cholesterol",
+        "value": "0 mg"
+      },
+      {
+        "label": "Sodium",
+        "value": "10 mg"
+      }
+    ]
+  },
+  "maharashtra-khapli-atta-2kg": {
+    "name": "Maharashtra Khapli Atta",
+    "per": "100 g",
+    "ingredients": "Khapli (emmer) wheat flour",
+    "allergen": "Contains wheat (gluten).",
+    "rows": [
+      {
+        "label": "Energy",
+        "value": "340 kcal"
+      },
+      {
+        "label": "Protein",
+        "value": "13.2 g"
+      },
+      {
+        "label": "Carbohydrate",
+        "value": "71.2 g"
+      },
+      {
+        "label": "Total sugars",
+        "value": "0.4 g",
+        "sub": true
+      },
+      {
+        "label": "Dietary fibre",
+        "value": "12.2 g",
+        "sub": true
+      },
+      {
+        "label": "Total fat",
+        "value": "2.5 g"
+      },
+      {
+        "label": "Iron",
+        "value": "3.9 mg"
+      },
+      {
+        "label": "Magnesium",
+        "value": "138 mg"
+      },
+      {
+        "label": "Phosphorus",
+        "value": "346 mg"
+      },
+      {
+        "label": "Zinc",
+        "value": "2.8 mg"
+      },
+      {
+        "label": "Vitamin B6",
+        "value": "0.3 mg"
+      },
+      {
+        "label": "Folate",
+        "value": "44 mcg"
+      }
+    ]
+  },
+  "maharashtra-khapli-atta-5kg": {
+    "name": "Maharashtra Khapli Atta",
+    "per": "100 g",
+    "ingredients": "Khapli (emmer) wheat flour",
+    "allergen": "Contains wheat (gluten).",
+    "rows": [
+      {
+        "label": "Energy",
+        "value": "340 kcal"
+      },
+      {
+        "label": "Protein",
+        "value": "13.2 g"
+      },
+      {
+        "label": "Carbohydrate",
+        "value": "71.2 g"
+      },
+      {
+        "label": "Total sugars",
+        "value": "0.4 g",
+        "sub": true
+      },
+      {
+        "label": "Dietary fibre",
+        "value": "12.2 g",
+        "sub": true
+      },
+      {
+        "label": "Total fat",
+        "value": "2.5 g"
+      },
+      {
+        "label": "Iron",
+        "value": "3.9 mg"
+      },
+      {
+        "label": "Magnesium",
+        "value": "138 mg"
+      },
+      {
+        "label": "Phosphorus",
+        "value": "346 mg"
+      },
+      {
+        "label": "Zinc",
+        "value": "2.8 mg"
+      },
+      {
+        "label": "Vitamin B6",
+        "value": "0.3 mg"
+      },
+      {
+        "label": "Folate",
+        "value": "44 mcg"
+      }
+    ]
+  },
+  "desi-khand-raw-cane-sugar-1kg": {
+    "name": "Desi Khand (Raw Cane Sugar)",
+    "per": "100 g",
+    "rows": [
+      {
+        "label": "Energy",
+        "value": "397 kcal"
+      },
+      {
+        "label": "Protein",
+        "value": "1.75 g"
+      },
+      {
+        "label": "Carbohydrate",
+        "value": "97 g"
+      },
+      {
+        "label": "Total fat",
+        "value": "<0.1 g"
+      },
+      {
+        "label": "Sodium",
+        "value": "Nil"
+      },
+      {
+        "label": "Potassium",
+        "value": "41.3 mg"
+      },
+      {
+        "label": "Calcium",
+        "value": "116 mg"
+      },
+      {
+        "label": "Iron",
+        "value": "4.3 mg"
+      },
+      {
+        "label": "Magnesium",
+        "value": "32 mg"
+      }
+    ]
+  },
+  "jaggery-powder-1kg": {
+    "name": "Jaggery Powder",
+    "per": "100 g",
+    "rows": [
+      {
+        "label": "Energy",
+        "value": "381.73 kcal"
+      },
+      {
+        "label": "Protein",
+        "value": "2.19 g"
+      },
+      {
+        "label": "Carbohydrate",
+        "value": "89.44 g"
+      },
+      {
+        "label": "Dietary fibre",
+        "value": "0.2 g",
+        "sub": true
+      },
+      {
+        "label": "Total fat",
+        "value": "1.69 g"
+      },
+      {
+        "label": "Potassium",
+        "value": "692.6 mg"
+      },
+      {
+        "label": "Calcium",
+        "value": "103 mg"
+      }
+    ]
+  },
+  "ragi-pasta": {
+    "name": "Ragi Pasta",
+    "per": "100 g",
+    "ingredients": "Ragi flour, suji (semolina)",
+    "allergen": "Contains wheat (gluten).",
+    "rows": [
+      {
+        "label": "Energy",
+        "value": "372.54 kcal"
+      },
+      {
+        "label": "Protein",
+        "value": "12.23 g"
+      },
+      {
+        "label": "Carbohydrate",
+        "value": "76 g"
+      },
+      {
+        "label": "Total fat",
+        "value": "2.18 g"
+      },
+      {
+        "label": "Saturated fat",
+        "value": "0.746 g",
+        "sub": true
+      },
+      {
+        "label": "Sodium",
+        "value": "2.59 mg"
+      }
+    ]
+  },
+  "ragi-macaroni": {
+    "name": "Ragi Macaroni",
+    "per": "100 g",
+    "ingredients": "Ragi flour, suji (semolina)",
+    "allergen": "Contains wheat (gluten).",
+    "rows": [
+      {
+        "label": "Energy",
+        "value": "372.54 kcal"
+      },
+      {
+        "label": "Protein",
+        "value": "12.23 g"
+      },
+      {
+        "label": "Carbohydrate",
+        "value": "76 g"
+      },
+      {
+        "label": "Total fat",
+        "value": "2.18 g"
+      },
+      {
+        "label": "Saturated fat",
+        "value": "0.746 g",
+        "sub": true
+      },
+      {
+        "label": "Sodium",
+        "value": "2.59 mg"
+      }
+    ]
+  },
+  "jowar-pasta": {
+    "name": "Jowar Pasta",
+    "per": "100 g",
+    "ingredients": "Jowar flour, suji (semolina)",
+    "allergen": "Contains wheat (gluten).",
+    "rows": [
+      {
+        "label": "Energy",
+        "value": "372.54 kcal"
+      },
+      {
+        "label": "Protein",
+        "value": "12.23 g"
+      },
+      {
+        "label": "Carbohydrate",
+        "value": "76 g"
+      },
+      {
+        "label": "Total fat",
+        "value": "2.18 g"
+      },
+      {
+        "label": "Saturated fat",
+        "value": "0.746 g",
+        "sub": true
+      },
+      {
+        "label": "Sodium",
+        "value": "2.59 mg"
+      }
+    ]
+  },
+  "jowar-macaroni": {
+    "name": "Jowar Macaroni",
+    "per": "100 g",
+    "ingredients": "Jowar flour, suji (semolina)",
+    "allergen": "Contains wheat (gluten).",
+    "rows": [
+      {
+        "label": "Energy",
+        "value": "372.54 kcal"
+      },
+      {
+        "label": "Protein",
+        "value": "12.23 g"
+      },
+      {
+        "label": "Carbohydrate",
+        "value": "76 g"
+      },
+      {
+        "label": "Total fat",
+        "value": "2.18 g"
+      },
+      {
+        "label": "Saturated fat",
+        "value": "0.746 g",
+        "sub": true
+      },
+      {
+        "label": "Sodium",
+        "value": "2.59 mg"
+      }
+    ]
+  },
+  "roasted-makhana-cream-onion-70g": {
+    "name": "Roasted Makhana Cream & Onion",
+    "per": "100 g",
+    "rows": [
+      {
+        "label": "Energy",
+        "value": "530.88 kcal"
+      },
+      {
+        "label": "Protein",
+        "value": "7.02 g"
+      },
+      {
+        "label": "Carbohydrate",
+        "value": "58.74 g"
+      },
+      {
+        "label": "Total sugars",
+        "value": "5.81 g",
+        "sub": true
+      },
+      {
+        "label": "Added sugars",
+        "value": "0 g",
+        "sub": true
+      },
+      {
+        "label": "Dietary fibre",
+        "value": "6.91 g",
+        "sub": true
+      },
+      {
+        "label": "Total fat",
+        "value": "29.76 g"
+      },
+      {
+        "label": "Saturated fat",
+        "value": "8.44 g",
+        "sub": true
+      },
+      {
+        "label": "Trans fat",
+        "value": "0 g",
+        "sub": true
+      },
+      {
+        "label": "Cholesterol",
+        "value": "0 mg"
+      },
+      {
+        "label": "Sodium",
+        "value": "492.2 mg"
+      }
+    ]
+  },
+  "roasted-makhana-mint-70g": {
+    "name": "Roasted Makhana Mint",
+    "per": "100 g",
+    "rows": [
+      {
+        "label": "Energy",
+        "value": "530.88 kcal"
+      },
+      {
+        "label": "Protein",
+        "value": "7.02 g"
+      },
+      {
+        "label": "Carbohydrate",
+        "value": "58.74 g"
+      },
+      {
+        "label": "Total sugars",
+        "value": "5.81 g",
+        "sub": true
+      },
+      {
+        "label": "Added sugars",
+        "value": "0 g",
+        "sub": true
+      },
+      {
+        "label": "Dietary fibre",
+        "value": "6.91 g",
+        "sub": true
+      },
+      {
+        "label": "Total fat",
+        "value": "29.76 g"
+      },
+      {
+        "label": "Saturated fat",
+        "value": "8.44 g",
+        "sub": true
+      },
+      {
+        "label": "Trans fat",
+        "value": "0 g",
+        "sub": true
+      },
+      {
+        "label": "Cholesterol",
+        "value": "0 mg"
+      },
+      {
+        "label": "Sodium",
+        "value": "492.2 mg"
+      }
+    ]
+  },
+  "roasted-makhana-peri-peri-70g": {
+    "name": "Roasted Makhana Peri Peri",
+    "per": "100 g",
+    "rows": [
+      {
+        "label": "Energy",
+        "value": "530.88 kcal"
+      },
+      {
+        "label": "Protein",
+        "value": "7.02 g"
+      },
+      {
+        "label": "Carbohydrate",
+        "value": "58.74 g"
+      },
+      {
+        "label": "Total sugars",
+        "value": "5.81 g",
+        "sub": true
+      },
+      {
+        "label": "Added sugars",
+        "value": "0 g",
+        "sub": true
+      },
+      {
+        "label": "Dietary fibre",
+        "value": "6.91 g",
+        "sub": true
+      },
+      {
+        "label": "Total fat",
+        "value": "29.76 g"
+      },
+      {
+        "label": "Saturated fat",
+        "value": "8.44 g",
+        "sub": true
+      },
+      {
+        "label": "Trans fat",
+        "value": "0 g",
+        "sub": true
+      },
+      {
+        "label": "Cholesterol",
+        "value": "0 mg"
+      },
+      {
+        "label": "Sodium",
+        "value": "492.2 mg"
+      }
+    ]
+  },
+  "beetroot-chips-150g": {
+    "name": "Beetroot Chips",
+    "per": "100 g",
+    "rows": [
+      {
+        "label": "Energy",
+        "value": "545 kcal"
+      },
+      {
+        "label": "Protein",
+        "value": "5.22 g"
+      },
+      {
+        "label": "Carbohydrate",
+        "value": "54.11 g"
+      },
+      {
+        "label": "Total sugars",
+        "value": "5.22 g",
+        "sub": true
+      },
+      {
+        "label": "Added sugars",
+        "value": "0 g",
+        "sub": true
+      },
+      {
+        "label": "Total fat",
+        "value": "34.19 g"
+      },
+      {
+        "label": "Trans fat",
+        "value": "0 g",
+        "sub": true
+      },
+      {
+        "label": "Cholesterol",
+        "value": "0 mg"
+      },
+      {
+        "label": "Sodium",
+        "value": "133.23 mg"
+      }
+    ]
+  },
+  "broccoli-chips-150g": {
+    "name": "Broccoli Chips",
+    "per": "100 g",
+    "rows": [
+      {
+        "label": "Energy",
+        "value": "545 kcal"
+      },
+      {
+        "label": "Protein",
+        "value": "5.22 g"
+      },
+      {
+        "label": "Carbohydrate",
+        "value": "54.11 g"
+      },
+      {
+        "label": "Total sugars",
+        "value": "5.22 g",
+        "sub": true
+      },
+      {
+        "label": "Added sugars",
+        "value": "0 g",
+        "sub": true
+      },
+      {
+        "label": "Total fat",
+        "value": "34.19 g"
+      },
+      {
+        "label": "Trans fat",
+        "value": "0 g",
+        "sub": true
+      },
+      {
+        "label": "Cholesterol",
+        "value": "0 mg"
+      },
+      {
+        "label": "Sodium",
+        "value": "133.23 mg"
+      }
+    ]
+  },
+  "multi-millets-chips-150g": {
+    "name": "Multi Millets Chips",
+    "per": "100 g",
+    "rows": [
+      {
+        "label": "Energy",
+        "value": "543.14 kcal"
+      },
+      {
+        "label": "Protein",
+        "value": "4.81 g"
+      },
+      {
+        "label": "Carbohydrate",
+        "value": "55.87 g"
+      },
+      {
+        "label": "Total sugars",
+        "value": "2.82 g",
+        "sub": true
+      },
+      {
+        "label": "Added sugars",
+        "value": "0 g",
+        "sub": true
+      },
+      {
+        "label": "Dietary fibre",
+        "value": "10.06 g",
+        "sub": true
+      },
+      {
+        "label": "Total fat",
+        "value": "33.38 g"
+      },
+      {
+        "label": "Saturated fat",
+        "value": "16.47 g",
+        "sub": true
+      },
+      {
+        "label": "Trans fat",
+        "value": "0 g",
+        "sub": true
+      },
+      {
+        "label": "Cholesterol",
+        "value": "0 mg"
+      },
+      {
+        "label": "Sodium",
+        "value": "483.91 mg"
+      }
+    ]
+  },
+  "mix-veg-chips-150g": {
+    "name": "Mix Veg Chips",
+    "per": "100 g",
+    "rows": [
+      {
+        "label": "Energy",
+        "value": "565.7 kcal"
+      },
+      {
+        "label": "Protein",
+        "value": "5.7 g"
+      },
+      {
+        "label": "Carbohydrate",
+        "value": "50.8 g"
+      },
+      {
+        "label": "Total sugars",
+        "value": "8.4 g",
+        "sub": true
+      },
+      {
+        "label": "Added sugars",
+        "value": "0 g",
+        "sub": true
+      },
+      {
+        "label": "Dietary fibre",
+        "value": "4.9 g",
+        "sub": true
+      },
+      {
+        "label": "Total fat",
+        "value": "38 g"
+      },
+      {
+        "label": "Saturated fat",
+        "value": "22.9 g",
+        "sub": true
+      },
+      {
+        "label": "Trans fat",
+        "value": "0 g",
+        "sub": true
+      },
+      {
+        "label": "Cholesterol",
+        "value": "0 mg"
+      },
+      {
+        "label": "Sodium",
+        "value": "839.7 mg"
+      }
+    ]
+  },
+  "raw-forest-honey-500g": {
+    "name": "Raw Forest Honey",
+    "per": "1 tablespoon (21 g)",
+    "rows": [
+      {
+        "label": "Energy",
+        "value": "64 kcal"
+      },
+      {
+        "label": "Protein",
+        "value": "0 g"
+      },
+      {
+        "label": "Carbohydrate",
+        "value": "17 g"
+      },
+      {
+        "label": "Total sugars",
+        "value": "17 g",
+        "sub": true
+      },
+      {
+        "label": "Dietary fibre",
+        "value": "0 g",
+        "sub": true
+      },
+      {
+        "label": "Total fat",
+        "value": "0 g"
+      },
+      {
+        "label": "Saturated fat",
+        "value": "0 g",
+        "sub": true
+      },
+      {
+        "label": "Cholesterol",
+        "value": "0 mg"
+      },
+      {
+        "label": "Sodium",
+        "value": "1 mg"
+      }
+    ]
+  }
+}

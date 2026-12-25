@@ -23,7 +23,8 @@ ROOT = Path(__file__).resolve().parent.parent
 MEDIA = ROOT / "public" / "media" / "products"
 OUT = ROOT.parent / "organikally-backend" / "scripts" / "product_media.json"
 
-STILL_ORDER = ["pack", "ingredient", "lifestyle"]  # pack is primary + the label slot
+# pack is primary + the label slot; nutrition is the table picture, always last
+STILL_ORDER = ["pack", "ingredient", "lifestyle", "nutrition"]
 
 
 def stamped(path: Path) -> str:

@@ -18,6 +18,7 @@ import RatingStars from '@/components/store/RatingStars';
 import { getProduct, getRelated, getProductReviews } from '@/lib/store/api';
 import { categoryHref } from '@/lib/store/categories';
 import { storeProductSchema, storeBreadcrumbSchema } from '@/lib/schema';
+import { getNutrition, nutritionPath } from '@/lib/nutrition';
 import { SITE_URL } from '@/lib/site';
 
 // PDP is REQUEST-TIME SSR (STORE_CONTRACT §2.2): force-dynamic + a `no-store` product
@@ -184,6 +185,14 @@ export default async function ProductDetailPage({
                   </>
                 )}
               </dl>
+            )}
+            {getNutrition(slug) && (
+              <Link
+                href={nutritionPath(slug)}
+                className="mt-6 self-start font-semibold text-forest underline underline-offset-4 hover:text-forest-deep"
+              >
+                Nutrition facts
+              </Link>
             )}
           </div>
         </div>
