@@ -1,0 +1,133 @@
+{
+  "slug": "moong-dal-halwa",
+  "section": "recipes",
+  "topic": "dals",
+  "title": "Moong Dal Halwa with Desi Ghee",
+  "seoTitle": "Moong Dal Halwa Recipe with Desi Ghee",
+  "description": "Winter moong dal halwa with the right grind, a ghee to dal ratio that works, and how to judge the roasting by colour and smell. Serves six.",
+  "keyword": "moong dal halwa",
+  "keywords": [
+    "how to make moong dal halwa",
+    "moong dal halwa recipe",
+    "moong dal ka halwa",
+    "winter halwa"
+  ],
+  "intro": "Moong dal halwa is made by soaking yellow moong for 3 hours, grinding it to a coarse sand, and roasting it in ghee for 30 to 40 minutes until golden and fragrant. A cup of dal takes about three quarters of a cup of ghee and a cup of sugar. The slow roast is the recipe, so do not hurry it.",
+  "body": [
+    {
+      "type": "h2",
+      "text": "Grind, ghee and sugar"
+    },
+    {
+      "type": "p",
+      "text": "Drain the soaked dal and grind it without any water, or with one or two tablespoons at most, to a texture between semolina and coarse flour. If it is too fine it forms lumps in the ghee. If it is too coarse the halwa stays gritty. Pulse in short bursts and stop when it looks like damp sand."
+    },
+    {
+      "type": "p",
+      "text": "Ghee is not a place to save. For 1 cup of dal use 3/4 cup of ghee, added in two parts so the dal can absorb it. Sugar is 1 cup, melted into hot water or milk and added only once the dal is fully roasted. Halwa is very sweet and rich, so keep portions small."
+    },
+    {
+      "type": "h2",
+      "text": "Judging the roast"
+    },
+    {
+      "type": "table",
+      "caption": "What to look for while roasting on low heat",
+      "head": [
+        "Minutes",
+        "Colour",
+        "Smell and texture"
+      ],
+      "rows": [
+        [
+          "0 to 10",
+          "Pale yellow",
+          "Raw, beany; mixture clumps in the ghee"
+        ],
+        [
+          "10 to 25",
+          "Light gold",
+          "Beginning to smell nutty; mixture loosens"
+        ],
+        [
+          "25 to 40",
+          "Deep golden brown",
+          "Strong toasted aroma; ghee separates and bubbles"
+        ]
+      ]
+    },
+    {
+      "type": "tip",
+      "text": "Stir continuously for the first 10 minutes, then every minute or so. The bottom burns first, and burnt moong tastes bitter all the way through."
+    },
+    {
+      "type": "h2",
+      "text": "Serving and keeping"
+    },
+    {
+      "type": "p",
+      "text": "Serve hot, topped with sliced almonds and a few strands of saffron. Store it in a clean airtight box in the fridge and finish it within three days. Warm it in a pan with a spoon of milk until steaming hot before serving. If you like moong dal in savoury food, try moong dal khichdi or moong dal pakoda."
+    },
+    {
+      "type": "p",
+      "text": "Use our [organic moong dal split](/store/organic-moong-dal-split-1kg/). It is split, skinned moong, which is what this halwa needs. For another dal sweet, see puran poli."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Why is my moong dal halwa sticky and lumpy?",
+      "a": "The dal was ground too fine or the sugar syrup was added cold. Grind to a coarse sand and add the syrup hot, stirring continuously. Keep roasting until the ghee clearly separates before adding the liquid."
+    },
+    {
+      "q": "Can I use less ghee?",
+      "a": "You can go down to 1/2 cup for 1 cup of dal, but the halwa will be drier and the roast needs more attention. Below that the dal catches and burns before it turns golden."
+    },
+    {
+      "q": "Should I soak the dal?",
+      "a": "Yes, soak for about 3 hours. Soaked dal grinds evenly and cooks through in the ghee. Dry-ground dal gives a powdery halwa that takes longer to roast."
+    }
+  ],
+  "sources": [],
+  "related": [
+    "moong-dal-khichdi",
+    "moong-dal-pakoda",
+    "puran-poli-whole-wheat",
+    "moong-dal-tadka",
+    "toor-dal-vs-moong-dal",
+    "moong-dal-kachori"
+  ],
+  "recipe": {
+    "prepMin": 200,
+    "cookMin": 50,
+    "servings": 6,
+    "cuisine": "Rajasthani",
+    "course": "Dessert",
+    "ingredients": [
+      {
+        "group": "For the halwa",
+        "items": [
+          "1 cup (about 200 g) yellow moong dal, soaked 3 hours",
+          "3/4 cup desi ghee, divided",
+          "1 cup sugar",
+          "2 cups water, or 1 cup milk plus 1 cup water",
+          "1/2 teaspoon cardamom powder"
+        ]
+      },
+      {
+        "group": "To finish",
+        "items": [
+          "10 almonds, sliced",
+          "a few saffron strands"
+        ]
+      }
+    ],
+    "steps": [
+      "Drain the dal well. Grind in short pulses without water until it looks like damp coarse sand.",
+      "Heat half the ghee in a heavy pan on low. Add the ground dal and stir for 10 minutes until it clumps and then loosens.",
+      "Add the remaining ghee a spoon at a time. Keep roasting on low for 20 to 30 more minutes, stirring every minute, until deep golden and very fragrant.",
+      "Meanwhile, heat the water or milk with the sugar until the sugar dissolves. Keep it hot.",
+      "Carefully pour the hot syrup into the roasted dal. It will splutter, so stand back. Stir hard for 5 to 7 minutes until it absorbs the liquid and the ghee shows at the edges.",
+      "Add cardamom, almonds and saffron. Rest 5 minutes covered and serve hot."
+    ]
+  }
+}

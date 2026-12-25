@@ -1,0 +1,146 @@
+{
+  "slug": "godhi-dosa-recipe-karnataka",
+  "section": "recipes",
+  "topic": "atta",
+  "title": "Godhi Dosa Recipe: Karnataka Wheat Dosa",
+  "seoTitle": "Godhi Dosa Recipe: Instant Wheat Dosa, No Fermenting",
+  "description": "Instant godhi dosa from atta, rava and rice flour: exact batter ratio, resting time, tawa heat and how to get thin, lacy edges without any fermentation.",
+  "keyword": "godhi dosa",
+  "keywords": [
+    "godhumai dosa",
+    "wheat dosa recipe",
+    "gehu ka dosa",
+    "instant wheat dosa"
+  ],
+  "intro": "Godhi dosa is a thin Karnataka dosa made from wheat atta, with no fermentation. The batter that works is 1 cup atta, 1/4 cup rava and 1/4 cup rice flour whisked with about 2 1/2 cups of water to a runny, pourable consistency. Rest it 15 minutes, then pour onto a hot tawa. It is ready in about 30 minutes.",
+  "body": [
+    {
+      "type": "h2",
+      "text": "Why the three flours"
+    },
+    {
+      "type": "p",
+      "text": "Atta alone gives a soft, slightly gummy dosa that tears and never turns crisp. Rava gives the lacy holes and a light crunch, and rice flour dries the surface so the edges brown. Together they behave close to a traditional dosa, only without a night of fermenting. Use stone-ground whole wheat atta if you can, because the bran gives the dosa a nutty, earthy taste that maida cannot."
+    },
+    {
+      "type": "h2",
+      "text": "Getting the batter right"
+    },
+    {
+      "type": "p",
+      "text": "The batter should be thinner than buttermilk, so that it runs off the spoon in a steady stream. Most failures come from a batter that is too thick. If a ladle poured on the tawa does not spread by itself with a little tilting, add 1/4 cup more water."
+    },
+    {
+      "type": "p",
+      "text": "Always whisk the flours into cold water, not the other way round, to avoid lumps. Rava needs time to swell, which is why the 15 minute rest matters. After resting, the batter thickens slightly, so stir in a few spoons of water before the first dosa."
+    },
+    {
+      "type": "h2",
+      "text": "Tawa heat and pouring"
+    },
+    {
+      "type": "p",
+      "text": "Use a cast iron or well-seasoned flat tawa. Heat it on medium-high until a few drops of water sizzle and vanish at once, then wipe it with a half onion dipped in oil. Stir the batter from the bottom every time, since the rava settles."
+    },
+    {
+      "type": "p",
+      "text": "Pour from about 10 cm above the tawa, starting from the outside and spiralling inward, leaving small gaps so the dosa has holes. Do not spread it with the ladle. Drizzle 1/2 tsp oil around the edges and cook 1 to 2 minutes on medium flame until the edges lift and turn golden. These dosas are usually not flipped. Fold and serve."
+    },
+    {
+      "type": "tip",
+      "text": "If the first dosa sticks, the tawa is either too cool or too hot. Turn off the flame for 10 seconds, sprinkle a little water to cool the surface, wipe, and try again."
+    },
+    {
+      "type": "h2",
+      "text": "Variations and serving"
+    },
+    {
+      "type": "ul",
+      "items": [
+        "Plain version: skip the onion and chilli and add a pinch of hing and 1/2 tsp cumin.",
+        "Tamil-style version: see the godhumai dosai recipe for one finished with a mustard and curry leaf tempering.",
+        "Add 2 tbsp curd to the batter instead of the same amount of water for a mild sourness.",
+        "Serve with coconut chutney, tomato chutney or a spoon of ghee and jaggery."
+      ]
+    },
+    {
+      "type": "p",
+      "text": "For a northern-style breakfast using the same flour, a soft phulka made with mustard oil in the dough is a good companion on a day when you want something that keeps well. If you want to know how milling affects flour, our guide on [stone ground whole wheat atta](/guides/stone-ground-whole-wheat-atta-guide/) explains it."
+    },
+    {
+      "type": "h2",
+      "text": "Storage"
+    },
+    {
+      "type": "p",
+      "text": "Batter keeps in the fridge for up to 1 day. It thickens as it sits, so thin it with water before use. Cooked dosas are best eaten hot, within a few minutes."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Why is my godhi dosa not crisp?",
+      "a": "The batter is usually too thick or the tawa too cool. Thin the batter until it pours like buttermilk, cook on medium-high heat, and add the rice flour and rava in the stated quantities. Atta alone stays soft."
+    },
+    {
+      "q": "Can I make godhi dosa without rava?",
+      "a": "Yes, use 1 cup atta and 1/2 cup rice flour instead. The dosa will be smoother and a little less lacy, and the batter needs only 10 minutes of rest because there is nothing to swell."
+    },
+    {
+      "q": "Do I need to ferment the batter?",
+      "a": "No. This is an instant dosa. Fermenting wheat batter overnight makes it sour and sticky. A 15 minute rest is enough, with curd added if you want a slight tang."
+    }
+  ],
+  "sources": [],
+  "related": [
+    "godhumai-dosai-tamil",
+    "godhi-huggi-karnataka",
+    "can-you-knead-atta-with-mustard-oil",
+    "stone-ground-whole-wheat-atta-guide",
+    "water-to-atta-ratio-roti"
+  ],
+  "recipe": {
+    "prepMin": 20,
+    "cookMin": 20,
+    "servings": 3,
+    "cuisine": "Karnataka",
+    "course": "Breakfast",
+    "ingredients": [
+      {
+        "group": "For the batter",
+        "items": [
+          "1 cup whole wheat atta (about 120 g)",
+          "1/4 cup fine rava (sooji)",
+          "1/4 cup rice flour",
+          "1/2 tsp salt",
+          "About 2 1/2 cups water, plus more to adjust"
+        ]
+      },
+      {
+        "group": "For seasoning",
+        "items": [
+          "1 small onion, finely chopped",
+          "1 green chilli, finely chopped",
+          "1 tbsp chopped coriander leaves",
+          "8 to 10 curry leaves, chopped",
+          "1/2 tsp cumin seeds",
+          "A pinch of hing"
+        ]
+      },
+      {
+        "group": "For cooking",
+        "items": [
+          "About 3 tbsp oil or ghee",
+          "1/2 onion, for greasing the tawa"
+        ]
+      }
+    ],
+    "steps": [
+      "Put the atta, rava, rice flour and salt in a bowl. Pour in 1 1/2 cups cold water and whisk until no lumps remain.",
+      "Add the onion, chilli, coriander, curry leaves, cumin and hing. Add more water, a little at a time, until the batter is thin and runs off a spoon. Rest 15 minutes.",
+      "Heat a flat tawa on medium-high until a drop of water sizzles away at once. Wipe it with the half onion dipped in oil.",
+      "Stir the batter from the bottom. Pour a ladle from a height, spiralling from the edge inward with small gaps. Do not spread it.",
+      "Drizzle 1/2 tsp oil around the edges. Cook 1 to 2 minutes on medium flame until the edges lift and turn golden and the top looks dry.",
+      "Fold and serve hot. Stir the batter and add a splash of water before each dosa."
+    ]
+  }
+}

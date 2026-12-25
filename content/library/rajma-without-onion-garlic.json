@@ -1,0 +1,129 @@
+{
+  "slug": "rajma-without-onion-garlic",
+  "section": "recipes",
+  "topic": "dals",
+  "title": "Rajma Without Onion Garlic",
+  "seoTitle": "Rajma Without Onion Garlic Recipe",
+  "description": "Rajma with no onion or garlic, using a tomato and cashew gravy with hing and ginger, plus how long to cook the beans until they are fully soft.",
+  "keyword": "rajma without onion garlic",
+  "keywords": [
+    "rajma without onion garlic recipe",
+    "rajma without onion",
+    "satvik rajma"
+  ],
+  "intro": "Rajma without onion and garlic uses a gravy of tomatoes, soaked cashews, ginger and a pinch of hing for savour. Cook the soaked beans in a pressure cooker for 30 to 40 minutes after the first whistle until fully soft, then simmer in the cashew-tomato gravy for 20 minutes. Serves four.",
+  "body": [
+    {
+      "type": "h2",
+      "text": "What replaces the onion"
+    },
+    {
+      "type": "p",
+      "text": "Onion gives body and sweetness, garlic gives depth. Cashews give body, since ground with a little water they make a smooth, slightly sweet cream. Tomatoes give sourness and colour. Hing (asafoetida), fried briefly in oil, brings the savoury note that garlic would. Ginger adds heat. Put together they make a gravy that is rich enough that most people do not miss the onion."
+    },
+    {
+      "type": "h3",
+      "text": "The gravy base"
+    },
+    {
+      "type": "ul",
+      "items": [
+        "10 cashews, soaked in hot water for 15 minutes, then ground smooth.",
+        "3 ripe tomatoes, pureed.",
+        "1 inch ginger, grated.",
+        "1/4 teaspoon hing, added to hot oil for 5 seconds only."
+      ]
+    },
+    {
+      "type": "h2",
+      "text": "Getting the beans fully soft"
+    },
+    {
+      "type": "p",
+      "text": "Soak the rajma 8 to 10 hours, discard the water and cook in fresh water. Raw or under-heated kidney beans carry a toxin that causes vomiting. The FDA's Bad Bug Book says that heating to about 80 degrees C can make beans more toxic than raw ones, so beans must reach a full boil. Pressure cooking does this. A slow cooker may not, so boil the soaked beans hard for at least 10 minutes first."
+    },
+    {
+      "type": "p",
+      "text": "Use 4 cups of water for 1.5 cups of rajma. After the first whistle, cook on low for 30 to 40 minutes. Beans should crush easily between two fingers. If they stay firm, see why rajma is not getting soft."
+    },
+    {
+      "type": "tip",
+      "text": "Without onion the gravy can taste flat. A pinch of sugar and a squeeze of lemon at the end balance the tomatoes."
+    },
+    {
+      "type": "h2",
+      "text": "Serving"
+    },
+    {
+      "type": "p",
+      "text": "Pair with plain rice. It uses the same bean as [Punjabi rajma masala](/recipes/rajma-masala-punjabi/), just a lighter, milder gravy. Another allium-free dal option is moong dal without onion garlic. Our [organic rajma](/store/organic-rajma-kidney-beans-1kg/) is sold in 1 kg packs."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Is rajma without onion garlic still flavourful?",
+      "a": "Yes, if the base is built well. Fry hing in hot oil, cook the ginger until it smells sharp, reduce the tomato puree until the oil separates, and add the cashew paste. Finish with garam masala and a little lemon."
+    },
+    {
+      "q": "What can I use instead of cashews?",
+      "a": "Melon seeds (magaz) or a small spoonful of cooked mashed potato also thicken the gravy. Mashed rajma itself works if you want a nut-free version."
+    },
+    {
+      "q": "How long does the beans take to cook soft?",
+      "a": "After overnight soaking, about 30 to 40 minutes on low flame after the first whistle in a pressure cooker. Without soaking, plan on a good deal longer and check that each bean is soft all through."
+    }
+  ],
+  "sources": [
+    "dals-03"
+  ],
+  "related": [
+    "rajma-masala-punjabi",
+    "rajma-without-tomato",
+    "moong-dal-without-onion-garlic",
+    "chana-dal-without-onion-garlic",
+    "why-rajma-not-getting-soft",
+    "rajma-without-soaking-pressure-cooker"
+  ],
+  "recipe": {
+    "prepMin": 25,
+    "cookMin": 65,
+    "servings": 4,
+    "cuisine": "Indian",
+    "course": "Main",
+    "ingredients": [
+      {
+        "group": "For the beans",
+        "items": [
+          "1.5 cups (about 300 g) rajma, soaked 8 to 10 hours",
+          "4 cups fresh water",
+          "1 teaspoon salt"
+        ]
+      },
+      {
+        "group": "For the gravy",
+        "items": [
+          "2 tablespoons oil or ghee",
+          "1 teaspoon cumin seeds",
+          "1/4 teaspoon hing",
+          "1 inch ginger, grated",
+          "3 tomatoes, pureed",
+          "10 cashews, soaked and ground smooth",
+          "1 teaspoon coriander powder",
+          "1 teaspoon Kashmiri red chilli powder",
+          "1/2 teaspoon turmeric",
+          "1/2 teaspoon garam masala",
+          "1/2 teaspoon sugar",
+          "1 teaspoon lemon juice"
+        ]
+      }
+    ],
+    "steps": [
+      "Drain the rajma and pressure cook with 4 cups fresh water and salt: one whistle on high, then 30 to 40 minutes on low. Let the pressure drop and check the beans are completely soft.",
+      "Heat the oil on medium. Add the cumin, then hing for 5 seconds, then the ginger for 1 minute.",
+      "Add the tomato puree, coriander, chilli and turmeric. Cook 10 minutes until the oil separates.",
+      "Stir in the cashew paste and cook 3 minutes, adding a splash of water if it sticks.",
+      "Add the beans with their liquid. Simmer 20 minutes, mashing a ladleful to thicken.",
+      "Finish with garam masala, sugar and lemon. Serve hot with rice."
+    ]
+  }
+}

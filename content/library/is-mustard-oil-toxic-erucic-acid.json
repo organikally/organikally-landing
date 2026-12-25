@@ -1,0 +1,143 @@
+{
+  "slug": "is-mustard-oil-toxic-erucic-acid",
+  "section": "answers",
+  "topic": "mustard-oil",
+  "title": "Is Mustard Oil Toxic? Erucic Acid Explained",
+  "seoTitle": "Is Mustard Oil Toxic? Erucic Acid Explained",
+  "description": "Mustard oil is not poison, but erucic acid is why some countries restrict it. See the limits regulators set, a worked example with real figures and what is unproven.",
+  "keyword": "is mustard oil toxic",
+  "keywords": [
+    "kachi ghani mustard oil erucic acid",
+    "cold pressed mustard oil erucic acid",
+    "why is mustard oil bad",
+    "erucic acid in mustard oil"
+  ],
+  "intro": "Mustard oil is not a poison, and India's food regulator treats it as a normal edible oil. The worry is erucic acid, a fatty acid that makes up around half of the oil. In animals, large amounts caused a reversible heart-muscle change, and several countries set limits because of it. Whether usual Indian cooking amounts harm people is not settled.",
+  "body": [
+    {
+      "type": "h2",
+      "text": "What erucic acid is"
+    },
+    {
+      "type": "p",
+      "text": "Erucic acid is a naturally occurring fatty acid found in the seeds of mustard and rapeseed. FSSAI's composition table puts it at 40 to 58 percent of the fatty acids in mustard seed oil. The USDA reference entry shows 41.2 g of it in every 100 g of the oil. Canola was bred to avoid it: canola oil is defined as having less than 2 percent."
+    },
+    {
+      "type": "h2",
+      "text": "What the animal studies found"
+    },
+    {
+      "type": "p",
+      "text": "Heart muscle cells handle erucic acid poorly. In rats and pigs, high intake over time led to fat building up in the heart, called myocardial lipidosis. The Australian regulator's monograph notes that this effect was strongest early and tended to fade with continued exposure. The EFSA panel described it as temporary and reversible. A 2021 review from a German risk-assessment institute says humans would be expected to be susceptible at high exposure, but human evidence of harm from normal intake is limited."
+    },
+    {
+      "type": "h2",
+      "text": "The limits regulators have set"
+    },
+    {
+      "type": "table",
+      "caption": "Erucic acid limits quoted by regulators (as written in their documents)",
+      "head": [
+        "Body",
+        "Figure",
+        "What it covers"
+      ],
+      "rows": [
+        [
+          "EFSA (Europe)",
+          "7 mg per kg body weight per day",
+          "Tolerable daily intake, from animal studies"
+        ],
+        [
+          "FSANZ (Australia, NZ)",
+          "7.5 mg per kg body weight per day",
+          "Provisional tolerable daily intake; general edible oil cap of 2 percent"
+        ],
+        [
+          "UK (2015 enforcement letter)",
+          "5 percent of the oil",
+          "Maximum in the Contaminants regulations; mustard oil at 20 to 50 percent was called non-compliant"
+        ],
+        [
+          "FSSAI (India)",
+          "No erucic limit stated in the ordinary mustard oil standard; 2 percent for the low-erucic grade",
+          "Separate standard for low erucic acid rapeseed or mustard oil"
+        ],
+        [
+          "US FDA",
+          "Import alert",
+          "Detention of expressed mustard oil with unsafe erucic acid levels"
+        ]
+      ]
+    },
+    {
+      "type": "h2",
+      "text": "A worked example with real figures"
+    },
+    {
+      "type": "p",
+      "text": "This is my own arithmetic from the figures above, not a regulator's conclusion. Take a 60 kg adult. EFSA's 7 mg per kg gives 420 mg a day. One teaspoon of mustard oil is about 5 g. At 41.2 percent erucic acid, that is about 2,060 mg, roughly five times the EFSA figure. Three teaspoons a day would be about fifteen times."
+    },
+    {
+      "type": "p",
+      "text": "Read that with care. A tolerable daily intake is a cautious line drawn from animal studies with a large safety margin, and it is meant for long-run averages. It is not a threshold where harm starts. Millions of Indians cook with mustard oil daily, and the human evidence for harm at those amounts is limited. But the gap is one reason the UK, the US and the EU treat the oil differently from India."
+    },
+    {
+      "type": "h2",
+      "text": "Who should be more careful"
+    },
+    {
+      "type": "p",
+      "text": "EFSA judged erucic acid not a concern for most consumers, but a possible long-term risk for children up to 10 years with high intakes. If you cook for small children every day, use less mustard oil and mix in other oils. If you have a heart condition, ask your doctor."
+    },
+    {
+      "type": "h2",
+      "text": "A separate danger: adulteration"
+    },
+    {
+      "type": "p",
+      "text": "Do not mix up erucic acid with argemone adulteration. Argemone oil is a contaminant that has caused epidemic dropsy outbreaks, and FSSAI's standard requires every mustard oil to test negative for it. See [how to identify pure mustard oil at home](/answers/how-to-identify-pure-mustard-oil-at-home/) for what a kitchen can and cannot check."
+    },
+    {
+      "type": "p",
+      "text": "For how different countries compare in detail, read erucic acid limits in India, EU and the US and [erucic acid in mustard oil: what it is and why it matters](/research/erucic-acid-in-mustard-oil-explained/). If you use mustard oil, a moderate share of your total cooking oil is the careful approach; our [cold-pressed yellow mustard oil](/store/cold-pressed-yellow-mustard-oil-1l/) is available if you want to use it that way."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Is cold pressed or kachi ghani mustard oil lower in erucic acid?",
+      "a": "No evidence says so. Erucic acid comes from the seed, not the press. The low-erucic grade is a separate FSSAI standard from different seed, capped at 2 percent."
+    },
+    {
+      "q": "Is yellow mustard oil safer than black mustard oil?",
+      "a": "The sources used here do not compare them. Erucic acid is high in all the commercially grown mustard species. Colour of the seed does not remove the concern."
+    },
+    {
+      "q": "Why do some countries ban mustard oil but India allows it?",
+      "a": "Each regulator sets its own risk margin. Some use animal-based limits strictly. India's standard treats it as a traditional edible oil, with purity and adulteration tests."
+    },
+    {
+      "q": "Should I stop using mustard oil?",
+      "a": "That is a decision for you and your doctor. Many people use it in small amounts for flavour alongside other oils. If you cook for young children or have heart concerns, ask for personal advice."
+    }
+  ],
+  "sources": [
+    "mustard-oil-01",
+    "mustard-oil-06",
+    "mustard-oil-08",
+    "mustard-oil-09",
+    "mustard-oil-10",
+    "mustard-oil-11",
+    "mustard-oil-12",
+    "mustard-oil-13",
+    "mustard-oil-16"
+  ],
+  "related": [
+    "erucic-acid-in-mustard-oil-explained",
+    "erucic-acid-limits-india-eu-us",
+    "how-to-identify-pure-mustard-oil-at-home",
+    "mustard-oil-allergy-and-sensitivity-warning",
+    "fssai-rules-for-mustard-oil"
+  ],
+  "recipe": null
+}

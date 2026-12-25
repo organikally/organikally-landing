@@ -1,0 +1,124 @@
+{
+  "slug": "bengali-chicken-curry-murgir-jhol",
+  "section": "recipes",
+  "topic": "mustard-oil",
+  "title": "Murgir Jhol: Bengali Chicken Curry",
+  "seoTitle": "Murgir Jhol Recipe: Light Bengali Chicken Curry",
+  "description": "Murgir jhol, a light Bengali chicken curry with potatoes. 750 g chicken, a mustard oil base, whole spices and about 25 minutes of simmering.",
+  "keyword": "murgir jhol",
+  "keywords": [
+    "bengali chicken curry",
+    "bengali style chicken",
+    "murgir jhol recipe"
+  ],
+  "intro": "Murgir jhol is the everyday Bengali chicken curry. Brown 750 g of marinated chicken and 2 potatoes in mustard oil, build a thin onion and tomato gravy with whole spices, and simmer in water for about 25 minutes. The result is a light, golden, thin gravy, made for rice rather than for naan.",
+  "body": [
+    {
+      "type": "h2",
+      "text": "What it is and is not"
+    },
+    {
+      "type": "p",
+      "text": "Jhol means a thin, watery curry. This is not a restaurant-style butter chicken and has no cream or cashew. It is a home dish cooked on weekdays and Sundays alike, with potatoes soaking up the gravy. The mustard oil gives a sharp, savoury base that is the main reason the dish tastes Bengali."
+    },
+    {
+      "type": "h2",
+      "text": "Marinating the chicken"
+    },
+    {
+      "type": "p",
+      "text": "Use 750 g of bone-in curry-cut chicken. Mix with 1/2 cup of thick curd (about 100 g), 1 teaspoon of haldi, 1 teaspoon of salt, 1 tablespoon of ginger-garlic paste and 1 teaspoon of red chilli powder. Rest covered in the fridge for 30 minutes, or up to 2 hours. Do not leave raw chicken out at room temperature. Peel 2 medium potatoes and cut them in halves."
+    },
+    {
+      "type": "h2",
+      "text": "Cooking the curry"
+    },
+    {
+      "type": "p",
+      "text": "Heat 4 tablespoons of mustard oil in a heavy kadhai until it smokes lightly, then lower the heat. Do not leave the hot oil unattended. Fry the potatoes with a pinch of salt for 4 minutes until golden at the edges, and set them aside. To the same oil add 1 bay leaf, 2 green cardamoms, 1 inch cinnamon and 3 cloves, followed by 2 sliced onions. Cook until golden, about 8 minutes."
+    },
+    {
+      "type": "p",
+      "text": "Add 1 chopped tomato and cook for 3 minutes, then the marinated chicken. Fry on medium-high for 8 to 10 minutes, stirring often, until the oil separates. Add the potatoes and 500 ml of hot water. Cover and simmer for 20 to 25 minutes, until the chicken is tender and the potatoes cooked through. A pinch of sugar and 1 teaspoon of garam masala finish it."
+    },
+    {
+      "type": "tip",
+      "text": "Chicken is safe when the thickest piece reaches 75 degrees C inside, with no pink at the bone and clear juices. Do not rinse raw chicken. Wash hands, board and knife with hot soapy water after handling it."
+    },
+    {
+      "type": "h2",
+      "text": "Serving and similar dishes"
+    },
+    {
+      "type": "p",
+      "text": "Serve with plain steamed rice and a squeeze of lime. Refrigerate leftovers within 2 hours, eat within 2 days, and reheat until piping hot. Bengali meat cooking has a slower cousin in kosha mangsho, and a thicker north Indian take in mustard oil chicken curry. Our [cold-pressed yellow mustard oil](/store/cold-pressed-yellow-mustard-oil-1l/) suits this style of cooking, and mustard oil in Bengali cooking explains why."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Why heat mustard oil before cooking?",
+      "a": "Heating it until it just smokes mellows the raw pungency, so the curry tastes rich and not harsh. Lower the heat straight after, so the whole spices do not burn."
+    },
+    {
+      "q": "Can I use boneless chicken?",
+      "a": "Yes, but reduce the simmering to 12 to 15 minutes, as boneless pieces dry out faster. Bone-in gives a better gravy."
+    },
+    {
+      "q": "How do I thicken the jhol?",
+      "a": "Simmer uncovered for the last 5 minutes, or mash a piece of potato into the gravy. Murgir jhol is traditionally thin, so do not overdo it."
+    }
+  ],
+  "sources": [],
+  "related": [
+    "mustard-oil-chicken-curry",
+    "kosha-mangsho-bengali-mutton",
+    "machher-jhol-bengali-fish-curry",
+    "dimer-jhol-bengali-egg-curry",
+    "mustard-oil-for-bengali-cooking-shorshe",
+    "how-to-cook-with-mustard-oil"
+  ],
+  "recipe": {
+    "prepMin": 40,
+    "cookMin": 50,
+    "servings": 4,
+    "cuisine": "Bengali",
+    "course": "Main",
+    "ingredients": [
+      {
+        "group": "Marinade",
+        "items": [
+          "750 g bone-in chicken, curry cut",
+          "1/2 cup thick curd",
+          "1 teaspoon haldi",
+          "1 teaspoon salt",
+          "1 tablespoon ginger-garlic paste",
+          "1 teaspoon red chilli powder"
+        ]
+      },
+      {
+        "group": "Curry",
+        "items": [
+          "4 tablespoons mustard oil",
+          "2 medium potatoes, halved",
+          "1 bay leaf",
+          "2 green cardamoms",
+          "1 inch cinnamon",
+          "3 cloves",
+          "2 onions, sliced",
+          "1 tomato, chopped",
+          "500 ml hot water",
+          "1 pinch sugar",
+          "1 teaspoon garam masala"
+        ]
+      }
+    ],
+    "steps": [
+      "Mix the chicken with the marinade ingredients and rest covered in the fridge for 30 minutes.",
+      "Heat the oil until it smokes lightly, lower the heat, and fry the potatoes with a pinch of salt for 4 minutes. Set aside.",
+      "In the same oil add the bay leaf, cardamom, cinnamon and cloves, then the onions. Cook about 8 minutes until golden.",
+      "Add the tomato for 3 minutes, then the chicken. Fry on medium-high for 8 to 10 minutes until the oil separates.",
+      "Add the potatoes and hot water, cover and simmer 20 to 25 minutes until the chicken is tender.",
+      "Stir in the sugar and garam masala, and serve with rice."
+    ]
+  }
+}
