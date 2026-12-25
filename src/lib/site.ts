@@ -56,6 +56,7 @@ export const footerNav = {
     { label: 'Recipes', href: '/recipes/' },
     { label: 'News & Media', href: '/news/' },
     { label: 'Journal', href: '/journal/' },
+    { label: 'Kitchen Guides', href: '/topics/' },
     { label: 'Career With Us', href: '/careers/' },
     { label: 'FAQs', href: '/faqs/' },
     { label: 'Track Order', href: '/store/track/' },

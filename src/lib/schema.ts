@@ -1,6 +1,7 @@
 import { SITE_URL, site } from './site';
 import { faqs } from '@/content/faqs';
 import type { Post } from '@/content/blog/types';
+import type { LibraryPage, LibraryRecipe } from '@/lib/library/types';
 import type {
   StorefrontProductDetail,
   RecipeDetail,
@@ -8,7 +9,7 @@ import type {
   ReviewSummary,
 } from '@/lib/store/types';
 
-const abs = (path: string) => `${SITE_URL}${path}`;
+const abs = (path: string) => (path.startsWith('http') ? path : `${SITE_URL}${path}`);
 
 export function organizationSchema() {
   return {
@@ -228,6 +229,67 @@ export function recipeSchema(recipe: RecipeDetail) {
       text,
     })),
     mainEntityOfPage: abs(recipe.canonical_path),
+    inLanguage: 'en-IN',
+  };
+}
+
+// ── Content library ──
+const publisher = () => ({
+  '@type': 'Organization',
+  name: site.name,
+  url: SITE_URL,
+  logo: { '@type': 'ImageObject', url: abs('/brand/organikally-logo.jpg') },
+});
+
+export function libraryArticleSchema(page: LibraryPage, images: string[], published: string) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: page.title,
+    description: page.description,
+    image: images.map((i) => abs(i)),
+    datePublished: published,
+    dateModified: published,
+    author: publisher(),
+    publisher: publisher(),
+    keywords: [page.keyword, ...page.keywords].join(', '),
+    mainEntityOfPage: abs(`/${page.section}/${page.slug}/`),
+    inLanguage: 'en-IN',
+  };
+}
+
+export function libraryRecipeSchema(
+  page: LibraryPage,
+  recipe: LibraryRecipe,
+  image: string,
+  published: string,
+  stepImages: Record<number, { src: string }> = {},
+) {
+  const url = abs(`/recipes/${page.slug}/`);
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Recipe',
+    name: page.title,
+    image: abs(image),
+    description: page.description,
+    author: publisher(),
+    datePublished: published,
+    prepTime: `PT${recipe.prepMin}M`,
+    cookTime: `PT${recipe.cookMin}M`,
+    totalTime: `PT${recipe.prepMin + recipe.cookMin}M`,
+    recipeYield: `${recipe.servings} servings`,
+    ...(recipe.course ? { recipeCategory: recipe.course } : {}),
+    recipeCuisine: recipe.cuisine || 'Indian',
+    keywords: [page.keyword, ...page.keywords].join(', '),
+    recipeIngredient: recipe.ingredients.flatMap((g) => g.items),
+    recipeInstructions: recipe.steps.map((text, i) => ({
+      '@type': 'HowToStep',
+      position: i + 1,
+      text,
+      url: `${url}#step-${i + 1}`,
+      ...(stepImages[i] ? { image: abs(stepImages[i].src) } : {}),
+    })),
+    mainEntityOfPage: url,
     inLanguage: 'en-IN',
   };
 }

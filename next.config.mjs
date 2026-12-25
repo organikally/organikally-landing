@@ -16,6 +16,32 @@ const nextConfig = {
   // optimizer is intentionally NOT engaged (no remotePatterns open-proxy). Backend
   // media is already AVIF/WebP at origin. Keeps the Cloudflare fallback trivial.
   images: { unoptimized: true },
+  // Library page bodies are read from disk at request time (ISR).
+  outputFileTracingIncludes: { '/**': ['./content/library/**'] },
+  async headers() {
+    return [
+      {
+        source: '/media/library/:path*',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=604800, stale-while-revalidate=2592000' }],
+      },
+    ];
+  },
+  async redirects() {
+    return [
+      // One hostname in the index: www is a duplicate of the apex.
+      {
+        source: '/:path*',
+        has: [{ type: 'host', value: 'www.organikaly.com' }],
+        destination: 'https://organikaly.com/:path*',
+        permanent: true,
+      },
+      ...['guides', 'benefits', 'compare', 'research', 'answers'].map((s) => ({
+        source: `/${s}/`,
+        destination: '/topics/',
+        permanent: false,
+      })),
+    ];
+  },
 };
 
 export default nextConfig;

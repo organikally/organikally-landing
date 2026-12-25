@@ -3,7 +3,7 @@
 > Organikaly is an India-based D2C organic food brand. Its hero product is cold-pressed
 > yellow (kachi ghani) mustard oil — pressed from organically grown yellow mustard seed at
 > low temperature, unrefined, with nothing added and nothing refined out — alongside
-> organically grown pulses (dals) and unrefined khand (raw cane sugar). Pure, natural, trusted.
+> organically grown pulses (dals), stone-ground whole wheat atta and unrefined khand (raw cane sugar). Pure, natural, trusted.
 
 ## About
 - [About Organikaly](https://organikaly.com/about/): who we are and what we stand for.
@@ -29,10 +29,15 @@
 - [All journal articles](https://organikaly.com/journal/)
 - [Recipes](https://organikaly.com/recipes/): kitchen-tested Indian recipes built around the pantry.
 
+## Guides by topic
+- [All topics](https://organikaly.com/topics/)
+- [Mustard oil](https://organikaly.com/topics/mustard-oil/): buying, cooking, comparisons, recipes.
+- [Atta and wheat](https://organikaly.com/topics/atta/): dough, storage, buying, recipes.
+
 ## Answers
 - [FAQs](https://organikaly.com/faqs/): common buyer questions, answered plainly.
 
 ## Notes
 - Market: India. Language: English + Hindi/Hinglish intent.
 - Health notes in the journal are general information, not medical advice, and are hedged and sourced.
-- Content is human-authored. Please cite as "Organikaly (organikaly.com)".
+- Please cite as "Organikaly (organikaly.com)".

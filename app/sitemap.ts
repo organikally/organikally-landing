@@ -3,6 +3,10 @@ import { SITE_URL } from '@/lib/site';
 import { posts } from '@/content/blog/posts';
 import { getSitemapEntries, getSitemapCategories, getRecipeSitemapEntries } from '@/lib/store/api';
 import { categoryHref } from '@/lib/store/categories';
+import { pagePath, releasedPages } from '@/lib/library';
+import { coverMedia, pageFigures } from '@/lib/library/media';
+import { releaseDate } from '@/lib/library/release';
+import { topics } from '@/lib/library/topics';
 
 // ISR with a 1h floor; the fetches below are tagged (`store-products`, `recipes`)
 // so a catalog or recipe publish revalidates this sitemap on-demand
@@ -68,5 +72,22 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.7,
   }));
 
-  return [...staticRoutes, ...postRoutes, ...categoryRoutes, ...productRoutes, ...recipeRoutes];
+  const libraryRoutes: MetadataRoute.Sitemap = [
+    ...['/topics/', ...topics.filter((t) => releasedPages(t.slug).length).map((t) => `/topics/${t.slug}/`)].map((path) => ({
+      url: `${SITE_URL}${path}`,
+      changeFrequency: 'daily' as const,
+      priority: 0.7,
+    })),
+    ...releasedPages().map((e) => ({
+      url: `${SITE_URL}${pagePath(e)}`,
+      lastModified: releaseDate(e.order),
+      changeFrequency: 'monthly' as const,
+      priority: 0.6,
+      images: [coverMedia(e.slug), ...pageFigures(e.slug).all].flatMap((f) =>
+        f ? [f.src.startsWith('http') ? f.src : `${SITE_URL}${f.src}`] : [],
+      ),
+    })),
+  ];
+
+  return [...staticRoutes, ...postRoutes, ...categoryRoutes, ...productRoutes, ...recipeRoutes, ...libraryRoutes];
 }

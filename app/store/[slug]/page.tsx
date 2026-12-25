@@ -9,6 +9,8 @@ import StockBadge from '@/components/store/StockBadge';
 import PdpBuyBox from '@/components/store/PdpBuyBox';
 import SocialShare from '@/components/store/SocialShare';
 import RelatedProducts from '@/components/store/RelatedProducts';
+import KeepReading from '@/components/library/KeepReading';
+import { topicFor } from '@/lib/library/topicFor';
 import ReviewsSection from '@/components/store/ReviewsSection';
 import DeliveryCheck from '@/components/store/DeliveryCheck';
 import { RecordRecentlyViewed } from '@/components/store/RecentlyViewed';
@@ -201,6 +203,8 @@ export default async function ProductDetailPage({
         <ReviewsSection slug={product.slug} initial={reviews} />
 
         <RelatedProducts items={related} />
+
+        <KeepReading topic={topicFor(product.name)} about={product.name} />
       </div>
     </>
   );

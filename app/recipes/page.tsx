@@ -4,6 +4,8 @@ import JsonLd from '@/components/seo/JsonLd';
 import RecipeCardItem from '@/components/recipes/RecipeCardItem';
 import Pagination from '@/components/store/Pagination';
 import { getRecipes, getRecipeTypes } from '@/lib/store/api';
+import PageList from '@/components/library/PageList';
+import { releasedPages } from '@/lib/library';
 import { storeBreadcrumbSchema } from '@/lib/schema';
 import { SITE_URL } from '@/lib/site';
 
@@ -145,6 +147,13 @@ export default async function RecipesPage({ searchParams }: { searchParams: Prom
             <Pagination page={recipes.page || page} totalPages={totalPages} />
           </>
         )}
+        <PageList
+          title="More from the kitchen"
+          pages={releasedPages().filter((e) => e.section === 'recipes').slice(-24).reverse()}
+        />
+        <Link href="/topics/" className="mt-4 inline-block font-semibold text-yellow-ink hover:underline">
+          All recipes and guides by topic
+        </Link>
       </div>
     </>
   );

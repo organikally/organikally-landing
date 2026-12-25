@@ -5,12 +5,16 @@ import { ArrowLeft } from 'lucide-react';
 import SiteHeader from '@/components/layout/SiteHeader';
 import SiteFooter from '@/components/layout/SiteFooter';
 import PostBody from '@/components/blog/PostBody';
+import KeepReading from '@/components/library/KeepReading';
+import { topicFor } from '@/lib/library/topicFor';
 import Media from '@/components/ui/Media';
 import JsonLd from '@/components/seo/JsonLd';
 import { posts, getPost } from '@/content/blog/posts';
 import { formatDate } from '@/lib/format';
 import { articleSchema, breadcrumbSchema, faqPageSchema } from '@/lib/schema';
 import { whatsapp } from '@/lib/site';
+
+export const revalidate = 3600;
 
 export function generateStaticParams() {
   return posts.map((p) => ({ slug: p.slug }));
@@ -120,6 +124,8 @@ export default async function JournalPost({ params }: { params: Promise<{ slug: 
               </p>
             </section>
           )}
+
+          <KeepReading topic={topicFor(`${post.title} ${post.tags.join(' ')}`)} about={post.title} />
 
           <div className="mt-16 overflow-hidden rounded-card bg-ink p-8 text-center shadow-panel md:p-10">
             <p className="text-2xl font-semibold text-paper">

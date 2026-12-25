@@ -6,6 +6,9 @@ import JsonLd from '@/components/seo/JsonLd';
 import StoreImage from '@/components/store/StoreImage';
 import ProductRail from '@/components/store/ProductRail';
 import { getRecipe } from '@/lib/store/api';
+import LibraryArticle from '@/components/library/LibraryArticle';
+import { getPage } from '@/lib/library';
+import { libraryMetadata } from '@/lib/library/meta';
 import { recipeSchema, storeBreadcrumbSchema } from '@/lib/schema';
 import { SITE_URL } from '@/lib/site';
 
@@ -17,6 +20,7 @@ type Params = { slug: string };
 
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
   const { slug } = await params;
+  if (getPage('recipes', slug)) return libraryMetadata('recipes', slug);
   const recipe = await getRecipe(slug);
   if (!recipe) return { title: 'Recipe not found' };
   const title = recipe.seo_title || recipe.title;
@@ -47,6 +51,8 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
 
 export default async function RecipePage({ params }: { params: Promise<Params> }) {
   const { slug } = await params;
+  const own = getPage('recipes', slug);
+  if (own) return <LibraryArticle page={own} />;
   const recipe = await getRecipe(slug);
   if (!recipe) notFound();
 
