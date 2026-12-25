@@ -65,7 +65,7 @@ export default async function JournalPost({ params }: { params: Promise<{ slug: 
       />
       <SiteHeader forceSolid />
       <main id="main" className="min-h-dvh bg-paper pt-32 md:pt-40">
-        <article className="mx-auto max-w-2xl px-5 pb-24 md:px-10">
+        <article className="mx-auto max-w-[52rem] px-5 pb-24 md:px-10">
           <Link
             href="/journal/"
             className="inline-flex items-center gap-1.5 text-sm font-semibold text-yellow-ink hover:text-ink"
@@ -93,7 +93,7 @@ export default async function JournalPost({ params }: { params: Promise<{ slug: 
             height={866}
             eager
             className="mt-8 aspect-[3/2] w-full rounded-media shadow-media"
-            sizes="(min-width: 768px) 42rem, 100vw"
+            sizes="(min-width: 832px) 47rem, 100vw"
           />
           <hr className="my-10 border-line" />
           <PostBody blocks={post.body} />

@@ -44,7 +44,7 @@ export function libraryMetadata(section: Section, slug: string): Metadata {
       title: page.seoTitle,
       description: page.description,
       url: `${SITE_URL}${path}`,
-      publishedTime: releaseDate(releasedPages().find((e) => e.slug === slug)?.order ?? 0),
+      publishedTime: releaseDate(releasedPages().find((e) => e.slug === slug) ?? { order: 0 }),
       images: [{ url: image, alt: page.title }],
     },
     twitter: { card: 'summary_large_image', title: page.seoTitle, description: page.description, images: [image] },

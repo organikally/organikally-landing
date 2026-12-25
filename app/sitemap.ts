@@ -80,7 +80,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     })),
     ...releasedPages().map((e) => ({
       url: `${SITE_URL}${pagePath(e)}`,
-      lastModified: releaseDate(e.order),
+      lastModified: releaseDate(e),
       changeFrequency: 'monthly' as const,
       priority: 0.6,
       images: [coverMedia(e.slug), ...pageFigures(e.slug).all].flatMap((f) =>

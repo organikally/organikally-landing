@@ -16,7 +16,7 @@ import RichText, { plainText } from './RichText';
 
 export default function LibraryArticle({ page }: { page: LibraryPage }) {
   const topic = getTopic(page.topic)!;
-  const published = releaseDate(getEntry(page.slug)!.order);
+  const published = releaseDate(getEntry(page.slug)!);
   const cover = coverFor(page);
   const photo = coverMedia(page.slug);
   const figures = pageFigures(page.slug);
@@ -47,7 +47,7 @@ export default function LibraryArticle({ page }: { page: LibraryPage }) {
           ...(faq.length ? [faqPageSchema(faq)] : []),
         ]}
       />
-      <article className="mx-auto max-w-2xl px-5 pb-24 md:px-10">
+      <article className="mx-auto max-w-[52rem] px-5 pb-24 md:px-10">
         <nav aria-label="Breadcrumb" className="text-sm text-ink-muted">
           <Link href="/" className="hover:underline">Home</Link>
           <span aria-hidden="true"> / </span>
@@ -69,7 +69,7 @@ export default function LibraryArticle({ page }: { page: LibraryPage }) {
         <img
           src={cover}
           srcSet={photo ? `${photo.small} 640w, ${photo.src} 1200w` : undefined}
-          sizes={photo ? '(min-width: 672px) 592px, 100vw' : undefined}
+          sizes={photo ? '(min-width: 832px) 752px, 100vw' : undefined}
           alt={photo?.alt ?? `${topic.name}: ${page.title}`}
           width={1200}
           height={800}
@@ -81,7 +81,7 @@ export default function LibraryArticle({ page }: { page: LibraryPage }) {
           <div className="mt-10 space-y-10">
             <section className="rounded-card bg-surface p-6 md:p-8">
               <h2 className="text-2xl font-semibold text-ink">Ingredients</h2>
-              {figures.ingredients[0] && <Picture figure={figures.ingredients[0]} className="mt-4 max-w-sm" />}
+              {figures.ingredients[0] && <Picture figure={figures.ingredients[0]} className="mt-4 max-w-md" />}
               {r.ingredients.map((g, i) => (
                 <div key={i} className="mt-5">
                   {g.group && <h3 className="font-semibold text-ink">{g.group}</h3>}
@@ -99,7 +99,7 @@ export default function LibraryArticle({ page }: { page: LibraryPage }) {
                 {r.steps.map((s, i) => (
                   <li key={i} id={`step-${i + 1}`}>
                     {s}
-                    {figures.steps[i] && <Picture figure={figures.steps[i]} className="mt-3 max-w-sm" />}
+                    {figures.steps[i] && <Picture figure={figures.steps[i]} className="mt-3 max-w-md" />}
                   </li>
                 ))}
               </ol>

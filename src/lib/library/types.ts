@@ -46,4 +46,6 @@ export type ManifestEntry = {
   keyword: string;
   /** position in the release queue, 0-based */
   order: number;
+  /** set on pages published by hand: the India date they went live */
+  date?: string;
 };

@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import manifestJson from '@/content/library/manifest.json';
 import sourcesJson from '@/content/library/sources.json';
-import { releasedCount } from './release';
+import { isLive } from './release';
 import type { LibraryPage, ManifestEntry, Section } from './types';
 
 const manifest = manifestJson as ManifestEntry[];
@@ -15,13 +15,12 @@ export const sections: Section[] = ['guides', 'benefits', 'compare', 'research',
 export const pagePath = (e: Pick<ManifestEntry, 'section' | 'slug'>) => `/${e.section}/${e.slug}/`;
 
 export function releasedPages(topic?: string): ManifestEntry[] {
-  const live = releasedCount();
-  return manifest.filter((e) => e.order < live && (!topic || e.topic === topic));
+  return manifest.filter((e) => isLive(e) && (!topic || e.topic === topic));
 }
 
 export function getEntry(slug: string): ManifestEntry | undefined {
   const e = bySlug.get(slug);
-  return e && e.order < releasedCount() ? e : undefined;
+  return e && isLive(e) ? e : undefined;
 }
 
 export function getPage(section: Section, slug: string): LibraryPage | null {
@@ -43,7 +42,7 @@ export function isLinkable(href: string): boolean {
   const e = bySlug.get(slug!);
   // /recipes/<slug>/ may also be a backend recipe that is not in the library.
   if (!e) return section === 'recipes';
-  return e.section === section && e.order < releasedCount();
+  return e.section === section && isLive(e);
 }
 
 const STOP = new Set('a an and are at for from how in is it of on or the to vs what which with your can does why best make recipe'.split(' '));

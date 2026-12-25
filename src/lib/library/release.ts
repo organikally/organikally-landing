@@ -1,4 +1,5 @@
 import { PAGES_PER_DAY, previewAll, startDate } from './config';
+import type { ManifestEntry } from './types';
 
 const DAY_MS = 86_400_000;
 const IST_OFFSET_MS = 5.5 * 3_600_000;
@@ -20,8 +21,16 @@ export function releasedCount(): number {
   return Math.max(0, todayIst() - first + 1) * PAGES_PER_DAY;
 }
 
-/** ISO date a queue position goes (or went) live. */
-export function releaseDate(order: number): string {
+/** A dated page is live from that day; the rest follow the daily queue. */
+export function isLive(e: Pick<ManifestEntry, 'order' | 'date'>): boolean {
+  if (previewAll()) return true;
+  if (e.date) return Date.parse(`${e.date}T00:00:00Z`) / DAY_MS <= todayIst();
+  return e.order < releasedCount();
+}
+
+/** ISO date a page goes (or went) live. */
+export function releaseDate({ order, date }: Pick<ManifestEntry, 'order' | 'date'>): string {
+  if (date) return date;
   const first = startDay() ?? todayIst();
   return new Date((first + Math.floor(order / PAGES_PER_DAY)) * DAY_MS).toISOString().slice(0, 10);
 }
