@@ -153,6 +153,7 @@ export default async function ProductDetailPage({
               <Price
                 pricePaise={product.price_paise}
                 compareAtPaise={product.compare_at_price_paise}
+                memberPaise={product.member_price_paise}
                 size="lg"
               />
               <StockBadge

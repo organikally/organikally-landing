@@ -67,7 +67,14 @@ export default function ProductCard({ product }: { product: StorefrontProduct })
         )}
 
         <div className="mt-auto pt-4">
-          <Price pricePaise={product.price_paise} compareAtPaise={product.compare_at_price_paise} />
+          {product.members_only && (
+            <p className="mb-1 text-xs font-semibold uppercase tracking-[0.08em] text-yellow-ink">Members only</p>
+          )}
+          <Price
+            pricePaise={product.price_paise}
+            compareAtPaise={product.compare_at_price_paise}
+            memberPaise={product.member_price_paise}
+          />
           <div className="mt-3">
             {product.in_stock ? (
               <AddToCartButton product={product} variant="compact" className="w-full" />

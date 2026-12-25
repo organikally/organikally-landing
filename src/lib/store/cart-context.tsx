@@ -31,6 +31,8 @@ export type CartLineDisplay = {
   unit_price_paise: number;
   line_total_paise: number;
   compare_at_price_paise?: number | null;
+  member_line_total_paise?: number | null;
+  members_only?: boolean;
   in_stock: boolean;
   low_stock: boolean;
   sellable_qty: number;
@@ -44,11 +46,16 @@ export type AddInput = {
   image: string;
   unit_price_paise: number;
   compare_at_price_paise?: number | null;
+  member_unit_price_paise?: number | null;
   sellable_qty: number;
   max_qty_per_order?: number | null;
 };
 
 type CartContextValue = {
+  /** True when the signed-in shopper is a Club member (the server's answer). */
+  isMember: boolean;
+  /** What the club takes off this cart, whether or not the shopper has joined. */
+  memberSavingsPaise: number;
   items: CartLineDisplay[];
   itemCount: number;
   subtotalPaise: number;
@@ -114,6 +121,7 @@ function guestToDisplay(lines: GuestCartLine[]): CartLineDisplay[] {
     qty: l.qty,
     unit_price_paise: l.unit_price_paise,
     line_total_paise: l.unit_price_paise * l.qty,
+    member_line_total_paise: l.member_unit_price_paise ? l.member_unit_price_paise * l.qty : null,
     compare_at_price_paise: l.compare_at_price_paise ?? null,
     in_stock: l.sellable_qty > 0,
     low_stock: false,
@@ -132,6 +140,8 @@ function serverToDisplay(cart: CartView): CartLineDisplay[] {
     unit_price_paise: i.unit_price_paise,
     line_total_paise: i.line_total_paise,
     compare_at_price_paise: null,
+    member_line_total_paise: i.member_line_total_paise ?? null,
+    members_only: i.members_only,
     in_stock: i.in_stock,
     low_stock: i.low_stock,
     sellable_qty: i.sellable_qty,
@@ -346,8 +356,19 @@ export function CartProvider({ children }: { children: ReactNode }) {
     [token, server, items],
   );
 
+  const isMember = !!(token && server?.is_member);
+  const memberSavingsPaise =
+    token && server
+      ? (server.member_savings_paise ?? 0)
+      : items.reduce(
+          (n, l) => n + (l.member_line_total_paise ? l.line_total_paise - l.member_line_total_paise : 0),
+          0,
+        );
+
   const value = useMemo<CartContextValue>(
     () => ({
+      isMember,
+      memberSavingsPaise,
       items,
       itemCount,
       subtotalPaise,
@@ -369,6 +390,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
       clearLocal,
     }),
     [
+      isMember,
+      memberSavingsPaise,
       items,
       itemCount,
       subtotalPaise,
@@ -398,4 +421,9 @@ export function useCart(): CartContextValue {
   const ctx = useContext(CartContext);
   if (!ctx) throw new Error('useCart must be used within CartProvider');
   return ctx;
+}
+
+/** Safe anywhere: pages outside the store have no cart and no member. */
+export function useIsMember(): boolean {
+  return useContext(CartContext)?.isMember ?? false;
 }

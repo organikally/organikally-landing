@@ -44,6 +44,9 @@ export type StorefrontProduct = {
   price: number;
   compare_at_price_paise?: number | null;
   compare_at_price?: number | null;
+  /** What a Club member pays for one pack; null when the club changes nothing. */
+  member_price_paise?: number | null;
+  members_only?: boolean;
   currency: string;
   primary_image: string;
   images: string[];
@@ -205,6 +208,8 @@ export type Customer = {
   terms_version?: string | null;
   terms_accepted?: boolean;
   created_at: string;
+  /** "MM-DD", for the Club birthday treat. */
+  birthday?: string | null;
 };
 
 // POST /store/auth/register: 201 with a session on the newer server. The older one answers
@@ -258,9 +263,14 @@ export type CartViewItem = {
   low_stock: boolean;
   sellable_qty: number;
   max_qty_per_order?: number | null;
+  member_unit_price_paise?: number | null;
+  member_line_total_paise?: number | null;
+  members_only?: boolean;
 };
 
 export type CartView = {
+  is_member?: boolean;
+  member_savings_paise?: number;
   items: CartViewItem[];
   subtotal_paise: number;
   subtotal: number;
@@ -378,6 +388,7 @@ export type StoreOrderView = {
   coupon_code?: string | null;
   coupon_discount_paise: number;
   is_member_order?: boolean;
+  paid_with?: { method: string; label: string } | null;
   member_discount_paise?: number;
   coin_discount_paise?: number;
   coins_redeemed?: number;
@@ -589,7 +600,8 @@ export type CoinReason =
   | 'welcome_bonus'
   | 'admin_adjust'
   | 'refund_reversal'
-  | 'renewal_bonus';
+  | 'renewal_bonus'
+  | 'birthday_bonus';
 
 // The single admin-editable "club product". Every number here is admin-driven —
 // the storefront reads them, never hardcodes them.
@@ -630,6 +642,9 @@ export type MembershipView = {
   membership: CustomerMembership | null;
   is_member: boolean;
   wallet: { balance_coins: number } | null;
+  /** A purchase made in the last half hour that is not confirmed yet. */
+  pending_purchase?: boolean;
+  savings?: { orders: number; member_discount_paise: number } | null;
 };
 
 export type WalletLedgerEntry = {
@@ -693,6 +708,7 @@ export type GuestCartLine = {
   image: string;
   unit_price_paise: number;
   compare_at_price_paise?: number | null;
+  member_unit_price_paise?: number | null;
   sellable_qty: number;
   max_qty_per_order?: number | null;
 };

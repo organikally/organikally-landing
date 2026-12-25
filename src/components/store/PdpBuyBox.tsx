@@ -8,6 +8,7 @@ import AddToCartButton from './AddToCartButton';
 import QuantityStepper from './QuantityStepper';
 import BackInStockForm from './BackInStockForm';
 import type { StorefrontProductDetail } from '@/lib/store/types';
+import { formatPaise } from '@/lib/format';
 
 // PDP purchase panel: quantity + add-to-cart (disabled OOS → back-in-stock capture).
 export default function PdpBuyBox({ product }: { product: StorefrontProductDetail }) {
@@ -65,7 +66,8 @@ export default function PdpBuyBox({ product }: { product: StorefrontProductDetai
           <span className="font-semibold text-forest">Organikaly Club</span>
           <span className="text-ink-muted">
             {' '}
-            members get free delivery and earn coins on every order.
+            members get {product.member_price_paise ? `this pack at ${formatPaise(product.member_price_paise)}, ` : ''}free
+            delivery and earn coins on every order.
           </span>
         </span>
       </Link>

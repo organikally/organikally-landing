@@ -226,7 +226,7 @@ export const storeApi = {
   logout: () => request<{ detail: string }>('/store/auth/logout', { method: 'POST', auth: true }),
 
   // ── Your account: profile, password, email, data copy, closing it ──────────
-  updateProfile: (body: { name?: string; phone?: string }) =>
+  updateProfile: (body: { name?: string; phone?: string; birthday?: string }) =>
     request<Customer>('/store/auth/me', { method: 'PATCH', body, auth: true }),
 
   /** 403 for a wrong current password. Ends every session; the answer carries a fresh token for this one. */

@@ -15,11 +15,12 @@ export default function ProfileCard() {
   const { customer, setCustomer } = useAuth();
   const [name, setName] = useState(customer?.name ?? '');
   const [phone, setPhone] = useState(customer?.phone ?? '');
+  const [day, setDay] = useState(''); // "YYYY-MM-DD" from the date box; only the day is kept
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<{ tone: 'success' | 'error'; text: string } | null>(null);
   if (!customer) return null;
 
-  const changed = name.trim() !== customer.name || phone.trim() !== (customer.phone ?? '');
+  const changed = name.trim() !== customer.name || phone.trim() !== (customer.phone ?? '') || !!day;
 
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -32,7 +33,12 @@ export default function ProfileCard() {
     setBusy(true);
     setNote(null);
     try {
-      const updated = await storeApi.updateProfile({ name: name.trim(), phone: phone.trim() });
+      const updated = await storeApi.updateProfile({
+        name: name.trim(),
+        phone: phone.trim(),
+        ...(day ? { birthday: day.slice(5) } : {}),
+      });
+      setDay('');
       setCustomer(updated);
       setName(updated.name);
       setPhone(updated.phone ?? '');
@@ -61,6 +67,21 @@ export default function ProfileCard() {
             Phone <span className="text-ink-faint">(optional)</span>
           </label>
           <input id="profile-phone" type="tel" maxLength={LIMITS.phone} value={phone} onChange={(e) => setPhone(e.target.value)} autoComplete="tel" className={FIELD} />
+        </div>
+        <div>
+          <label htmlFor="profile-birthday" className="mb-1.5 block text-sm font-medium text-ink">
+            Birthday
+          </label>
+          {customer.birthday ? (
+            <p className="py-2.5 text-sm text-ink">
+              {new Date(`2000-${customer.birthday}T00:00:00`).toLocaleDateString('en-IN', { day: 'numeric', month: 'long' })}
+            </p>
+          ) : (
+            <>
+              <input id="profile-birthday" type="date" value={day} onChange={(e) => setDay(e.target.value)} className={FIELD} />
+              <p className="mt-1 text-xs text-ink-faint">Club members get bonus coins on the day. It can be set once.</p>
+            </>
+          )}
         </div>
       </div>
       {note && (

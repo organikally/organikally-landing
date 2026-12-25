@@ -1,7 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { ShoppingBag, Check } from 'lucide-react';
+import Link from 'next/link';
+import { ShoppingBag, Check, Lock } from 'lucide-react';
 import { useCart } from '@/lib/store/cart-context';
 import type { StorefrontProduct } from '@/lib/store/types';
 
@@ -20,7 +21,7 @@ export default function AddToCartButton({
   className?: string;
   label?: string;
 }) {
-  const { add, busy } = useCart();
+  const { add, busy, isMember } = useCart();
   const [added, setAdded] = useState(false);
   const [refusal, setRefusal] = useState<string | null>(null);
 
@@ -37,6 +38,18 @@ export default function AddToCartButton({
     );
   }
 
+  if (product.members_only && !isMember) {
+    return (
+      <Link
+        href="/store/membership/"
+        className={`inline-flex items-center justify-center gap-2 rounded-full border border-forest bg-cream px-5 py-2.5 text-sm font-semibold text-forest ${className}`}
+      >
+        <Lock className="h-4 w-4" strokeWidth={1.9} aria-hidden="true" />
+        Join the Club to buy
+      </Link>
+    );
+  }
+
   const onAdd = async () => {
     setRefusal(null);
     const refused = await add(
@@ -47,6 +60,7 @@ export default function AddToCartButton({
         image: product.primary_image,
         unit_price_paise: product.price_paise,
         compare_at_price_paise: product.compare_at_price_paise ?? null,
+        member_unit_price_paise: product.member_price_paise ?? null,
         sellable_qty: product.sellable_qty,
         max_qty_per_order: product.max_qty_per_order ?? null,
       },

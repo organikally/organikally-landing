@@ -9,10 +9,11 @@ import { useAuth } from '@/lib/store/auth-context';
 import { formatPaise } from '@/lib/format';
 import StoreImage from './StoreImage';
 import QuantityStepper from './QuantityStepper';
+import Price from './Price';
 import FreeShippingNudge from './FreeShippingNudge';
 
 export default function CartDrawer() {
-  const { isOpen, closeCart, items, subtotalPaise, itemCount, notices, error, updateQty, remove } =
+  const { isMember, memberSavingsPaise, isOpen, closeCart, items, subtotalPaise, itemCount, notices, error, updateQty, remove } =
     useCart();
   const { isAuthed } = useAuth();
   const router = useRouter();
@@ -141,9 +142,12 @@ export default function CartDrawer() {
                         max={line.max_qty_per_order ?? line.sellable_qty}
                         size="sm"
                       />
-                      <span className="tnum text-sm font-semibold text-ink">
-                        {formatPaise(line.line_total_paise)}
-                      </span>
+                      <Price
+                        pricePaise={line.line_total_paise}
+                        memberPaise={line.member_line_total_paise}
+                        size="sm"
+                        className="justify-end text-right"
+                      />
                     </div>
                   </div>
                 </li>
@@ -159,6 +163,13 @@ export default function CartDrawer() {
                   {formatPaise(subtotalPaise)}
                 </span>
               </div>
+              {memberSavingsPaise > 0 && (
+                <p className="mt-1 text-xs font-semibold text-yellow-ink">
+                  {isMember
+                    ? `Club savings of ${formatPaise(memberSavingsPaise)} will be applied.`
+                    : `Club members save ${formatPaise(memberSavingsPaise)} on this cart.`}
+                </p>
+              )}
               <p className="mt-1 text-xs text-ink-faint">
                 Shipping &amp; any discount calculated at checkout.
               </p>

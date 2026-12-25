@@ -9,6 +9,7 @@ import { formatPaise } from '@/lib/format';
 import StoreImage from './StoreImage';
 import QuantityStepper from './QuantityStepper';
 import StockBadge from './StockBadge';
+import Price from './Price';
 import CouponField from './CouponField';
 
 export default function CartPageView() {
@@ -17,6 +18,8 @@ export default function CartPageView() {
     itemCount,
     subtotalPaise,
     couponDiscountPaise,
+    isMember,
+    memberSavingsPaise,
     notices,
     updateQty,
     remove,
@@ -26,7 +29,9 @@ export default function CartPageView() {
   const { isAuthed } = useAuth();
   const router = useRouter();
 
-  const estimatedTotal = Math.max(0, subtotalPaise - couponDiscountPaise);
+  const memberDiscount = isMember ? memberSavingsPaise : 0;
+  const estimatedTotal = Math.max(0, subtotalPaise - memberDiscount - couponDiscountPaise);
+  const locked = !isMember && items.some((l) => l.members_only);
   const hasOOS = items.some((l) => !l.in_stock);
 
   if (ready && items.length === 0) {
@@ -97,7 +102,12 @@ export default function CartPageView() {
                       </span>
                     )}
                   </div>
-                  <span className="tnum font-semibold text-ink">{formatPaise(line.line_total_paise)}</span>
+                  <Price
+                    pricePaise={line.line_total_paise}
+                    memberPaise={line.member_line_total_paise}
+                    size="sm"
+                    className="justify-end text-right"
+                  />
                 </div>
                 <div className="mt-auto flex items-center justify-between pt-3">
                   <QuantityStepper
@@ -130,6 +140,12 @@ export default function CartPageView() {
               </span>
               <span className="tnum font-semibold text-ink">{formatPaise(subtotalPaise)}</span>
             </div>
+            {memberDiscount > 0 && (
+              <div className="flex items-center justify-between text-yellow-ink">
+                <span>Club savings</span>
+                <span className="tnum font-semibold">−{formatPaise(memberDiscount)}</span>
+              </div>
+            )}
             {couponDiscountPaise > 0 && (
               <div className="flex items-center justify-between text-yellow-ink">
                 <span>Coupon discount</span>
@@ -154,7 +170,7 @@ export default function CartPageView() {
 
           <button
             type="button"
-            disabled={hasOOS}
+            disabled={hasOOS || locked}
             onClick={() =>
               router.push(isAuthed ? '/store/checkout/' : '/store/login/?next=/store/checkout/')
             }
@@ -167,6 +183,11 @@ export default function CartPageView() {
               Remove out-of-stock items to continue.
             </p>
           )}
+          {locked && (
+            <p className="mt-2 text-center text-xs text-red-700">
+              Remove the members-only pack, or join the Club, to continue.
+            </p>
+          )}
           {!isAuthed && (
             <p className="mt-3 text-center text-xs text-ink-faint">
               You can build your cart as a guest. An account is needed only to pay.
@@ -174,16 +195,20 @@ export default function CartPageView() {
           )}
 
           {/* Organikaly Club teaser (MEMBERSHIP_CONTRACT §7). */}
-          <Link
-            href="/store/membership/"
-            className="mt-4 flex items-center gap-2.5 rounded-card border border-forest/15 bg-cream px-4 py-3 text-sm transition hover:border-forest/30"
-          >
-            <Truck className="h-4 w-4 shrink-0 text-forest" strokeWidth={1.9} aria-hidden="true" />
-            <span className="text-ink-muted">
-              <span className="font-semibold text-forest">Join Organikaly Club</span> for free
-              delivery on every order.
-            </span>
-          </Link>
+          {!isMember && (
+            <Link
+              href="/store/membership/"
+              className="mt-4 flex items-center gap-2.5 rounded-card border border-forest/15 bg-cream px-4 py-3 text-sm transition hover:border-forest/30"
+            >
+              <Truck className="h-4 w-4 shrink-0 text-forest" strokeWidth={1.9} aria-hidden="true" />
+              <span className="text-ink-muted">
+                <span className="font-semibold text-forest">Join Organikaly Club</span>{' '}
+                {memberSavingsPaise > 0
+                  ? `and save ${formatPaise(memberSavingsPaise)} on this cart, with free delivery.`
+                  : 'for free delivery on every order.'}
+              </span>
+            </Link>
+          )}
         </aside>
       </div>
     </div>

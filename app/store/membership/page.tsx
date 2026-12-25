@@ -62,8 +62,8 @@ export default async function MembershipPage() {
     },
     {
       icon: BadgePercent,
-      title: `Up to ${pct}% member savings`,
-      body: 'Member pricing is applied for you across eligible products, every single day.',
+      title: `${pct}% member savings`,
+      body: 'Every product shows your member price, and it is applied for you at checkout.',
     },
     {
       icon: Coins,
@@ -79,7 +79,7 @@ export default async function MembershipPage() {
 
   const compareRows: CompareRow[] = [
     { label: 'Delivery fee', free: 'Flat fee under threshold', member: 'Free, every order' },
-    { label: 'Everyday member savings', free: false, member: `Up to ${pct}% off` },
+    { label: 'Everyday member savings', free: false, member: `${pct}% off` },
     { label: 'Organikaly Coins earn rate', free: '1x coins', member: `${earn} coins` },
     { label: 'Coin redeem value', free: `${nonMemberRedeem}% of value`, member: 'Full value' },
     { label: 'Welcome coins on joining', free: false, member: `${welcome} coins` },
@@ -89,7 +89,6 @@ export default async function MembershipPage() {
     { label: 'Seasonal gifts', free: false, member: true },
     { label: 'Birthday treat', free: false, member: true },
     { label: 'Members-only offers', free: false, member: true },
-    { label: 'Support', free: 'Standard support', member: 'Priority support' },
     { label: 'Price', free: 'Free to browse', member: `${priceLabel} / ${months} months` },
   ];
 

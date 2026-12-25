@@ -6,6 +6,8 @@ import { Check, Coins, CalendarClock, ShieldCheck, Loader2 } from 'lucide-react'
 import { storeApi } from '@/lib/store/client';
 import type { MembershipPlan, MembershipView as MembershipViewData } from '@/lib/store/types';
 import JoinClubButton from './JoinClubButton';
+import { useCart } from '@/lib/store/cart-context';
+import { formatPaise } from '@/lib/format';
 
 // The one stateful surface on /store/membership. The `plan` is server-fetched (so the
 // price and benefits always render, even backend-down); on mount we refine with
@@ -25,7 +27,7 @@ function formatDay(iso?: string | null): string {
   return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
 }
 
-function ActiveMemberCard({ view }: { view: MembershipViewData }) {
+function ActiveMemberCard({ view, onRenewed }: { view: MembershipViewData; onRenewed: () => void }) {
   const m = view.membership;
   const coins = view.wallet?.balance_coins ?? 0;
   return (
@@ -45,11 +47,17 @@ function ActiveMemberCard({ view }: { view: MembershipViewData }) {
           Your benefits are switched on. Free delivery and member savings apply
           automatically at checkout.
         </p>
+        {view.savings && view.savings.member_discount_paise > 0 && (
+          <p className="tnum mt-3 text-sm font-semibold text-yellow">
+            You have saved {formatPaise(view.savings.member_discount_paise)} on {view.savings.orders}{' '}
+            {view.savings.orders === 1 ? 'order' : 'orders'} with the Club.
+          </p>
+        )}
 
         <dl className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3">
           <div className="rounded-media bg-cream/10 p-4">
             <dt className="flex items-center gap-1.5 text-xs uppercase tracking-[0.12em] text-cream/70">
-              <CalendarClock className="h-3.5 w-3.5" aria-hidden="true" /> Renews
+              <CalendarClock className="h-3.5 w-3.5" aria-hidden="true" /> Valid until
             </dt>
             <dd className="mt-1.5 text-sm font-semibold">{formatDay(m?.expires_at)}</dd>
           </div>
@@ -75,6 +83,12 @@ function ActiveMemberCard({ view }: { view: MembershipViewData }) {
         >
           Shop with your benefits
         </Link>
+        <JoinClubButton
+          planId={view.plan.id || undefined}
+          onJoined={onRenewed}
+          label={`Renew for ${rupees(view.plan.price_paise)}: the year is added after this one`}
+          className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-full border border-cream/30 px-7 py-3 text-sm font-semibold text-cream transition hover:bg-cream/10 disabled:opacity-60"
+        />
       </div>
     </div>
   );
@@ -132,6 +146,7 @@ export default function MembershipView({ plan }: { plan: MembershipPlan }) {
   const [view, setView] = useState<MembershipViewData | null>(null);
   const [loading, setLoading] = useState(true);
 
+  const { refresh } = useCart();
   const load = useCallback(() => {
     setLoading(true);
     storeApi
@@ -144,6 +159,12 @@ export default function MembershipView({ plan }: { plan: MembershipPlan }) {
   useEffect(() => {
     load();
   }, [load]);
+
+  // A new member's cart and prices change at once, not on the next page load.
+  const onJoined = useCallback(() => {
+    load();
+    void refresh();
+  }, [load, refresh]);
 
   // While the client refines membership state, keep the price visible immediately so
   // the section never flashes empty (the server-fetched plan is already in hand).
@@ -159,6 +180,27 @@ export default function MembershipView({ plan }: { plan: MembershipPlan }) {
     );
   }
 
-  if (view?.is_member) return <ActiveMemberCard view={view} />;
-  return <PricingCard plan={plan} onJoined={load} />;
+  if (view?.is_member) return <ActiveMemberCard view={view} onRenewed={onJoined} />;
+  const status = view?.membership?.status;
+  return (
+    <div className="space-y-4">
+      {view?.pending_purchase ? (
+        <p className="rounded-card border border-yellow-deep/30 bg-yellow/10 px-4 py-3 text-sm text-yellow-ink" role="status">
+          Your payment is being confirmed. Your membership starts as soon as the bank confirms it, so
+          please do not pay again.{' '}
+          <button type="button" onClick={onJoined} className="font-semibold underline">
+            Check again
+          </button>
+        </p>
+      ) : status === 'expired' || status === 'cancelled' ? (
+        <p className="rounded-card border border-line bg-surface px-4 py-3 text-sm text-ink" role="status">
+          {status === 'expired'
+            ? `Your membership ended on ${formatDay(view?.membership?.expires_at)}. Join again to get member prices back.`
+            : 'Your membership was cancelled, so member prices are no longer applied.'}{' '}
+          Your coins are still in your wallet.
+        </p>
+      ) : null}
+      <PricingCard plan={plan} onJoined={onJoined} />
+    </div>
+  );
 }

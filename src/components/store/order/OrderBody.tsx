@@ -129,6 +129,9 @@ export function OrderTotals({ order }: { order: StoreOrderView }) {
         <span className="font-semibold text-ink">Total</span>
         <span className="tnum text-lg font-semibold text-ink">{formatPaise(order.total_paise)}</span>
       </div>
+      {order.paid_with && (
+        <p className="mt-1 text-right text-sm text-ink-faint">Paid with {order.paid_with.label}</p>
+      )}
       {(order.refund_total_paise > 0 || pending > 0) && (
         <div className="mt-3 space-y-1.5 border-t border-line pt-3 text-sm text-ink-muted">
           {order.refund_total_paise > 0 && (
