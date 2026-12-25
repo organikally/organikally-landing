@@ -1,0 +1,104 @@
+{
+  "slug": "roasted-makhana-recipe-ghee",
+  "section": "recipes",
+  "topic": "makhana",
+  "title": "Roasted Makhana Recipe with Ghee and Salt",
+  "seoTitle": "Roasted Makhana Recipe with Ghee and Salt",
+  "description": "The base roasted makhana method: 4 cups on a low flame with 1 tsp ghee per 2 cups, and the snap test that tells you when it is truly crisp. Salt at the end.",
+  "keyword": "roasted makhana recipe",
+  "keywords": [
+    "how to make roasted makhana",
+    "roasted makhana recipe at home",
+    "makhana recipe"
+  ],
+  "intro": "To roast makhana, put 4 cups in a wide kadhai on a low flame with 2 teaspoons of ghee and stir for 8 to 10 minutes. Press one piece. If it snaps cleanly instead of bending, it is done. Add salt after you take it off the heat. This is the base for every flavoured version.",
+  "body": [
+    {
+      "type": "h2",
+      "text": "Why the flame must stay low"
+    },
+    {
+      "type": "p",
+      "text": "Makhana is already popped, so roasting only drives out moisture. A high flame browns the outside while the middle stays chewy, and the seeds go leathery as they cool. A low flame for 8 to 10 minutes dries them evenly all the way through."
+    },
+    {
+      "type": "h2",
+      "text": "How much ghee"
+    },
+    {
+      "type": "p",
+      "text": "One teaspoon of ghee for every 2 cups of makhana is enough to coat and carry salt without making the snack greasy. Melt it first, then add the makhana so each piece gets a thin film. If you want to skip ghee altogether, the dry roast method works too, and the roasting fat guide compares ghee, oil and dry roasting."
+    },
+    {
+      "type": "h2",
+      "text": "The snap test"
+    },
+    {
+      "type": "ul",
+      "items": [
+        "Take one piece out and let it cool for 30 seconds.",
+        "Squeeze it between thumb and finger.",
+        "It should crack with a clean, dry snap and crumble.",
+        "If it squashes or bends, roast 2 to 3 minutes more and test again."
+      ]
+    },
+    {
+      "type": "tip",
+      "text": "Salt sticks best to warm makhana. Sprinkle 1/2 teaspoon of fine salt, or sendha namak, over it right after the pan comes off the flame and toss for 20 seconds."
+    },
+    {
+      "type": "h2",
+      "text": "Cooling and storing"
+    },
+    {
+      "type": "p",
+      "text": "Spread the makhana on a plate for 10 minutes before it goes in a box. Closing the lid on warm makhana traps steam and brings the chewiness back. Store in a dry, airtight steel or glass container, and see the storage guide for monsoon tips. For the other ways to roast, see the full roasting guide. Once you have the base, try masala makhana or the fasting-friendly sendha namak version. If you are curious about nutrition, read roasted makhana benefits."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Why is my roasted makhana still chewy?",
+      "a": "It needs more time on a lower flame, or it was stored warm. Roast until a piece snaps, cool it fully on a plate, and then box it. If it softens in storage, a 3 minute re-roast on low heat crisps it again."
+    },
+    {
+      "q": "Can I use mustard oil instead of ghee?",
+      "a": "Yes, in small amounts. Heat the oil until the first faint wisp of smoke rises, then cool it for about 30 seconds before adding makhana, since raw mustard oil is very pungent. It gives a sharp, North Indian taste, quite different from ghee."
+    },
+    {
+      "q": "How much roasted makhana is one serving?",
+      "a": "About 1 to 2 cups is a normal snack portion. The seeds are very light, so a large bowl looks like a lot but weighs little. Eat according to your own appetite."
+    }
+  ],
+  "sources": [],
+  "related": [
+    "roasted-makhana-without-ghee",
+    "masala-makhana-recipe",
+    "sendha-namak-vrat-makhana",
+    "chaat-masala-makhana",
+    "tomato-makhana-recipe"
+  ],
+  "recipe": {
+    "prepMin": 2,
+    "cookMin": 10,
+    "servings": 3,
+    "cuisine": "Indian",
+    "course": "Snack",
+    "ingredients": [
+      {
+        "group": "For the snack",
+        "items": [
+          "4 cups makhana (about 75 g)",
+          "2 tsp ghee",
+          "1/2 tsp fine salt, or to taste"
+        ]
+      }
+    ],
+    "steps": [
+      "Heat a wide, heavy kadhai on low. Add the ghee and let it melt.",
+      "Add the makhana and stir continuously for 8 to 10 minutes, keeping the flame low.",
+      "After 8 minutes, take out one piece, cool it for 30 seconds and squeeze. It should snap. If not, roast 2 minutes more.",
+      "Switch off the flame, sprinkle the salt and toss for 20 seconds.",
+      "Spread on a plate for 10 minutes to cool fully, then store in an airtight container."
+    ]
+  }
+}
