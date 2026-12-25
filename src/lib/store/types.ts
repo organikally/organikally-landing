@@ -233,6 +233,8 @@ export type CheckoutPreview = {
   per_coin_paise: number;
   coins_adjusted: boolean;
   below_minimum_charge: boolean;
+  /** An admin has allowed this account to place Rs 1 test orders. */
+  test_order?: boolean;
 };
 
 // §5.3 CartView

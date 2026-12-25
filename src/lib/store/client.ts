@@ -326,7 +326,7 @@ export const storeApi = {
     subtotal_paise: number;
     coupon_code?: string;
     items?: { store_product_id: string; qty: number }[];
-  }) => request<ShippingQuote>('/store/shipping/quote', { method: 'POST', body }),
+  }) => request<ShippingQuote>('/store/shipping/quote', { method: 'POST', body, auth: true }),
 
   // ── Checkout (§5.5) ──────────────────────────────────────────────────────
   /**

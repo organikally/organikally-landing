@@ -813,6 +813,12 @@ export default function CheckoutView({ policy }: { policy: PolicyNumbers }) {
               </Link>
             </Notice>
           )}
+          {ready?.test_order && (
+            <Notice tone="warn" className="mt-4">
+              Test order: you pay ₹1 for each item and no delivery charge. The list above shows normal prices.
+            </Notice>
+          )}
+
           {ready?.below_minimum_charge && (
             <Notice tone="warn" className="mt-4">
               The smallest amount we can charge is ₹1. Use fewer coins, or add something to your cart.
