@@ -49,7 +49,9 @@ export default function Gallery({
   };
 
   return (
-    <div className="flex flex-col gap-4">
+    // min-w-0: without it the thumbnail strip sets the column's width and pushes
+    // the whole page sideways on phones.
+    <div className="flex min-w-0 flex-col gap-4">
       <div
         ref={frameRef}
         onMouseEnter={() => current.kind === 'image' && setZoom(true)}
