@@ -1,0 +1,141 @@
+{
+  "slug": "maasor-paturi-fish-in-banana-leaf",
+  "section": "recipes",
+  "topic": "mustard-oil",
+  "title": "Maasor Paturi: Fish Steamed in Banana Leaf",
+  "seoTitle": "Maach Paturi Recipe: Fish Steamed in Banana Leaf",
+  "description": "Bengali fish paturi with a mustard and coconut paste wrapped in banana leaf. Paste quantities, steaming time and a pan-roast alternative.",
+  "keyword": "paturi recipe",
+  "keywords": [
+    "maach paturi",
+    "bhetki paturi",
+    "fish paturi"
+  ],
+  "intro": "Paturi is Bengali fish coated in a paste of mustard seeds, coconut and green chilli, wrapped in banana leaf and steamed. For 500 g of fish you need about 3 tablespoons of mustard seeds and 4 tablespoons of grated coconut. Steam for 12 to 15 minutes, or pan-roast the parcels if you have no steamer.",
+  "body": [
+    {
+      "type": "h2",
+      "text": "Fish and leaf"
+    },
+    {
+      "type": "p",
+      "text": "Bhetki (barramundi) fillet is the classic choice, but rohu steaks, pomfret or any firm white fish cut about 2 cm thick work. Take 500 g, about 4 pieces, and check for bones. Rub with 1/2 teaspoon turmeric and 1/2 teaspoon salt and leave for 15 minutes."
+    },
+    {
+      "type": "p",
+      "text": "Cut banana leaf into squares of about 25 cm. Pass each piece over a gas flame for 10 to 15 seconds, or dip it in hot water, until it turns glossy and bendy. Without this step the leaf cracks when folded. If you cannot find banana leaf, use foil with a layer of parchment."
+    },
+    {
+      "type": "h2",
+      "text": "The mustard-coconut paste"
+    },
+    {
+      "type": "p",
+      "text": "Soak 3 tablespoons of yellow mustard seeds in 3 tablespoons of cold water with a pinch of salt for 20 to 30 minutes. Grind with 4 tablespoons of fresh grated coconut, 2 or 3 green chillies and 1/2 teaspoon salt, using short pulses and 2 to 3 tablespoons of cold water. Long grinding heats the seeds and makes the paste bitter, so stop as soon as it is smooth."
+    },
+    {
+      "type": "p",
+      "text": "Stir in 2 tablespoons of raw mustard oil and a tablespoon of curd if you like a softer paste. Taste a small pinch. It should be sharp and slightly sweet from the coconut, not bitter. For more paste-based fish dishes see shorshe bata maach and shorshe ilish."
+    },
+    {
+      "type": "tip",
+      "text": "Cold water, short pulses and fresh seeds are the three things that keep mustard paste from turning bitter. Old seeds taste harsh even when ground well."
+    },
+    {
+      "type": "h2",
+      "text": "Wrap and steam"
+    },
+    {
+      "type": "p",
+      "text": "Spread a spoon of paste on a leaf, lay a piece of fish on it, cover with more paste and add a slit green chilli. Fold the leaf into a parcel, tie it with kitchen string or secure it with toothpicks. Make 4 parcels."
+    },
+    {
+      "type": "p",
+      "text": "Steam over boiling water for 12 to 15 minutes for 2 cm thick pieces, or until the fish is opaque and flakes. Thicker steaks need 18 to 20 minutes. Open one parcel to check, then close it again."
+    },
+    {
+      "type": "h3",
+      "text": "Without a steamer"
+    },
+    {
+      "type": "p",
+      "text": "Heat a flat pan or tawa on low and smear with 1 teaspoon of mustard oil that has been heated until it just smokes and then cooled. Place the parcels on it, cover and cook for 6 to 7 minutes per side. The leaf will char lightly, which adds flavour. In an oven, bake at 180 C for 20 minutes."
+    },
+    {
+      "type": "h2",
+      "text": "Serving and notes"
+    },
+    {
+      "type": "p",
+      "text": "Serve the parcels still closed with hot steamed rice, and open them at the table. Drizzle a little raw mustard oil on the rice. Take care with fine bones, especially when serving children. Read more on frying fish in the oil in how to fry fish in mustard oil, and see mustard oil in Bengali cooking for context. A [cold-pressed yellow mustard oil](/store/cold-pressed-yellow-mustard-oil-1l/) suits the raw oil used here. Fish allergy is common, so keep this dish separate from other food when serving guests."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Why does my mustard paste taste bitter?",
+      "a": "Usually the seeds were ground too long or with warm water, or they were old. Soak them in cold water, grind in short pulses and add a little coconut, which softens the edge."
+    },
+    {
+      "q": "Can I use black mustard seeds?",
+      "a": "Yes, but the paste is sharper and darker. Many Bengali cooks use a mix of yellow and black seeds, for example 2 tablespoons yellow and 1 tablespoon black. Pure black seeds can taste very strong, so use less."
+    },
+    {
+      "q": "How do I tell when the fish is cooked?",
+      "a": "The flesh turns from translucent to opaque white and flakes easily when pressed with a fork. For 2 cm thick pieces this takes 12 to 15 minutes of steaming. Do not overcook, or the fish turns dry."
+    }
+  ],
+  "sources": [],
+  "related": [
+    "shorshe-bata-maach-bengali-fish-curry",
+    "shorshe-ilish-bengali-hilsa-curry",
+    "bhapa-ilish-steamed-hilsa",
+    "machher-jhol-bengali-fish-curry",
+    "how-to-fry-fish-in-mustard-oil",
+    "mustard-oil-for-bengali-cooking-shorshe"
+  ],
+  "recipe": {
+    "prepMin": 40,
+    "cookMin": 15,
+    "servings": 4,
+    "cuisine": "Bengali",
+    "course": "Main",
+    "ingredients": [
+      {
+        "group": "Fish",
+        "items": [
+          "500 g firm fish (bhetki, rohu or pomfret), 4 pieces of about 2 cm thickness",
+          "1/2 teaspoon turmeric",
+          "1/2 teaspoon salt"
+        ]
+      },
+      {
+        "group": "Paste",
+        "items": [
+          "3 tablespoons yellow mustard seeds",
+          "4 tablespoons fresh grated coconut",
+          "2 or 3 green chillies",
+          "1/2 teaspoon salt, plus a pinch for soaking",
+          "2 tablespoons raw mustard oil",
+          "1 tablespoon curd (optional)"
+        ]
+      },
+      {
+        "group": "Wrapping",
+        "items": [
+          "4 pieces of banana leaf, about 25 cm square",
+          "4 green chillies, slit",
+          "kitchen string or toothpicks"
+        ]
+      }
+    ],
+    "steps": [
+      "Rub the fish with turmeric and salt and rest for 15 minutes.",
+      "Soak the mustard seeds in cold water with a pinch of salt for 20 to 30 minutes.",
+      "Grind the seeds with the coconut, green chillies and salt in short pulses with cold water. Stir in the raw mustard oil and curd.",
+      "Pass the banana leaf pieces over a flame for 10 to 15 seconds until glossy and pliable.",
+      "Spread paste on each leaf, add a piece of fish, cover with more paste and add a slit chilli. Fold into a parcel and tie.",
+      "Steam over boiling water for 12 to 15 minutes. Or cook on a lightly oiled tawa on low heat, covered, for 6 to 7 minutes a side.",
+      "Serve the parcels closed, with hot rice."
+    ]
+  }
+}

@@ -1,0 +1,159 @@
+{
+  "slug": "mustard-oil-omega-3-and-omega-6-balance",
+  "section": "research",
+  "topic": "mustard-oil",
+  "title": "Omega-3 and Omega-6 in Mustard Oil: The Ratio Explained",
+  "seoTitle": "Omega-3 and Omega-6 in Mustard Oil Explained",
+  "description": "What the USDA record and FSSAI table say about mustard oil fatty acids: ALA, linoleic acid, saturated and monounsaturated fat, and the ratio.",
+  "keyword": "mustard oil omega 3",
+  "keywords": [
+    "mustard oil saturated fat",
+    "mustard oil fatty acids",
+    "mustard oil composition"
+  ],
+  "intro": "Mustard oil carries both omega-3 and omega-6 fats. One USDA record lists about 5.9 g of alpha-linolenic acid (ALA, the plant omega-3) and 15.3 g of linoleic acid (the main omega-6) per 100 g, a ratio near 2.6 to 1. That is a measured profile of one reference sample, not a promise about any bottle, and not a health claim.",
+  "body": [
+    {
+      "type": "h2",
+      "text": "What omega-3 and omega-6 mean here"
+    },
+    {
+      "type": "p",
+      "text": "Fats are built from fatty acids. Two of them cannot be made by the body, so they must come from food: linoleic acid, an omega-6, and alpha-linolenic acid, written ALA, an omega-3. Both belong to the group called polyunsaturated fats. Mustard oil has a fair amount of each."
+    },
+    {
+      "type": "p",
+      "text": "The ratio is simply one number divided by the other, and nutrition scientists argue about how much it matters in a whole diet."
+    },
+    {
+      "type": "h2",
+      "text": "The numbers from the USDA record"
+    },
+    {
+      "type": "p",
+      "text": "The USDA FoodData Central record for mustard oil (SR Legacy, the final 2018 release) lists these values per 100 g. The record is a reference profile and not a test of any brand."
+    },
+    {
+      "type": "table",
+      "caption": "Fat profile of mustard oil per 100 g, USDA record",
+      "head": [
+        "Fat type",
+        "Grams per 100 g"
+      ],
+      "rows": [
+        [
+          "Saturated",
+          "11.6"
+        ],
+        [
+          "Monounsaturated (includes erucic acid)",
+          "59.2"
+        ],
+        [
+          "Polyunsaturated",
+          "21.2"
+        ],
+        [
+          "Linoleic acid (omega-6, 18:2)",
+          "15.3"
+        ],
+        [
+          "Alpha-linolenic acid (omega-3, 18:3)",
+          "5.9"
+        ],
+        [
+          "Erucic acid class (22:1)",
+          "41.2"
+        ],
+        [
+          "Energy",
+          "884 kcal"
+        ]
+      ]
+    },
+    {
+      "type": "p",
+      "text": "Working it out: 15.3 divided by 5.9 gives about 2.6, so there is roughly 2.6 times as much linoleic acid as ALA. The FSSAI standard for mustard seed oil gives wider ranges as a percentage of total fatty acids, with linoleic acid at 10 to 24 percent and ALA at 6 to 18 percent. So bottles differ, and the ratio can sit anywhere in that spread."
+    },
+    {
+      "type": "h2",
+      "text": "Where the monounsaturated share comes from"
+    },
+    {
+      "type": "p",
+      "text": "The monounsaturated figure of 59.2 g looks very high, but most of it is erucic acid, listed as 41.2 g, plus smaller amounts of oleic and eicosenoic acid. Erucic acid is the reason some countries limit mustard oil as an edible oil. Our page on [erucic acid in mustard oil](/answers/is-mustard-oil-toxic-erucic-acid/) covers it. Do not read the monounsaturated number as if it were all olive-oil-style oleic acid."
+    },
+    {
+      "type": "h2",
+      "text": "How it compares as an ALA source"
+    },
+    {
+      "type": "p",
+      "text": "The ICMR-NIN 2024 guidelines include a table of how much oil supplies a minimum of 100 mg of ALA. Mustard or rapeseed oil needs 0.7 g, soyabean oil 1.5 g, canola oil 0.5 g and flaxseed oil 0.2 g. So mustard oil is richer in ALA than soyabean oil, and it is behind canola and flaxseed."
+    },
+    {
+      "type": "p",
+      "text": "In practice few people choose an oil for ALA alone. The same guidelines say the minimum needs for omega-3 and omega-6 are easily met from nuts, oilseeds, pulses and beans, and that visible fat is added mainly for taste and flavour."
+    },
+    {
+      "type": "h2",
+      "text": "What studies say, and what they do not"
+    },
+    {
+      "type": "p",
+      "text": "A hospital-based study in New Delhi and Bangalore compared 350 heart attack patients with 700 matched people. It found that mustard oil users had a lower risk than sunflower oil users. The authors describe mustard oil as rich in ALA, but the study is observational, so it cannot prove cause, and vegetable intake was also strongly linked to lower risk in the same data. A review in a lipid journal calls the wider evidence a controversy because of erucic acid. Our research page on mustard oil and heart health reads these studies in more detail."
+    },
+    {
+      "type": "tip",
+      "text": "Do not buy an oil for its omega-3. Keep cooking oil within 20 to 50 g a day, as ICMR-NIN advises, and get your omega-3 mostly from whole foods."
+    },
+    {
+      "type": "h2",
+      "text": "Heat changes the profile"
+    },
+    {
+      "type": "p",
+      "text": "Fats rich in polyunsaturated acids react to heat. In one ICMR-NIN lab test, cold-pressed mustard oil heated continuously at about 230 C for 4 hours saw polyunsaturated fats fall from 30.6 to 17.3 percent. That is far harsher than normal cooking, but it shows why repeated frying is discouraged. See [how to cook with mustard oil](/journal/how-to-cook-with-mustard-oil/) for sensible heat."
+    },
+    {
+      "type": "p",
+      "text": "To compare with another common oil, our page on mustard oil versus sunflower oil sets them side by side. Our [cold-pressed yellow mustard oil](/store/cold-pressed-yellow-mustard-oil-1l/) page lists what the pack declares."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Does mustard oil contain omega-3?",
+      "a": "Yes. The USDA record lists about 5.9 g of alpha-linolenic acid, a plant omega-3, per 100 g. The FSSAI range is 6 to 18 percent of fatty acids, so the amount varies between oils."
+    },
+    {
+      "q": "What is the omega-6 to omega-3 ratio of mustard oil?",
+      "a": "In the USDA record it is about 2.6 to 1, from 15.3 g linoleic acid and 5.9 g ALA per 100 g. Other bottles will differ because the seed and pressing change the mix."
+    },
+    {
+      "q": "How much saturated fat is in mustard oil?",
+      "a": "The USDA record lists 11.6 g of saturated fat per 100 g. WHO advises keeping saturated fat under 10 percent of total energy, so the whole diet matters more than this single oil."
+    },
+    {
+      "q": "Is the omega-3 in mustard oil a reason to choose it?",
+      "a": "Only a small one. Guidelines say omega-3 needs are mostly met from nuts, seeds and pulses, and that oil is for taste. Erucic acid is also high, so use it in moderation and talk to a doctor about your own diet."
+    }
+  ],
+  "sources": [
+    "mustard-oil-01",
+    "mustard-oil-05",
+    "mustard-oil-12",
+    "mustard-oil-14",
+    "mustard-oil-15",
+    "mustard-oil-24",
+    "mustard-oil-25"
+  ],
+  "related": [
+    "mustard-oil-and-heart-health-studies",
+    "mustard-oil-vitamin-e-and-antioxidants",
+    "is-mustard-oil-toxic-erucic-acid",
+    "mustard-oil-vs-sunflower-oil",
+    "mustard-oil-vs-canola-oil",
+    "mustard-oil-calories-and-nutrition-per-tablespoon"
+  ],
+  "recipe": null
+}
