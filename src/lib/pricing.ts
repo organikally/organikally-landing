@@ -81,7 +81,8 @@ const n = (v: number) => (Number.isFinite(v) && v > 0 ? v : 0);
 function costs(i: PricingInput) {
   const units = Math.max(n(i.unitsPerMonth), 1);
   const keep = 1 - Math.min(n(i.wastePct), 90) / 100;
-  const yieldShare = Math.max(Math.min(n(i.yieldPct), 100), 1) / 100;
+  // Drinks add water, so 100 kg of ingredients can make far more than 100 kg.
+  const yieldShare = Math.max(n(i.yieldPct), 1) / 100;
   const rawKg = n(i.netKg) / (yieldShare * keep);
   const rawCost = rawKg * n(i.rawPricePerKg);
   const byCredit = rawKg * (n(i.byProductPct) / 100) * n(i.byProductPricePerKg);
@@ -280,32 +281,56 @@ const shared = {
 export type ProductPreset = {
   id: string;
   name: string;
-  packUnit: 'L' | 'g' | 'kg';
+  packUnit: 'L' | 'ml' | 'g' | 'kg';
   values: Omit<PricingInput, keyof ChannelFields>;
 };
 
 export const products: ProductPreset[] = [
   {
-    id: 'oil',
-    name: 'Cold-pressed oil, 1 L',
-    packUnit: 'L',
-    values: { ...shared, unitsPerMonth: 5000, packSize: 1, netKg: 0.91, rawPricePerKg: 70, yieldPct: 32, wastePct: 2, byProductPct: 65, byProductPricePerKg: 22, otherIngredients: 0, primaryPack: 18, outerPack: 6, processing: 4, inwardFreight: 3, productionWages: 60000, salaries: 80000, rent: 40000, storage: 20000, testing: 8000, otherMonthly: 15000, yearlyCompliance: 60000, machineCost: 900000, rndCost: 50000, brandingCost: 250000, stockDays: 45 },
-  },
-  {
-    id: 'dal',
-    name: 'Packed dal, 1 kg',
-    packUnit: 'kg',
-    values: { ...shared, unitsPerMonth: 8000, packSize: 1, netKg: 1, rawPricePerKg: 100, yieldPct: 96, wastePct: 1, byProductPct: 0, byProductPricePerKg: 0, otherIngredients: 0, primaryPack: 6, outerPack: 2, processing: 3, inwardFreight: 2, productionWages: 45000, salaries: 80000, rent: 30000, storage: 25000, testing: 5000, otherMonthly: 15000, yearlyCompliance: 60000, machineCost: 400000, rndCost: 0, brandingCost: 200000, stockDays: 30 },
+    id: 'biscuit',
+    name: 'Biscuits or cookies, 200 g',
+    packUnit: 'g',
+    values: { ...shared, unitsPerMonth: 20000, packSize: 200, netKg: 0.2, rawPricePerKg: 110, yieldPct: 90, wastePct: 3, byProductPct: 0, byProductPricePerKg: 0, otherIngredients: 4, primaryPack: 6, outerPack: 3, processing: 3, inwardFreight: 1, productionWages: 150000, salaries: 150000, rent: 60000, storage: 35000, testing: 10000, otherMonthly: 30000, yearlyCompliance: 90000, machineCost: 2500000, rndCost: 200000, brandingCost: 400000, stockDays: 30 },
   },
   {
     id: 'snack',
-    name: 'Roasted snack, 200 g',
+    name: 'Namkeen or roasted snack, 200 g',
     packUnit: 'g',
-    values: { ...shared, unitsPerMonth: 4000, packSize: 200, netKg: 0.2, rawPricePerKg: 260, yieldPct: 90, wastePct: 3, byProductPct: 0, byProductPricePerKg: 0, otherIngredients: 5, primaryPack: 16, outerPack: 4, processing: 3, inwardFreight: 1, productionWages: 45000, salaries: 70000, rent: 30000, storage: 12000, testing: 6000, otherMonthly: 12000, yearlyCompliance: 60000, machineCost: 500000, rndCost: 120000, brandingCost: 250000, stockDays: 30 },
+    values: { ...shared, unitsPerMonth: 10000, packSize: 200, netKg: 0.2, rawPricePerKg: 180, yieldPct: 92, wastePct: 3, byProductPct: 0, byProductPricePerKg: 0, otherIngredients: 3, primaryPack: 7, outerPack: 2, processing: 3, inwardFreight: 1, productionWages: 60000, salaries: 80000, rent: 40000, storage: 20000, testing: 8000, otherMonthly: 15000, yearlyCompliance: 60000, machineCost: 900000, rndCost: 120000, brandingCost: 250000, stockDays: 30 },
+  },
+  {
+    id: 'spice',
+    name: 'Spice powder, 100 g',
+    packUnit: 'g',
+    values: { ...shared, unitsPerMonth: 10000, packSize: 100, netKg: 0.1, rawPricePerKg: 300, yieldPct: 97, wastePct: 2, byProductPct: 0, byProductPricePerKg: 0, otherIngredients: 0, primaryPack: 5, outerPack: 1.5, processing: 1, inwardFreight: 0.5, productionWages: 60000, salaries: 80000, rent: 40000, storage: 20000, testing: 8000, otherMonthly: 15000, yearlyCompliance: 60000, machineCost: 600000, rndCost: 30000, brandingCost: 250000, stockDays: 60 },
+  },
+  {
+    id: 'drink',
+    name: 'Fruit drink, 750 ml',
+    packUnit: 'ml',
+    values: { ...shared, unitsPerMonth: 30000, packSize: 750, netKg: 0.78, rawPricePerKg: 90, yieldPct: 450, wastePct: 2, byProductPct: 0, byProductPricePerKg: 0, otherIngredients: 0, primaryPack: 11, outerPack: 2, processing: 3, inwardFreight: 1, productionWages: 150000, salaries: 150000, rent: 60000, storage: 35000, testing: 10000, otherMonthly: 30000, yearlyCompliance: 90000, machineCost: 4000000, rndCost: 300000, brandingCost: 400000, stockDays: 30 },
+  },
+  {
+    id: 'sauce',
+    name: 'Sauce, jam or pickle jar, 500 g',
+    packUnit: 'g',
+    values: { ...shared, unitsPerMonth: 8000, packSize: 500, netKg: 0.5, rawPricePerKg: 80, yieldPct: 85, wastePct: 3, byProductPct: 0, byProductPricePerKg: 0, otherIngredients: 3, primaryPack: 16, outerPack: 4, processing: 3, inwardFreight: 2, productionWages: 60000, salaries: 80000, rent: 40000, storage: 20000, testing: 8000, otherMonthly: 15000, yearlyCompliance: 60000, machineCost: 900000, rndCost: 100000, brandingCost: 250000, stockDays: 45 },
+  },
+  {
+    id: 'staple',
+    name: 'Packed flour, pulse or grain, 1 kg',
+    packUnit: 'kg',
+    values: { ...shared, unitsPerMonth: 8000, packSize: 1, netKg: 1, rawPricePerKg: 100, yieldPct: 96, wastePct: 1, byProductPct: 0, byProductPricePerKg: 0, otherIngredients: 0, primaryPack: 6, outerPack: 2, processing: 3, inwardFreight: 2, productionWages: 45000, salaries: 80000, rent: 40000, storage: 20000, testing: 8000, otherMonthly: 15000, yearlyCompliance: 60000, machineCost: 400000, rndCost: 0, brandingCost: 200000, stockDays: 30 },
+  },
+  {
+    id: 'oil',
+    name: 'Edible oil, 1 L',
+    packUnit: 'L',
+    values: { ...shared, unitsPerMonth: 5000, packSize: 1, netKg: 0.91, rawPricePerKg: 70, yieldPct: 32, wastePct: 2, byProductPct: 65, byProductPricePerKg: 22, otherIngredients: 0, primaryPack: 18, outerPack: 6, processing: 4, inwardFreight: 3, productionWages: 60000, salaries: 80000, rent: 40000, storage: 20000, testing: 8000, otherMonthly: 15000, yearlyCompliance: 60000, machineCost: 900000, rndCost: 50000, brandingCost: 250000, stockDays: 45 },
   },
 ];
 
-export function exampleInput(productId = 'oil', channelId: ChannelId = 'own'): PricingInput {
+export function exampleInput(productId = 'biscuit', channelId: ChannelId = 'distributor'): PricingInput {
   const product = products.find((p) => p.id === productId) ?? products[0]!;
   const channel = channels.find((c) => c.id === channelId) ?? channels[0]!;
   return { ...product.values, ...channel.values };

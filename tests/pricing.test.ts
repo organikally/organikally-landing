@@ -50,3 +50,8 @@ test('impossible percentages give no price', () => {
 test('break-even packs is null when every pack loses money', () => {
   assert.equal(atMrp(exampleInput(), 10).breakEvenPacks, null);
 });
+
+test('a drink that adds water can yield more than 100%', () => {
+  const r = price({ ...zero, netKg: 1, rawPricePerKg: 90, yieldPct: 450 })!;
+  close(r.material, 20);
+});

@@ -22,17 +22,17 @@ const groups: Array<{ title: string; open?: boolean; fields: Field[] }> = [
     fields: [
       { key: 'unitsPerMonth', label: 'Packs you sell in a month', unit: 'packs' },
       { key: 'packSize', label: 'Pack size printed on the label', unit: '' },
-      { key: 'netKg', label: 'Weight of product in one pack', unit: 'kg', hint: '1 L of oil weighs about 0.91 kg.' },
+      { key: 'netKg', label: 'Weight of product in one pack', unit: 'kg', hint: 'For liquids: litres × density. Drinks are about 1, oil about 0.91.' },
     ],
   },
   {
     title: 'Raw material and yield',
     open: true,
     fields: [
-      { key: 'rawPricePerKg', label: 'Raw material price', unit: '₹ per kg' },
-      { key: 'yieldPct', label: 'Yield', unit: '%', hint: 'Kilos of finished product from 100 kg of raw material.' },
+      { key: 'rawPricePerKg', label: 'Raw material price', unit: '₹ per kg', hint: 'For a recipe, the average price of one kilo of the mix.' },
+      { key: 'yieldPct', label: 'Yield', unit: '%', hint: 'Finished kilos from 100 kg. Baking lowers it, adding water lifts it above 100.' },
       { key: 'wastePct', label: 'Wastage and spillage', unit: '%' },
-      { key: 'byProductPct', label: 'By-product you can sell', unit: '%', hint: 'For example oil cake, per 100 kg of seed.' },
+      { key: 'byProductPct', label: 'By-product you can sell', unit: '%', hint: 'Oil cake, husk, peel or trimmings, per 100 kg of raw material.' },
       { key: 'byProductPricePerKg', label: 'By-product price', unit: '₹ per kg' },
       { key: 'otherIngredients', label: 'Other ingredients', unit: '₹ per pack' },
     ],
@@ -95,7 +95,7 @@ const groups: Array<{ title: string; open?: boolean; fields: Field[] }> = [
     fields: [
       { key: 'retailerPct', label: 'Shop margin', unit: '% on its buying price', hint: '15% on the buying price is 13% of the selling price.' },
       { key: 'distributorPct', label: 'Distributor margin', unit: '% on its buying price' },
-      { key: 'gstPct', label: 'GST rate', unit: '%', hint: 'Check the rate for your HSN code.' },
+      { key: 'gstPct', label: 'GST rate', unit: '%', hint: 'Most packed food is 5%. Fizzy sweet and caffeinated drinks are 40%.' },
       { key: 'discountPct', label: 'Discount you plan to show off MRP', unit: '%' },
       { key: 'profitPct', label: 'Net profit you want', unit: '% of your sales' },
     ],
@@ -117,9 +117,9 @@ const control =
   'w-full rounded-chip border border-line bg-paper px-3 py-2.5 text-ink focus:border-forest focus:outline-none';
 
 export default function PricingCalculator() {
-  const [productId, setProductId] = useState('oil');
-  const [channelId, setChannelId] = useState<ChannelId>('own');
-  const [raw, setRaw] = useState<Raw>(() => toRaw(exampleInput('oil', 'own')));
+  const [productId, setProductId] = useState('biscuit');
+  const [channelId, setChannelId] = useState<ChannelId>('distributor');
+  const [raw, setRaw] = useState<Raw>(() => toRaw(exampleInput('biscuit', 'distributor')));
   const [testMrp, setTestMrp] = useState('');
 
   const input = toInput(raw);
@@ -220,9 +220,7 @@ export default function PricingCalculator() {
                   {inr(result.mrp)}
                 </p>
                 <p className="tnum mt-1 text-sm text-cream/80">
-                  {product.packUnit === 'g'
-                    ? `${inr(result.unitSalePrice)} per g`
-                    : `${inr(result.unitSalePrice)} per ${product.packUnit}`}
+                  ₹{result.unitSalePrice.toFixed(2)} per {product.packUnit}
                 </p>
                 <dl className="tnum mt-6 space-y-2.5 text-sm">
                   {[
