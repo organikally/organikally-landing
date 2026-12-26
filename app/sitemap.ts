@@ -21,6 +21,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const marketing = [
     '/about/', '/vision/', '/farmers/', '/process/', '/faqs/', '/wholesale/',
     '/careers/', '/contact/', '/product-authentication/', '/download/', '/news/',
+    '/pricing-calculator/',
     '/policies/privacy/', '/policies/refunds/', '/policies/shipping/', '/policies/terms/',
   ];
 

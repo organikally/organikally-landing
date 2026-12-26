@@ -57,6 +57,7 @@ export const footerNav = {
     { label: 'News & Media', href: '/news/' },
     { label: 'Journal', href: '/journal/' },
     { label: 'Kitchen Guides', href: '/topics/' },
+    { label: 'Pricing Calculator', href: '/pricing-calculator/' },
     { label: 'Career With Us', href: '/careers/' },
     { label: 'FAQs', href: '/faqs/' },
     { label: 'Track Order', href: '/store/track/' },
