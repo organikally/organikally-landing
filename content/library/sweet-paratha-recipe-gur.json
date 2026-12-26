@@ -1,0 +1,110 @@
+{
+  "slug": "sweet-paratha-recipe-gur",
+  "section": "recipes",
+  "topic": "atta",
+  "title": "Gur Paratha Recipe: Jaggery Stuffed Sweet Paratha",
+  "seoTitle": "Gur Paratha Recipe: Jaggery Stuffed Paratha",
+  "description": "Sweet gur paratha stuffed with powdered jaggery, a spoon of atta and cardamom. How to seal it so the jaggery does not leak, and how to cook it in ghee.",
+  "keyword": "gur paratha recipe",
+  "keywords": [
+    "jaggery paratha",
+    "meetha paratha",
+    "gud paratha"
+  ],
+  "intro": "Gur paratha is a whole wheat flatbread stuffed with powdered jaggery. Mix the jaggery with a spoon of dry atta and a little ghee before stuffing. The atta soaks up the melting jaggery in the pan, so the paratha does not leak and burn. It takes about 35 minutes for four parathas.",
+  "body": [
+    {
+      "type": "h2",
+      "text": "Why jaggery leaks, and the fix"
+    },
+    {
+      "type": "p",
+      "text": "Jaggery melts into syrup as soon as the tawa heats it. If it escapes through a thin spot or a poor seal, it sticks and burns black. Three things prevent that. Powder the jaggery fine, so there are no hard lumps that poke through. Mix 2 tablespoons of dry atta into each 1/2 cup of jaggery, so melted syrup is absorbed. And keep the filling to 2 tablespoons per paratha."
+    },
+    {
+      "type": "tip",
+      "text": "Use dry, crumbly jaggery. Soft, sticky jaggery (the kind that drips) needs to be mixed with a little more atta, about 3 tablespoons, or it will ooze."
+    },
+    {
+      "type": "h2",
+      "text": "Sealing and cooking"
+    },
+    {
+      "type": "p",
+      "text": "Roll the dough ball to 9 cm, place the filling in the centre, and pinch the edges tight like a potli. Flatten, dust, and roll with very gentle pressure from the centre. Cook on medium, not high, heat. A hot tawa burns the jaggery before the dough cooks. Smear ghee on both sides; ghee also adds the flavour that goes with jaggery."
+    },
+    {
+      "type": "h2",
+      "text": "Serving and notes"
+    },
+    {
+      "type": "p",
+      "text": "Eat warm, with a spoon of ghee or plain curd. The filling stays molten for several minutes, so let it cool slightly. This is a sweet, and jaggery is sugar, so treat it as a treat. Dough made from [stone-ground whole wheat atta](/store/stone-ground-whole-wheat-atta-5kg/) holds up well. Other jaggery and atta recipes include gur ki roti, gur ke gulgule and gur ke pua. Knead as in this guide."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Can I use jaggery blocks instead of powder?",
+      "a": "Grate or chop the block fine, then crush with a rolling pin. Large pieces tear the dough and leak. Powdered jaggery from a packet also works, but check that it is dry and not damp."
+    },
+    {
+      "q": "Why did my gur paratha burn?",
+      "a": "The heat was too high, or jaggery leaked out. Use medium heat, seal the edges tightly and keep the jaggery mixed with some atta. If syrup does escape, wipe the tawa with a damp cloth between parathas."
+    },
+    {
+      "q": "Can I add sesame or coconut?",
+      "a": "Yes. Add 1 tablespoon roasted sesame seeds or 2 tablespoons desiccated coconut to the filling. Reduce jaggery a little, since both absorb moisture and make the filling drier."
+    }
+  ],
+  "sources": [],
+  "related": [
+    "gur-ki-roti",
+    "gur-roti-recipe",
+    "gur-ke-gulgule",
+    "gur-ke-pue",
+    "plain-paratha-recipe",
+    "how-to-knead-atta-for-soft-roti"
+  ],
+  "recipe": {
+    "prepMin": 20,
+    "cookMin": 15,
+    "servings": 4,
+    "cuisine": "North Indian",
+    "course": "Dessert",
+    "ingredients": [
+      {
+        "group": "For the dough",
+        "items": [
+          "2 cups (250 g) whole wheat atta",
+          "1/4 tsp salt",
+          "1 tsp ghee",
+          "About 2/3 cup (150 ml) water"
+        ]
+      },
+      {
+        "group": "For the filling",
+        "items": [
+          "1/2 cup (about 90 g) powdered jaggery",
+          "2 tbsp whole wheat atta, dry",
+          "1 tbsp melted ghee",
+          "1/2 tsp ground cardamom",
+          "1 tbsp roasted sesame seeds (optional)"
+        ]
+      },
+      {
+        "group": "For cooking",
+        "items": [
+          "4 to 6 tsp ghee"
+        ]
+      }
+    ],
+    "steps": [
+      "Knead the atta, salt, ghee and water into a soft dough. Rest for 20 minutes.",
+      "Mix the jaggery, dry atta, melted ghee, cardamom and sesame into a crumbly filling.",
+      "Divide the dough into 4 balls. Roll each to a 9 cm circle.",
+      "Put 2 tbsp filling in the middle, pinch the edges tightly and twist off the extra dough.",
+      "Flatten with the sealed side down. Roll very gently to a 14 cm circle.",
+      "Cook on a medium tawa for 30 seconds, flip, smear ghee, flip again and cook 1 minute per side until golden."
+    ]
+  }
+}

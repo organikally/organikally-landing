@@ -1,0 +1,126 @@
+{
+  "slug": "karah-prasad-gurdwara",
+  "section": "recipes",
+  "topic": "atta",
+  "title": "Karah Prasad Recipe: Equal-Parts Gurdwara Halwa",
+  "seoTitle": "Karah Prasad Recipe: Atta, Ghee and Sugar in Equal Parts",
+  "description": "Karah prasad at home with one part each of atta, ghee and sugar by weight: how long to brown the atta on a low flame, the syrup ratio and the finish.",
+  "keyword": "karah prasad recipe",
+  "keywords": [
+    "kada prasad",
+    "gurdwara prasad recipe",
+    "karah prasad ghee atta sugar"
+  ],
+  "intro": "Karah prasad is made from equal weights of whole wheat atta, ghee and sugar, plus water. For a small batch use 100 g of each and 300 ml water. Roast the atta in the ghee on a low flame for 12 to 15 minutes until it turns deep golden and smells nutty, then add hot sugar syrup and stir until the ghee separates.",
+  "body": [
+    {
+      "type": "h2",
+      "text": "The equal-parts rule"
+    },
+    {
+      "type": "p",
+      "text": "The old rule for karah prasad is one part atta, one part ghee, one part sugar, measured by weight, with water about three times the weight of the atta. It is easy to remember and it scales well. For a family-sized serving, 100 g of each makes about 6 small portions. For a larger batch, use 250 g of each with 750 ml of water in a heavy pan."
+    },
+    {
+      "type": "p",
+      "text": "Use coarse, whole wheat atta. Chakki-ground flour has more bran and holds up to the long roasting without turning pasty. Use real ghee, as the taste of the prasad comes almost entirely from it. Our guide to atta sweets covers why the roasting time matters in every atta halwa."
+    },
+    {
+      "type": "h2",
+      "text": "The syrup comes first"
+    },
+    {
+      "type": "p",
+      "text": "Before you start roasting, bring the water and sugar to a simmer in a separate pan and keep it hot. Adding cold water to hot roasted atta makes the mixture spit and clump, so the syrup must be hot, and you should stand back when you pour it in."
+    },
+    {
+      "type": "h2",
+      "text": "Roasting on a low flame"
+    },
+    {
+      "type": "p",
+      "text": "Melt the ghee in a heavy-bottomed kadhai on low flame. Add the atta and stir continuously. At first the mixture looks wet and loose. After 5 minutes it thickens. After 10 minutes it turns light golden and begins to smell like toasted wheat. Keep going until it is the colour of dark honey, usually 12 to 15 minutes in all."
+    },
+    {
+      "type": "p",
+      "text": "Do not raise the flame to save time. Atta burns suddenly and the bitter taste cannot be hidden by sugar. Stir along the bottom and corners so nothing catches."
+    },
+    {
+      "type": "tip",
+      "text": "If the atta darkens too fast, lift the pan off the flame for 20 seconds, stir, and put it back. The pan holds enough heat to keep the roast going."
+    },
+    {
+      "type": "h2",
+      "text": "Adding the syrup and finishing"
+    },
+    {
+      "type": "p",
+      "text": "Pour in the hot syrup in a thin stream while stirring hard. It will bubble and hiss. Lower the flame, keep stirring, and within 2 to 3 minutes the mixture absorbs the liquid and thickens into a soft mass. Cook a minute or two more until the ghee comes out at the edges and the halwa leaves the sides of the pan."
+    },
+    {
+      "type": "p",
+      "text": "Serve warm. Karah prasad is soft and glossy, not dry like a ladoo. Many people cover it for a few minutes before serving so it settles."
+    },
+    {
+      "type": "h2",
+      "text": "Using khand or jaggery"
+    },
+    {
+      "type": "p",
+      "text": "The traditional version uses white sugar. If you want a deeper taste, you can use the same weight of khand, as shown in the atta halwa with khand. The colour will be a little darker. Treat the dish as a sweet: it is rich in ghee and sugar."
+    },
+    {
+      "type": "p",
+      "text": "For related sweets that use the same roasted atta, see the pinni recipe and the Satyanarayan prasad sheera."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Why is my karah prasad sticky or raw tasting?",
+      "a": "The atta was not roasted long enough. It needs 12 to 15 minutes on a low flame until deep golden and nutty. Raw-tasting halwa also happens when the syrup is added cold or the mixture is not cooked after adding it."
+    },
+    {
+      "q": "Can I reduce the ghee or sugar?",
+      "a": "You can, but it will no longer be karah prasad in the traditional sense, and the texture changes. With less ghee the atta does not roast evenly. If you reduce, do so slightly and add a spoon of ghee at the end instead."
+    },
+    {
+      "q": "How long does karah prasad keep?",
+      "a": "Eat it the same day, ideally within a few hours. If you must keep it, cover it and refrigerate for up to 2 days, then warm it gently with a splash of water."
+    }
+  ],
+  "sources": [],
+  "related": [
+    "atta-halwa-with-khand",
+    "atta-pinni-recipe",
+    "satyanarayan-prasad-sheera",
+    "atta-sooji-halwa",
+    "atta-halwa-and-sweets-guide",
+    "dry-fruit-atta-halwa-winter"
+  ],
+  "recipe": {
+    "prepMin": 10,
+    "cookMin": 25,
+    "servings": 6,
+    "cuisine": "Punjabi",
+    "course": "Dessert",
+    "ingredients": [
+      {
+        "group": "Main",
+        "items": [
+          "100 g whole wheat atta",
+          "100 g ghee",
+          "100 g sugar",
+          "300 ml water"
+        ]
+      }
+    ],
+    "steps": [
+      "Put the water and sugar in a small pan and simmer until the sugar dissolves. Keep the syrup hot on the lowest flame.",
+      "Melt the ghee in a heavy kadhai on low flame. Add the atta and stir continuously.",
+      "Roast for 12 to 15 minutes, stirring along the bottom, until the atta turns deep golden and smells nutty.",
+      "Stand back and pour in the hot syrup in a thin stream while stirring hard. It will bubble and hiss.",
+      "Cook on low flame for 3 to 4 minutes, stirring, until the mixture thickens, turns glossy and the ghee shows at the edges.",
+      "Cover and rest 2 minutes. Serve warm."
+    ]
+  }
+}

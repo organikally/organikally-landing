@@ -1,0 +1,200 @@
+{
+  "slug": "dal-nutrition-per-100g-compared",
+  "section": "research",
+  "topic": "dals",
+  "title": "Dal Nutrition per 100 g: Fibre, Iron, Calories",
+  "seoTitle": "Dal Nutritional Value per 100 g: Compared",
+  "description": "Calories, protein, fibre and iron per 100 g for toor, chana, rajma and masoor from USDA data, with notes on raw versus cooked and what is missing.",
+  "keyword": "dal nutritional value per 100g",
+  "keywords": [
+    "toor dal nutritional value per 100g",
+    "chana dal nutritional value per 100g",
+    "urad dal nutritional value per 100g",
+    "moong dal nutritional value per 100g",
+    "rajma nutritional value per 100g"
+  ],
+  "intro": "Per 100 g of raw dry seed, toor, chana, rajma and masoor all sit between about 337 and 378 kcal, with 20 to 25 g of protein and 10 to 15 g of fibre. The table below gives USDA figures for each. Moong and urad are missing because our sources do not carry a sourced entry for them.",
+  "body": [
+    {
+      "type": "h2",
+      "text": "The comparison table"
+    },
+    {
+      "type": "p",
+      "text": "These are USDA FoodData Central SR Legacy values, published 4/1/2019, for raw dry seed. They are US reference samples of the whole seed, so they are a guide for Indian dal and not an exact match for the split, dehulled dal in your pack."
+    },
+    {
+      "type": "table",
+      "caption": "Per 100 g raw dry seed (USDA SR Legacy)",
+      "head": [
+        "Pulse",
+        "Energy (kcal)",
+        "Protein (g)",
+        "Fibre (g)",
+        "Iron (mg)"
+      ],
+      "rows": [
+        [
+          "Pigeon pea (toor, arhar)",
+          "343",
+          "21.7",
+          "15.0",
+          "5.23"
+        ],
+        [
+          "Chickpea (chana)",
+          "378",
+          "20.47",
+          "12.2",
+          "4.31"
+        ],
+        [
+          "Red kidney bean (rajma)",
+          "337",
+          "22.53",
+          "15.2",
+          "6.69"
+        ],
+        [
+          "Whole lentil (closest to masoor)",
+          "352",
+          "24.63",
+          "10.7",
+          "6.51"
+        ]
+      ]
+    },
+    {
+      "type": "table",
+      "caption": "More values from the same entries, per 100 g raw",
+      "head": [
+        "Pulse",
+        "Fat (g)",
+        "Carbohydrate (g)",
+        "Calcium (mg)",
+        "Zinc (mg)",
+        "Folate (mcg)"
+      ],
+      "rows": [
+        [
+          "Pigeon pea",
+          "1.49",
+          "62.78",
+          "130",
+          "2.76",
+          "456"
+        ],
+        [
+          "Chickpea",
+          "6.04",
+          "62.95",
+          "57",
+          "2.76",
+          "557"
+        ],
+        [
+          "Red kidney bean",
+          "1.06",
+          "61.29",
+          "83",
+          "2.79",
+          "394"
+        ],
+        [
+          "Whole lentil",
+          "1.06",
+          "63.35",
+          "35",
+          "3.27",
+          "479"
+        ]
+      ]
+    },
+    {
+      "type": "h2",
+      "text": "What the table does not include"
+    },
+    {
+      "type": "p",
+      "text": "There is no USDA urad (black gram) entry in the search we relied on, and we have no sourced entry for moong either. Rather than copy numbers from a random site, we leave those rows out. If you need them, look at the nutrition panel on the pack you bought, or the national food composition tables published by Indian government institutes."
+    },
+    {
+      "type": "p",
+      "text": "Also note that the lentil row is whole lentil, which is the closest USDA match to masoor. It is not moong, urad or toor, so do not use it for them."
+    },
+    {
+      "type": "h2",
+      "text": "Raw figures are not cooked figures"
+    },
+    {
+      "type": "p",
+      "text": "Dal is eaten cooked, and cooking adds water. A study of pulses cooked at home found 6.9 to 9.7 g protein per 100 g of cooked product, iron of 1.3 to 2.3 mg and zinc of 0.48 to 1.10 mg per 100 g, and fibre from 3.8 g to 13.8 g. Those were French-market varieties, but the pattern holds: a 100 g serving of cooked dal gives you a fraction of the raw numbers."
+    },
+    {
+      "type": "p",
+      "text": "A worked example with toor: 100 g raw toor has 343 kcal. If you cook 50 g of it into a thin dal, you take in roughly half that, about 170 kcal, plus whatever tadka oil goes in. The oil can add a lot, so the pan matters as much as the pot. For oil figures see [mustard oil calories per tablespoon](/answers/mustard-oil-calories-and-nutrition-per-tablespoon/)."
+    },
+    {
+      "type": "h2",
+      "text": "Why iron on paper is not iron absorbed"
+    },
+    {
+      "type": "p",
+      "text": "A table shows how much iron is in the food, not how much your body takes up. A review of plant compounds says phytate can make up 60 to 90% of the phosphorus in cereals, nuts, seeds and legumes, and that cooking legumes for an hour at 95 degrees C cut phytate by up to 23% in yellow split peas, 20 to 80% in lentils and 11% in chickpeas. The same review concludes that phytate should not significantly impair mineral status in a diverse diet that uses soaking, germinating, fermenting and cooking. We do not claim any effect on your iron level."
+    },
+    {
+      "type": "h2",
+      "text": "Dehulling and fibre"
+    },
+    {
+      "type": "p",
+      "text": "The skin of a pulse holds most of its insoluble fibre, 70 to 87% according to one review. Whole rajma and whole chana therefore carry more fibre than a split, skinned dal, which is why split dals can differ from the whole-seed figures above. Read more in [what polishing removes from dals](/journal/unpolished-dals-what-polishing-removes/)."
+    },
+    {
+      "type": "tip",
+      "text": "To compare two dals fairly, compare them raw per 100 g, or cooked per 100 g. Never put a raw number next to a cooked one."
+    },
+    {
+      "type": "h2",
+      "text": "Using the numbers"
+    },
+    {
+      "type": "p",
+      "text": "Use the table to see how pulses sit next to each other, not to count calories to the decimal. For a protein-focused view, see dal as a protein source for vegetarians. Our [rajma](/store/organic-rajma-kidney-beans-1kg/) and [chana dal](/store/organic-chana-dal-1kg/) are on the store if you want to cook with them."
+    }
+  ],
+  "faq": [
+    {
+      "q": "How many calories are in 100 g of toor dal?",
+      "a": "USDA lists 343 kcal per 100 g of raw pigeon peas, the seed toor dal comes from. That is dry weight. Cooked dal has far fewer calories per 100 g because it contains water, and tadka oil adds more on top."
+    },
+    {
+      "q": "What is the nutritional value of moong dal per 100 g?",
+      "a": "We have no sourced entry for moong in our data, so we do not quote a number. Check the nutrition panel on your pack. Do not borrow the lentil row, since whole lentil is a different pulse."
+    },
+    {
+      "q": "Which dal has the most fibre?",
+      "a": "In the USDA entries we used, rajma is highest at 15.2 g per 100 g raw, with pigeon pea at 15.0 g. Chickpea has 12.2 g and whole lentil 10.7 g. Fibre falls when the skin is removed, so split dals may differ."
+    },
+    {
+      "q": "Do these figures apply to cooked dal?",
+      "a": "No. They are for raw dry seed. Cooked pulses in one study had 6.9 to 9.7 g protein per 100 g. Use the same state, raw or cooked, whenever you compare two foods."
+    }
+  ],
+  "sources": [
+    "dals-05",
+    "dals-06",
+    "dals-07",
+    "dals-08",
+    "dals-09",
+    "dals-11",
+    "dals-12"
+  ],
+  "related": [
+    "dal-for-protein-vegetarians-guide",
+    "unpolished-dals-what-polishing-removes",
+    "benefits-of-toor-dal",
+    "dal-soaking-and-cooking-time-chart"
+  ],
+  "recipe": null
+}
