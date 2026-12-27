@@ -9,11 +9,13 @@ import SiteFooter from '@/components/layout/SiteFooter';
 export default function RecipesLayout({ children }: { children: ReactNode }) {
   return (
     <StoreProviders>
-      <SiteHeader />
-      <main id="main" className="min-h-dvh bg-paper pt-4">
-        {children}
-      </main>
-      <SiteFooter />
+      <div className="bg-market-ground">
+        <SiteHeader />
+        <main id="main" className="min-h-dvh pt-4">
+          {children}
+        </main>
+        <SiteFooter />
+      </div>
     </StoreProviders>
   );
 }

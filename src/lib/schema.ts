@@ -200,7 +200,7 @@ export function storeItemListSchema(
  * ingredients flattened from their display groups; instructions as HowToSteps.
  * Author is the brand kitchen (an Organization), matching the journal's idiom.
  */
-export function recipeSchema(recipe: RecipeDetail) {
+export function recipeSchema(recipe: RecipeDetail, stepImages: string[] = []) {
   return {
     '@context': 'https://schema.org',
     '@type': 'Recipe',
@@ -226,6 +226,7 @@ export function recipeSchema(recipe: RecipeDetail) {
       '@type': 'HowToStep',
       position: i + 1,
       text,
+      ...(stepImages[i] ? { image: abs(stepImages[i]) } : {}),
     })),
     mainEntityOfPage: abs(recipe.canonical_path),
     inLanguage: 'en-IN',

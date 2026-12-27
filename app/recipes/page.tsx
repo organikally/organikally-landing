@@ -1,34 +1,43 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import JsonLd from '@/components/seo/JsonLd';
+import Dial from '@/components/recipes/Dial';
 import RecipeCardItem from '@/components/recipes/RecipeCardItem';
+import Thali from '@/components/recipes/Thali';
 import Pagination from '@/components/store/Pagination';
-import { getRecipes, getRecipeTypes } from '@/lib/store/api';
-import PageList from '@/components/library/PageList';
-import { releasedPages } from '@/lib/library';
+import { BTN_SECONDARY } from '@/components/store/ui/styles';
+import { getRecipes } from '@/lib/store/api';
+import { allRecipes } from '@/lib/recipes';
+import { kindOf, kinds, times } from '@/lib/recipes/kinds';
 import { storeBreadcrumbSchema } from '@/lib/schema';
 import { SITE_URL } from '@/lib/site';
 
 // Recipes index. Reading searchParams renders per-request; the recipe fetches are
 // tagged `recipes` with revalidate 300, and an admin publish revalidates the tag
-// on demand. All type/page permutations canonicalize to /recipes/.
+// on demand. All type/time/page permutations canonicalize to /recipes/.
 export const revalidate = 300;
 
-const PAGE_SIZE = 12;
+const PAGE_SIZE = 24;
 
 export function generateMetadata(): Metadata {
   return {
     title: 'Recipes',
     description:
-      'Kitchen-tested Indian recipes from the Organikally pantry — everyday dals, mains, sweets and sides built around cold-pressed oil, ghee, jaggery and organic staples.',
+      'Indian recipes from the Organikally kitchen with a photo for every step: everyday dals, sabzis, rotis, sweets and pickles, sorted by how long they take.',
     alternates: { canonical: '/recipes/' },
     openGraph: {
       type: 'website',
       title: 'Recipes · Organikally',
-      description:
-        'Everyday dals, mains, sweets and sides built around the Organikally pantry.',
+      description: 'Everyday dals, mains, sweets and sides built around the Organikally pantry.',
       url: `${SITE_URL}/recipes/`,
-      images: [{ url: '/media/recipe-tadka-dal.jpg', width: 1300, height: 866, alt: 'Organikally recipes' }],
+      images: [
+        {
+          url: '/media/recipe-tadka-dal.jpg',
+          width: 1300,
+          height: 866,
+          alt: 'Organikally recipes',
+        },
+      ],
     },
   };
 }
@@ -41,15 +50,30 @@ function str(v: string | string[] | undefined): string | undefined {
 
 export default async function RecipesPage({ searchParams }: { searchParams: Promise<SP> }) {
   const sp = await searchParams;
-  const type = str(sp.type);
-  const pageRaw = Number(str(sp.page));
-  const page = Number.isFinite(pageRaw) && pageRaw > 1 ? Math.floor(pageRaw) : 1;
+  const typeRaw = str(sp.type);
+  // Older links carry the store's own course names, such as "Dals & Curries".
+  const type = typeRaw ? (kinds.find((k) => k.key === typeRaw)?.key ?? kindOf(typeRaw)) : undefined;
+  const time = times.find((t) => t.key === str(sp.time));
 
-  const [recipes, types] = await Promise.all([
-    getRecipes({ type, page, page_size: PAGE_SIZE }),
-    getRecipeTypes(),
-  ]);
-  const totalPages = Math.max(1, Math.ceil((recipes.total || 0) / (recipes.page_size || PAGE_SIZE)));
+  const [onThali, all] = await Promise.all([getRecipes({ page_size: 100 }), allRecipes()]);
+  const ofTime = time ? all.filter((r) => time.fits(r.minutes)) : all;
+  const ofType = type ? all.filter((r) => r.kind === type) : all;
+  const shown = type ? ofTime.filter((r) => r.kind === type) : ofTime;
+
+  const totalPages = Math.max(1, Math.ceil(shown.length / PAGE_SIZE));
+  const page = Math.min(totalPages, Math.max(1, Math.floor(Number(str(sp.page))) || 1));
+  const items = shown.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+
+  // Pressing a chosen filter again takes it off.
+  const link = (next: { type?: string; time?: string }) => {
+    const q = new URLSearchParams();
+    if (next.type) q.set('type', next.type);
+    if (next.time) q.set('time', next.time);
+    return `/recipes/${q.size ? `?${q}` : ''}#all`;
+  };
+  const title = [time?.label, type && kinds.find((k) => k.key === type)!.label]
+    .filter(Boolean)
+    .join(', ');
 
   return (
     <>
@@ -59,99 +83,117 @@ export default async function RecipesPage({ searchParams }: { searchParams: Prom
           { name: 'Recipes', path: '/recipes/' },
         ])}
       />
-      <div className="mx-auto max-w-container px-5 pb-24 md:px-10">
-        <header className="pt-6 text-center md:pt-10">
-          <p className="eyebrow justify-center">From our kitchen</p>
-          <h1 className="t-headline mx-auto mt-5 max-w-2xl font-semibold text-ink">Recipes</h1>
-          <p className="t-lead mx-auto mt-4 max-w-xl">
-            Kitchen-tested ways to cook the pantry — from a weekday tadka to a festive halwa,
-            every recipe built around things we actually sell.
-          </p>
-        </header>
-
-        {/* Type chips — URL-driven, server-rendered links. */}
-        {types.length > 0 && (
-          <nav
-            aria-label="Recipe types"
-            className="no-scrollbar -mx-5 mt-10 flex gap-2 overflow-x-auto px-5 sm:justify-center md:mx-0 md:flex-wrap md:px-0"
-          >
-            <Link
-              href="/recipes/"
-              aria-current={!type}
-              className={`shrink-0 rounded-full border px-4 py-1.5 text-sm font-medium transition ${
-                !type
-                  ? 'border-ink bg-ink text-paper'
-                  : 'border-line bg-paper text-ink-muted hover:border-ink/40'
-              }`}
-            >
-              All
-            </Link>
-            {types.map((t) => (
-              <Link
-                key={t.key}
-                href={`/recipes/?type=${encodeURIComponent(t.key)}`}
-                aria-current={type === t.key}
-                className={`shrink-0 rounded-full border px-4 py-1.5 text-sm font-medium transition ${
-                  type === t.key
-                    ? 'border-ink bg-ink text-paper'
-                    : 'border-line bg-paper text-ink-muted hover:border-ink/40'
-                }`}
-              >
-                {t.label}
-                <span className={`ml-1.5 ${type === t.key ? 'text-paper/60' : 'text-ink-faint'}`}>
-                  {t.count}
-                </span>
-              </Link>
-            ))}
-          </nav>
-        )}
-
-        {recipes.items.length === 0 ? (
-          <div className="mt-16 rounded-card border border-line bg-surface px-6 py-16 text-center">
-            <p className="font-display text-2xl text-ink">
-              {recipes.total > 0 ? 'Nothing on this page.' : 'No recipes here yet.'}
-            </p>
-            <p className="mt-2 text-ink-muted">
-              {recipes.total > 0 ? (
-                // Out-of-range page — the recipes exist, just not this deep.
-                <>
-                  Head back to the{' '}
-                  <Link
-                    href={type ? `/recipes/?type=${encodeURIComponent(type)}` : '/recipes/'}
-                    className="font-semibold text-forest hover:text-forest-deep"
-                  >
-                    first page
-                  </Link>
-                  .
-                </>
-              ) : type ? (
-                <>
-                  Nothing under this type so far —{' '}
-                  <Link href="/recipes/" className="font-semibold text-forest hover:text-forest-deep">
-                    see all recipes
-                  </Link>
-                  .
-                </>
-              ) : (
-                'The kitchen is warming up — recipes are on their way.'
-              )}
+      <div className="mx-auto max-w-container px-5 pb-24 pt-4 md:px-10">
+        <section className="grid grid-cols-1 items-center gap-8 overflow-hidden rounded-card bg-forest p-6 pb-10 text-paper lg:grid-cols-[5fr_7fr] lg:rounded-[40px] lg:p-12">
+          <div>
+            <h1 className="text-head !text-paper">Aaj kya banayein?</h1>
+            <p className="mt-4 max-w-md text-pretty text-lead md:text-title md:!leading-9">
+              Indian recipes with a photo for every step. Tap a dish to start.
             </p>
           </div>
-        ) : (
-          <>
-            <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {recipes.items.map((r, i) => (
-                <RecipeCardItem key={r.id} recipe={r} priority={i === 0} />
+          <Thali recipes={onThali.items} />
+        </section>
+
+        <section id="all" aria-labelledby="all-title" className="mt-16 scroll-mt-28 lg:mt-24">
+          <h2 id="all-title" className="text-head">
+            How long do you have?
+          </h2>
+          <p className="mt-2 text-copy text-ink">
+            Time at the counter and the stove. Soaking is extra.
+          </p>
+          <nav aria-label="Filter by time" className="mt-8 grid grid-cols-3 gap-3 md:gap-6">
+            {times.map((t) => {
+              const on = time?.key === t.key;
+              return (
+                <Link
+                  key={t.key}
+                  href={link({ type, time: on ? undefined : t.key })}
+                  scroll={false}
+                  aria-current={on ? 'true' : undefined}
+                  className={`flex flex-col items-center gap-3 rounded-card p-4 text-center transition md:flex-row md:gap-6 md:p-6 md:text-left ${
+                    on ? 'bg-yellow' : 'bg-market-wheat hover:bg-market-haldi'
+                  }`}
+                >
+                  <Dial minutes={t.dial} className="h-14 w-14 md:h-20 md:w-20" />
+                  <span>
+                    <span className="block text-copy font-semibold text-ink md:text-title">
+                      {t.label}
+                    </span>
+                    <span className="tnum block text-note text-ink">
+                      {ofType.filter((r) => t.fits(r.minutes)).length} recipes
+                    </span>
+                  </span>
+                </Link>
+              );
+            })}
+          </nav>
+
+          <nav
+            aria-label="Filter by dish"
+            className="no-scrollbar -mx-5 mt-8 flex gap-4 overflow-x-auto px-5 md:mx-0 md:gap-8 md:px-0"
+          >
+            {kinds
+              .filter((k) => all.some((r) => r.kind === k.key))
+              .map((k) => {
+                const on = type === k.key;
+                return (
+                  <Link
+                    key={k.key}
+                    href={link({ type: on ? undefined : k.key, time: time?.key })}
+                    scroll={false}
+                    aria-current={on ? 'true' : undefined}
+                    className="group w-20 shrink-0 py-2 text-center md:w-24"
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={`/media/recipes/kinds/${k.key}.webp`}
+                      alt=""
+                      width={160}
+                      height={160}
+                      className={`mx-auto h-16 w-16 rounded-full object-cover ring-offset-4 ring-offset-market-ground transition md:h-20 md:w-20 ${
+                        on
+                          ? 'ring-4 ring-yellow'
+                          : 'group-hover:ring-4 group-hover:ring-market-haldi'
+                      }`}
+                    />
+                    <span className={`mt-3 block text-note text-ink ${on ? 'font-semibold' : ''}`}>
+                      {k.label}
+                    </span>
+                  </Link>
+                );
+              })}
+          </nav>
+
+          <div className="mt-12 flex flex-wrap items-center justify-between gap-4">
+            <h3 className="tnum text-title" aria-live="polite">
+              {title || 'All recipes, quickest first'} ({shown.length})
+            </h3>
+            {title && (
+              <Link href="/recipes/#all" scroll={false} className={BTN_SECONDARY}>
+                Show all
+              </Link>
+            )}
+          </div>
+          {items.length > 0 ? (
+            <ul className="mt-6 grid grid-cols-2 gap-x-4 gap-y-8 md:gap-x-6 md:gap-y-12 lg:grid-cols-3">
+              {items.map((r) => (
+                <li key={r.href}>
+                  <RecipeCardItem recipe={r} />
+                </li>
               ))}
-            </div>
-            <Pagination page={recipes.page || page} totalPages={totalPages} />
-          </>
-        )}
-        <PageList
-          title="More from the kitchen"
-          pages={releasedPages().filter((e) => e.section === 'recipes').slice(-24).reverse()}
-        />
-        <Link href="/topics/" className="mt-4 inline-block font-semibold text-yellow-ink hover:underline">
+            </ul>
+          ) : (
+            <p className="mt-6 rounded-card bg-white p-8 text-copy text-ink">
+              Nothing here yet. Try another time or dish.
+            </p>
+          )}
+          <Pagination page={page} totalPages={totalPages} />
+        </section>
+
+        <Link
+          href="/topics/"
+          className="mt-16 inline-block text-copy font-semibold text-forest underline underline-offset-4"
+        >
           All recipes and guides by topic
         </Link>
       </div>
