@@ -31,44 +31,54 @@ export const site = {
   },
 } as const;
 
+// The one menu, the same on every page of the site and the shop. Every link goes to a
+// real page, never to a spot part-way down another one.
 export const nav = [
-  { label: 'Why us', href: '/#proof' },
-  { label: 'Our story', href: '/#story' },
-  { label: 'The range', href: '/#range' },
-  { label: 'Shop', href: '/store/' },
+  { label: 'Our story', href: '/about/' },
   { label: 'Recipes', href: '/recipes/' },
   { label: 'Journal', href: '/journal/' },
-  { label: 'FAQ', href: '/#faq' },
+  { label: 'Organikaly Club', href: '/store/membership/' },
 ] as const;
 
-// Footer link columns, mirroring the reference's three groups. Trailing slashes
-// match `trailingSlash: true`. Legal/policy links live in the footer's bottom
-// legal row (see SiteFooter), not a column.
+// Shop departments in the order of the product list. `key` is the category name in the
+// store; a department the store does not list is left out of the menu.
+export const departments = [
+  { key: 'Pulses', label: 'Dals & pulses', thumb: 'organic-toor-arhar-dal-1kg' },
+  { key: 'Grains & Flours', label: 'Atta & flours', thumb: 'maharashtra-khapli-atta-5kg' },
+  { key: 'Oils', label: 'Cold-pressed oils', thumb: 'cold-pressed-yellow-mustard-oil-1l' },
+  { key: 'Sweeteners', label: 'Gur & khand', thumb: 'desi-khand-raw-cane-sugar-1kg' },
+  { key: 'Ghee & Honey', label: 'Ghee & honey', thumb: 'a2-desi-cow-ghee-bilona-500ml' },
+  { key: 'Spices & Masala', label: 'Spices', thumb: 'organic-turmeric-haldi-powder-200g' },
+  { key: 'Pickles & Preserves', label: 'Pickles', thumb: 'mango-pickle-aam-ka-achaar-500g' },
+] as const;
+
+// Footer link columns. Trailing slashes match `trailingSlash: true`. The Shop column is
+// built from `departments`; legal links sit in the footer's bottom row.
 export const footerNav = {
-  account: [
-    { label: 'Wholesale Club', href: '/wholesale/' },
-    { label: 'Cart', href: '/store/cart/' },
-    { label: 'My Account', href: '/store/account/' },
-    { label: 'My Orders', href: '/store/orders/' },
-    { label: 'Download App', href: '/download/' },
-  ],
-  quickLinks: [
-    { label: 'Recipes', href: '/recipes/' },
-    { label: 'News & Media', href: '/news/' },
-    { label: 'Journal', href: '/journal/' },
-    { label: 'Kitchen Guides', href: '/topics/' },
-    { label: 'Pricing Calculator', href: '/pricing-calculator/' },
-    { label: 'Career With Us', href: '/careers/' },
+  help: [
+    { label: 'Track an order', href: '/store/track/' },
+    { label: 'Returns & support', href: '/store/support/' },
+    { label: 'My account', href: '/store/account/' },
+    { label: 'My orders', href: '/store/orders/' },
     { label: 'FAQs', href: '/faqs/' },
-    { label: 'Track Order', href: '/store/track/' },
-    { label: 'Returns & Support', href: '/store/support/' },
-    { label: 'Contact Us', href: '/contact/' },
+    { label: 'Contact us', href: '/contact/' },
   ],
-  knowUs: [
-    { label: 'About Us', href: '/about/' },
-    { label: 'Our Vision & Mission', href: '/vision/' },
-    { label: 'Process', href: '/process/' },
-    { label: 'Product Authentication', href: '/product-authentication/' },
-    { label: 'Meet The Farmers', href: '/farmers/' },
+  about: [
+    { label: 'About us', href: '/about/' },
+    { label: 'Vision & mission', href: '/vision/' },
+    { label: 'How it is made', href: '/process/' },
+    { label: 'Meet the farmers', href: '/farmers/' },
+    { label: 'Check a product', href: '/product-authentication/' },
+    { label: 'News & media', href: '/news/' },
+    { label: 'Careers', href: '/careers/' },
+  ],
+  more: [
+    { label: 'Organikaly Club', href: '/store/membership/' },
+    { label: 'Recipes', href: '/recipes/' },
+    { label: 'Journal', href: '/journal/' },
+    { label: 'Kitchen guides', href: '/topics/' },
+    { label: 'Pricing calculator', href: '/pricing-calculator/' },
+    { label: 'Wholesale', href: '/wholesale/' },
+    { label: 'Download the app', href: '/download/' },
   ],
 } as const;

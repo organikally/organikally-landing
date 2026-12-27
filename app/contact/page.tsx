@@ -23,7 +23,7 @@ export default async function ContactPage() {
   const gst = gstin(legal);
   return (
     <>
-      <SiteHeader forceSolid />
+      <SiteHeader />
       <main id="main" className="min-h-dvh bg-paper pt-32 md:pt-40">
         <div className="mx-auto max-w-container px-5 pb-28 md:px-10">
           <p className="eyebrow">We’re listening</p>

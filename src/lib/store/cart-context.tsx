@@ -82,7 +82,7 @@ type CartContextValue = {
   clearLocal: () => void;
 };
 
-const CartContext = createContext<CartContextValue | null>(null);
+export const CartContext = createContext<CartContextValue | null>(null);
 
 function readGuestCart(): GuestCartLine[] {
   if (typeof window === 'undefined') return [];

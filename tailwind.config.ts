@@ -32,6 +32,15 @@ const config: Config = {
         deva: ['var(--font-deva)', 'serif'],
       },
       maxWidth: { container: '1200px', measure: '65ch' },
+      // The type scale. Six sizes, nothing in between. Line heights sit on the 8px grid.
+      fontSize: {
+        note: ['0.875rem', { lineHeight: '1.25rem' }],
+        copy: ['1rem', { lineHeight: '1.5rem' }],
+        lead: ['1.25rem', { lineHeight: '2rem' }],
+        title: ['1.5rem', { lineHeight: '2rem' }],
+        head: ['clamp(2.25rem, 1.4rem + 2.2vw, 4rem)', { lineHeight: '1.05' }],
+        poster: ['clamp(3rem, 5.6vw, 7rem)', { lineHeight: '0.98' }],
+      },
       letterSpacing: { eyebrow: '0.16em' },
       // One radius scale (shape-consistency lock): media + cards share `card`,
       // small chips use `chip`, interactive pills are fully round.

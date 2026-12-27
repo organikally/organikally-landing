@@ -1,16 +1,25 @@
-import { Instagram, Facebook, Youtube } from 'lucide-react';
-import { site, footerNav } from '@/lib/site';
-import GoldStrip from '@/components/ui/GoldStrip';
+import Link from 'next/link';
+import { departments, footerNav, site } from '@/lib/site';
+import Wordmark from '@/components/ui/Wordmark';
 import { getLegal } from '@/lib/store/api';
+import { categoryHref } from '@/lib/store/categories';
 import { entityLine, gstin, licenceLine, supportEmail, supportPhone } from '@/lib/legal';
 
 const year = 2026;
 
-const footerColumns = [
-  { heading: 'Account', items: footerNav.account },
-  { heading: 'Quick Links', items: footerNav.quickLinks },
-  { heading: 'Know Us Better', items: footerNav.knowUs },
+const columns = [
+  { heading: 'Shop', items: departments.map((d) => ({ label: d.label, href: categoryHref(d.key) })) },
+  { heading: 'Help', items: footerNav.help },
+  { heading: 'About', items: footerNav.about },
+  { heading: 'More', items: footerNav.more },
 ] as const;
+
+const policies = [
+  { label: 'Shipping', href: '/policies/shipping/' },
+  { label: 'Refunds', href: '/policies/refunds/' },
+  { label: 'Terms', href: '/policies/terms/' },
+  { label: 'Privacy', href: '/policies/privacy/' },
+];
 
 export default async function SiteFooter() {
   // Seller details come from the store settings. Anything not filled in there is null,
@@ -20,95 +29,62 @@ export default async function SiteFooter() {
   const gst = gstin(legal);
   const email = supportEmail(legal);
   const phone = supportPhone(legal);
+  const quiet = 'text-cream/80 transition-colors hover:text-yellow';
   return (
     <footer className="relative z-10 bg-forest-deep text-cream">
-      {/* Gold section-foot accent, the reference's signature strip, full-bleed at the top. */}
-      <GoldStrip />
-      <div className="mx-auto max-w-container px-5 pt-16 md:px-10 md:pt-20">
-        <div className="grid gap-10 border-b border-cream/10 pb-12 md:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr]">
+      <div className="mx-auto max-w-[1872px] px-4 pb-8 pt-16 md:px-6 md:pt-24">
+        <div className="grid gap-x-6 gap-y-12 lg:grid-cols-[1.4fr_2fr]">
           <div>
-            {/* The two-tone wordmark (forest + gold) needs a light ground to read on the
-                deep-green band, so it sits on a cream plaque like a brand tile. */}
-            <span className="inline-flex items-center rounded-2xl bg-cream px-5 py-3.5 shadow-lg">
-              <picture>
-                <source srcSet="/brand/organikally-wordmark.webp" type="image/webp" />
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src="/brand/organikally-wordmark.png"
-                  alt="Organikaly"
-                  width={805}
-                  height={200}
-                  className="h-9 w-auto md:h-10"
-                />
-              </picture>
-            </span>
-            <div className="mt-4 text-xs font-semibold uppercase tracking-[0.16em] text-yellow">
-              {site.tagline}
-            </div>
-            <p className="mt-4 max-w-sm leading-relaxed text-cream/70">
-              Cold-pressed organic mustard oil, pulses and khand, made from organically grown seed.
-              Nothing added, nothing taken out.
+            <Wordmark light className="h-auto w-64 md:w-80" />
+            <p className="mt-6 max-w-sm text-copy text-cream/80">
+              Dals, atta, cold-pressed oil, gur and khand for everyday Indian cooking.
             </p>
-            <div className="mt-5 flex gap-2.5">
-              {[
-                { href: site.social.instagram, Icon: Instagram, label: 'Instagram' },
-                { href: site.social.facebook, Icon: Facebook, label: 'Facebook' },
-                { href: site.social.youtube, Icon: Youtube, label: 'YouTube' },
-              ].map(({ href, Icon, label }) => (
-                <a
-                  key={label}
-                  href={href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={label}
-                  className="flex h-10 w-10 items-center justify-center rounded-full border border-cream/15 bg-forest/40 text-cream transition hover:border-yellow hover:bg-yellow hover:text-forest-deep"
-                >
-                  <Icon className="h-5 w-5" strokeWidth={1.8} aria-hidden="true" />
-                </a>
-              ))}
-            </div>
           </div>
-
-          {footerColumns.map((col) => (
-            <nav key={col.heading} aria-label={col.heading}>
-              <h2 className="font-sans text-xs font-semibold uppercase tracking-[0.16em] text-yellow">
-                {col.heading}
-              </h2>
-              <ul className="mt-4 space-y-2.5 text-cream/75">
-                {col.items.map((item) => (
-                  <li key={item.href}>
-                    <a href={item.href} className="transition hover:text-yellow">
-                      {item.label}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-          ))}
+          <div className="grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-4">
+            {columns.map((col) => (
+              <nav key={col.heading} aria-label={col.heading}>
+                <h2 className="font-sans text-copy font-semibold text-yellow">{col.heading}</h2>
+                <ul className="mt-2">
+                  {col.items.map((item) => (
+                    <li key={item.href}>
+                      <Link href={item.href} className={`inline-block py-1 text-copy ${quiet}`}>
+                        {item.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            ))}
+          </div>
         </div>
 
-        <div className="flex flex-col gap-4 py-7 text-sm text-cream/60 md:flex-row md:items-center md:justify-between">
-          <div className="space-y-1">
+        <div className="mt-16 flex flex-col gap-4 text-note text-cream/80 md:flex-row md:items-end md:justify-between">
+          <div>
             <p>
               {licenceLine(legal, site.fssaiLicence)} · © {year} Organikaly. All rights reserved.
             </p>
             {(entity || gst) && (
-              <p className="max-w-2xl text-cream/50">
+              <p className="max-w-2xl">
                 {entity}
                 {entity && gst ? ' · ' : ''}
                 {gst ? `GSTIN ${gst}` : ''}
               </p>
             )}
           </div>
-          <nav aria-label="Legal" className="flex flex-wrap gap-x-5 gap-y-2">
-            <a href="/policies/shipping/" className="transition hover:text-yellow">Shipping</a>
-            <a href="/policies/refunds/" className="transition hover:text-yellow">Refunds</a>
-            <a href="/policies/terms/" className="transition hover:text-yellow">Terms</a>
-            <a href="/policies/privacy/" className="transition hover:text-yellow">Privacy</a>
+          <nav aria-label="Legal" className="flex flex-wrap gap-x-6 gap-y-2">
+            {policies.map((p) => (
+              <Link key={p.href} href={p.href} className={quiet}>
+                {p.label}
+              </Link>
+            ))}
             {phone && (
-              <a href={`tel:${phone.replace(/[^+\d]/g, '')}`} className="transition hover:text-yellow">{phone}</a>
+              <a href={`tel:${phone.replace(/[^+\d]/g, '')}`} className={quiet}>
+                {phone}
+              </a>
             )}
-            <a href={`mailto:${email}`} className="transition hover:text-yellow">{email}</a>
+            <a href={`mailto:${email}`} className={quiet}>
+              {email}
+            </a>
           </nav>
         </div>
       </div>

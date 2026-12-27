@@ -28,7 +28,7 @@ export default function CategoryRail({ categories }: { categories: StoreCategory
     return (ia === -1 ? AISLE_ORDER.length : ia) - (ib === -1 ? AISLE_ORDER.length : ib);
   });
   return (
-    <section id="categories" className="mt-14 scroll-mt-36 md:mt-20" aria-label="Shop by category">
+    <section id="categories" className="mt-14 scroll-mt-28 md:mt-20" aria-label="Shop by category">
       <div className="text-center">
         <h2 className="font-display text-2xl text-ink md:text-3xl">Shop by category</h2>
         <span aria-hidden="true" className="mx-auto mt-3 block h-[3px] w-12 rounded-full bg-yellow" />

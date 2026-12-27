@@ -8,7 +8,7 @@ import SiteFooter from '@/components/layout/SiteFooter';
 export default function NotFound() {
   return (
     <>
-      <SiteHeader forceSolid />
+      <SiteHeader />
       <main id="main" className="flex min-h-dvh flex-col items-center justify-center bg-paper px-5 py-40 text-center">
         <p className="eyebrow justify-center">Nothing on this shelf</p>
         <h1 className="t-headline mt-6 max-w-xl font-semibold text-ink">

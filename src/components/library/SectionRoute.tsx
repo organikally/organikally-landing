@@ -10,7 +10,7 @@ export default function SectionRoute({ section, slug }: { section: Section; slug
   if (!page) notFound();
   return (
     <>
-      <SiteHeader forceSolid />
+      <SiteHeader />
       <main id="main" className="min-h-dvh bg-paper pt-32 md:pt-40">
         <LibraryArticle page={page} />
       </main>

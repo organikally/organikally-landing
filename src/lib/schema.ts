@@ -20,7 +20,6 @@ export function organizationSchema() {
     logo: abs('/brand/organikally-logo.jpg'),
     description: site.description,
     slogan: site.tagline,
-    sameAs: [site.social.instagram, site.social.facebook, site.social.youtube],
   };
 }
 

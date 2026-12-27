@@ -13,14 +13,18 @@ import type { StoreCategory, StorefrontProduct } from '@/lib/store/types';
 // is just a navigation to the server-filtered listing. The placeholder idly cycles
 // through real pantry staples (each verified to return results against the live
 // catalog); it stops while typing or under reduced motion.
-const SUGGESTIONS = ['mustard oil', 'ghee', 'toor dal', 'jaggery', 'achaar', 'haldi'];
+const SUGGESTIONS = ['toor dal', 'khapli atta', 'mustard oil', 'rajma', 'jaggery', 'khand'];
 
 export default function StoreSearch({
   categories,
   compact = false,
+  id = compact ? 'store-search-m' : 'store-search',
+  autoFocus = false,
 }: {
   categories: StoreCategory[];
   compact?: boolean;
+  id?: string;
+  autoFocus?: boolean;
 }) {
   const router = useRouter();
   const params = useSearchParams();
@@ -115,12 +119,14 @@ export default function StoreSearch({
         compact ? 'h-10' : 'h-11'
       }`}
     >
-      <label htmlFor={compact ? 'store-search-m' : 'store-search'} className="sr-only">
+      <label htmlFor={id} className="sr-only">
         Search products
       </label>
       <Search className="ml-4 h-4 w-4 shrink-0 text-ink-faint" strokeWidth={2} />
       <input
-        id={compact ? 'store-search-m' : 'store-search'}
+        id={id}
+        // eslint-disable-next-line jsx-a11y/no-autofocus
+        autoFocus={autoFocus}
         type="search"
         value={q}
         onChange={(e) => setQ(e.target.value)}

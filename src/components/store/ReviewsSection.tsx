@@ -81,7 +81,7 @@ export default function ReviewsSection({
   });
 
   return (
-    <section id="reviews" className="mt-16 scroll-mt-36 border-t border-line pt-10" aria-label="Customer reviews">
+    <section id="reviews" className="mt-16 scroll-mt-28 border-t border-line pt-10" aria-label="Customer reviews">
       <h2 className="t-subtitle font-semibold text-ink">Ratings &amp; reviews</h2>
 
       <div className="mt-6 grid gap-10 md:grid-cols-[minmax(0,20rem)_1fr] md:gap-14">

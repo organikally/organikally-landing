@@ -8,7 +8,7 @@ import SiteFooter from '@/components/layout/SiteFooter';
 export default function PoliciesLayout({ children }: { children: ReactNode }) {
   return (
     <>
-      <SiteHeader forceSolid />
+      <SiteHeader />
       <main id="main" className="min-h-dvh bg-paper pt-32 md:pt-40">
         <div className="mx-auto max-w-measure px-5 pb-28 md:px-0">{children}</div>
       </main>

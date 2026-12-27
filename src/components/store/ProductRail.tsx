@@ -24,7 +24,7 @@ export default function ProductRail({
 }) {
   if (products.length === 0) return null;
   return (
-    <section id={id} className="mt-14 scroll-mt-36 md:mt-20" aria-label={title}>
+    <section id={id} className="mt-14 scroll-mt-28 md:mt-20" aria-label={title}>
       <div className="flex items-end justify-between gap-4">
         <div>
           <p className="eyebrow">{eyebrow}</p>

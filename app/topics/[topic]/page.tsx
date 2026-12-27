@@ -68,7 +68,7 @@ export default async function TopicPage({ params }: Props) {
           },
         ]}
       />
-      <SiteHeader forceSolid />
+      <SiteHeader />
       <main id="main" className="min-h-dvh bg-paper pt-32 md:pt-40">
         <div className="mx-auto max-w-4xl px-5 pb-28 md:px-10">
           <Link href="/topics/" className="text-sm font-semibold text-yellow-ink hover:underline">

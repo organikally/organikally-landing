@@ -9,7 +9,7 @@ import SiteFooter from '@/components/layout/SiteFooter';
 export default function MarketingShell({ children }: { children: ReactNode }) {
   return (
     <>
-      <SiteHeader forceSolid />
+      <SiteHeader />
       <main id="main" className="min-h-dvh bg-paper pt-28 md:pt-36">
         {children}
       </main>

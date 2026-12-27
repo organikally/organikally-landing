@@ -326,7 +326,7 @@ export default async function StoreListingPage({
           </p>
         )}
 
-        <div id="catalog" className="scroll-mt-36">
+        <div id="catalog" className="scroll-mt-28">
           {!isBrowsing && (
             <div className="mt-14 border-b border-line pb-5 md:mt-20">
               <p className="eyebrow">The full range</p>

@@ -206,7 +206,7 @@ export default async function MembershipPage() {
           </div>
 
           {/* The one stateful card: pricing + join, or the active-member panel. */}
-          <div id="join" className="scroll-mt-36">
+          <div id="join" className="scroll-mt-28">
             <Reveal direction="right">
               <MembershipView plan={plan} />
             </Reveal>

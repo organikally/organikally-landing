@@ -63,7 +63,7 @@ export default async function JournalPost({ params }: { params: Promise<{ slug: 
           ...(faqItems.length ? [faqPageSchema(faqItems)] : []),
         ]}
       />
-      <SiteHeader forceSolid />
+      <SiteHeader />
       <main id="main" className="min-h-dvh bg-paper pt-32 md:pt-40">
         <article className="mx-auto max-w-[52rem] px-5 pb-24 md:px-10">
           <Link
