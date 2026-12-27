@@ -1,13 +1,14 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import JsonLd from '@/components/seo/JsonLd';
-import { nameOf, photoOf } from '@/components/market/data';
 import { rupees } from '@/components/market/money';
 import ClubGate from '@/components/store/membership/ClubGate';
-import JoinCard from '@/components/store/membership/JoinCard';
+import ClubTiles from '@/components/store/membership/ClubTiles';
+import ClubYear from '@/components/store/membership/ClubYear';
+import CoinStory from '@/components/store/membership/CoinStory';
+import JoinCard, { ClubJoin, JoinBar } from '@/components/store/membership/JoinCard';
 import MembershipFaq, { type MembershipFaqItem } from '@/components/store/membership/MembershipFaq';
+import SameBasket from '@/components/store/membership/SameBasket';
 import SavingsCalculator from '@/components/store/membership/SavingsCalculator';
-import { BTN_PRIMARY, CARD, SPLIT } from '@/components/store/ui/styles';
 import { getMembershipPlan, getProducts, getStoreConfig } from '@/lib/store/api';
 import { storeBreadcrumbSchema } from '@/lib/schema';
 import { SITE_URL } from '@/lib/site';
@@ -34,6 +35,10 @@ export function generateMetadata(): Metadata {
   };
 }
 
+/** A paper tag laid on the photo. */
+const TAG =
+  'absolute rounded-full bg-white px-4 py-2 text-note font-semibold text-ink shadow-md md:px-5 md:py-3 md:text-lead md:!leading-6';
+
 /** The example basket: everyday packs, priced both ways. */
 const BASKET = [
   'organic-toor-arhar-dal-1kg',
@@ -58,32 +63,6 @@ export default async function MembershipPage() {
   const months = Math.max(1, Math.round(plan.duration_days / 30));
   const coinValue = rupees(plan.coin_redeem_value_paise);
   const plainCoinValue = rupees((plan.coin_redeem_value_paise * plan.non_member_redeem_pct) / 100);
-  const coinsPer100 =
-    plan.coin_earn_paise_per_coin > 0 ? Math.floor(10_000 / plan.coin_earn_paise_per_coin) : 0;
-  const clubCoinsPer100 = Math.floor((coinsPer100 * plan.member_earn_multiplier_pct) / 100);
-
-  const rows: { label: string; plain: string; club: string }[] = [
-    { label: 'Prices', plain: 'As marked', club: `${plan.member_discount_pct}% lower` },
-    {
-      label: 'Delivery',
-      plain: delivery
-        ? delivery.freeFromPaise != null
-          ? `${rupees(delivery.flatPaise)}, free from ${rupees(delivery.freeFromPaise)}`
-          : rupees(delivery.flatPaise)
-        : 'Charged on small orders',
-      club: 'Always free',
-    },
-    {
-      label: 'Coins for every ₹100 you pay',
-      plain: String(coinsPer100),
-      club: String(clubCoinsPer100),
-    },
-    { label: 'What a coin is worth', plain: plainCoinValue, club: coinValue },
-    { label: 'Coins when you join', plain: 'None', club: String(plan.welcome_coins) },
-    ...(plan.birthday_coins
-      ? [{ label: 'Coins on your birthday', plain: 'None', club: String(plan.birthday_coins) }]
-      : []),
-  ];
 
   const faqs: MembershipFaqItem[] = [
     {
@@ -116,7 +95,6 @@ export default async function MembershipPage() {
     (p) => p !== undefined,
   );
   const plainSum = basket.reduce((n, p) => n + p.price_paise, 0);
-  const clubSum = basket.reduce((n, p) => n + (p.member_price_paise ?? p.price_paise), 0);
   const fee =
     delivery && (delivery.freeFromPaise == null || plainSum < delivery.freeFromPaise)
       ? delivery.flatPaise
@@ -132,139 +110,67 @@ export default async function MembershipPage() {
         ])}
       />
       <ClubGate questions={<MembershipFaq items={faqs} />}>
-        <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-[5fr_7fr] lg:gap-12">
-          <div>
-            <h1 className="text-head">Organikally Club</h1>
-            <p className="mt-4 text-pretty text-lead text-ink">
-              Pay {price} once. For {months} months every price is {plan.member_discount_pct}% lower
-              and delivery is free.
-            </p>
-            <a href="#join" className={`mt-8 ${BTN_PRIMARY}`}>
-              Join the Club
-            </a>
-          </div>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/media/home2/club-box.webp"
-            alt="A delivery box on a kitchen table with khapli atta, mustard oil, desi khaand and toor dal"
-            width={1536}
-            height={1024}
-            fetchPriority="high"
-            className="aspect-[3/2] w-full rounded-card object-cover"
-          />
-        </div>
+        <div className="space-y-16 lg:space-y-24">
+          <section
+            id="club-top"
+            className="grid grid-cols-1 items-center gap-8 lg:grid-cols-[5fr_7fr] lg:gap-12"
+          >
+            <div>
+              <h1 className="text-head">Organikally Club</h1>
+              <p className="mt-4 text-pretty text-lead text-ink md:text-title md:!leading-9">
+                Pay {price} once. Shop for less for {months} months.
+              </p>
+              <div className="mt-8">
+                <ClubJoin plan={plan} />
+              </div>
+              <p className="mt-4 text-note text-ink-muted">Nothing renews by itself.</p>
+            </div>
+            <div className="relative mb-6 md:mb-8">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/media/home2/club-box.webp"
+                alt="A delivery box on a kitchen table with khapli atta, mustard oil, desi khaand and toor dal"
+                width={1536}
+                height={1024}
+                fetchPriority="high"
+                className="aspect-[3/2] w-full rounded-card object-cover lg:rounded-[40px]"
+              />
+              <p className={`${TAG} left-[3%] top-[5%]`}>
+                {plan.member_discount_pct}% off every pack
+              </p>
+              {plan.free_delivery_for_members && (
+                <p className={`${TAG} left-[3%] top-[74%] md:left-[30%] md:top-[76%]`}>
+                  Delivered free
+                </p>
+              )}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/media/home2/club/pouch.webp"
+                alt=""
+                width={465}
+                height={395}
+                className="absolute -bottom-8 right-2 h-auto w-28 md:-bottom-10 md:right-4 md:w-44"
+              />
+              <p className={`${TAG} -bottom-6 right-28 md:right-48`}>Coins back</p>
+            </div>
+          </section>
 
-        <div className={`mt-12 lg:grid-rows-[auto_1fr] ${SPLIT}`}>
+          <section aria-label="What you get">
+            <ClubTiles plan={plan} />
+          </section>
+
           <SavingsCalculator plan={plan} delivery={delivery} />
+
+          {basket.length > 1 && (
+            <SameBasket products={basket} feePaise={plan.free_delivery_for_members ? fee : 0} />
+          )}
+
+          <CoinStory plan={plan} />
+          <ClubYear plan={plan} />
           <JoinCard plan={plan} months={months} />
-
-          <div className="min-w-0 space-y-6 lg:space-y-8">
-            {basket.length > 1 && (
-              <section aria-labelledby="same-basket" className={CARD}>
-                <h2 id="same-basket" className="text-title">
-                  The same basket, both ways
-                </h2>
-                <table className="tnum mt-6 w-full text-left text-copy text-ink">
-                  <thead className="text-note text-ink-muted">
-                    <tr>
-                      <th scope="col" className="pb-3 font-semibold">
-                        One order
-                      </th>
-                      <th scope="col" className="pb-3 pl-3 text-right font-semibold">
-                        Without
-                      </th>
-                      <th scope="col" className="pb-3 pl-3 text-right font-semibold text-forest">
-                        Club
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {basket.map((p) => (
-                      <tr key={p.id}>
-                        <th scope="row" className="py-2 font-normal">
-                          <span className="flex items-center gap-4">
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img
-                              src={photoOf(p.slug, p.primary_image)}
-                              alt=""
-                              width={128}
-                              height={128}
-                              loading="lazy"
-                              className="hidden h-16 w-16 rounded-xl object-cover sm:block"
-                            />
-                            <span>
-                              <Link
-                                href={`/store/${p.slug}/`}
-                                className="font-semibold underline-offset-4 hover:underline"
-                              >
-                                {nameOf(p)}
-                              </Link>
-                              {p.pack_size && `, ${p.pack_size}`}
-                            </span>
-                          </span>
-                        </th>
-                        <td className="pl-3 text-right">{rupees(p.price_paise)}</td>
-                        <td className="pl-3 text-right font-semibold text-forest">
-                          {rupees(p.member_price_paise ?? p.price_paise)}
-                        </td>
-                      </tr>
-                    ))}
-                    {delivery && (
-                      <tr>
-                        <th scope="row" className="py-3 font-normal">
-                          Delivery
-                        </th>
-                        <td className="pl-3 text-right">{fee > 0 ? rupees(fee) : 'Free'}</td>
-                        <td className="pl-3 text-right font-semibold text-forest">Free</td>
-                      </tr>
-                    )}
-                  </tbody>
-                  <tfoot className="border-t border-line text-lead font-semibold">
-                    <tr>
-                      <th scope="row" className="pt-4">
-                        Total
-                      </th>
-                      <td className="pl-3 pt-4 text-right">{rupees(plainSum + fee)}</td>
-                      <td className="pl-3 pt-4 text-right text-forest">{rupees(clubSum)}</td>
-                    </tr>
-                  </tfoot>
-                </table>
-              </section>
-            )}
-
-            <section aria-labelledby="club-compare" className={CARD}>
-              <h2 id="club-compare" className="text-title">
-                What changes when you join
-              </h2>
-              <table className="tnum mt-6 w-full text-left text-copy text-ink">
-                <thead className="text-note text-ink-muted">
-                  <tr>
-                    <td />
-                    <th scope="col" className="w-[30%] pb-2 pl-3 font-semibold">
-                      Without
-                    </th>
-                    <th scope="col" className="w-[26%] pb-2 pl-3 font-semibold text-forest">
-                      Club
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-line">
-                  {rows.map((r) => (
-                    <tr key={r.label}>
-                      <th scope="row" className="py-4 font-normal">
-                        {r.label}
-                      </th>
-                      <td className="py-4 pl-3">{r.plain}</td>
-                      <td className="py-4 pl-3 font-semibold text-forest">{r.club}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </section>
-
-            <MembershipFaq items={faqs} />
-          </div>
+          <MembershipFaq items={faqs} />
         </div>
+        <JoinBar plan={plan} months={months} />
       </ClubGate>
     </>
   );

@@ -9,6 +9,7 @@ import { formatDate } from '@/lib/format';
 import { rupees } from '@/components/market/money';
 import AccountShell from '@/components/store/account/AccountShell';
 import { BTN_PRIMARY, BTN_SECONDARY, CARD } from '@/components/store/ui/styles';
+import ClubTiles from './ClubTiles';
 import JoinClubButton from './JoinClubButton';
 
 const REASONS: Record<CoinReason, string> = {
@@ -20,6 +21,18 @@ const REASONS: Record<CoinReason, string> = {
   refund_reversal: 'Taken back after a refund',
   renewal_bonus: 'Thank you for renewing',
   birthday_bonus: 'Happy birthday',
+};
+
+/** A small picture for each kind of coin, so the list can be read at a glance. */
+const PICTURES: Record<CoinReason, string> = {
+  earn: 'club/bag.webp',
+  redeem: 'art-crate.webp',
+  redeem_release: 'club/pouch.webp',
+  welcome_bonus: 'club/door.webp',
+  admin_adjust: 'club/pouch.webp',
+  refund_reversal: 'club/pouch.webp',
+  renewal_bonus: 'club/calendar.webp',
+  birthday_bonus: 'club/mithai.webp',
 };
 
 /** What a member comes here for: is it still running, how many coins, and where they came from. */
@@ -37,6 +50,11 @@ export default function MemberHome({
   const coins = wallet?.balance_coins ?? view.wallet?.balance_coins ?? 0;
   const saved = view.savings?.member_discount_paise ?? 0;
   const orders = view.savings?.orders ?? 0;
+  // How much of the year has gone. After an early renewal more than a year can be left.
+  const used =
+    m?.days_remaining != null && plan.duration_days > 0
+      ? Math.max(3, Math.min(100, Math.round((1 - m.days_remaining / plan.duration_days) * 100)))
+      : null;
 
   useEffect(() => {
     let alive = true;
@@ -81,6 +99,17 @@ export default function MemberHome({
               `, ${m.days_remaining} ${m.days_remaining === 1 ? 'day' : 'days'} left`}
             .
           </p>
+          {used != null && (
+            <div className="mt-6" aria-hidden="true">
+              <div className="h-3 overflow-hidden rounded-full bg-paper/20">
+                <div className="h-full rounded-full bg-yellow" style={{ width: `${used}%` }} />
+              </div>
+              <div className="mt-2 flex justify-between text-note">
+                <span>Joined</span>
+                <span>{m?.expires_at && formatDate(m.expires_at)}</span>
+              </div>
+            </div>
+          )}
           <dl className="tnum mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2">
             <div>
               <dt className="text-copy">Coins to spend</dt>
@@ -117,7 +146,16 @@ export default function MemberHome({
                   key={`${e.at}-${i}`}
                   className="flex items-center justify-between gap-4 py-4 last:pb-0"
                 >
-                  <span className="min-w-0">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={`/media/home2/${PICTURES[e.reason] ?? 'club/pouch.webp'}`}
+                    alt=""
+                    width={112}
+                    height={112}
+                    loading="lazy"
+                    className="h-14 w-14 shrink-0 object-contain"
+                  />
+                  <span className="min-w-0 flex-1">
                     <span className="block text-copy font-semibold text-ink">
                       {REASONS[e.reason] ?? 'Coins'}
                     </span>
@@ -135,9 +173,13 @@ export default function MemberHome({
           </section>
         )}
 
+        <section aria-label="Your benefits">
+          <ClubTiles plan={plan} compact />
+        </section>
+
         <section aria-labelledby="club-includes" className={CARD}>
           <h2 id="club-includes" className="text-title">
-            What you get
+            Everything in the Club
           </h2>
           <ul className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
             {plan.benefits.map((b) => (
