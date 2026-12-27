@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { CalendarClock, BadgeCheck, Leaf, Hash, Droplet, Wind, Flame, ArrowRight } from 'lucide-react';
+import { CalendarClock, CalendarX, BadgeCheck, Hash, Droplet, Wind, Flame, ArrowRight } from 'lucide-react';
 import MarketingShell, { Section, PageHero } from '@/components/marketing/MarketingShell';
 import SectionTitle from '@/components/ui/SectionTitle';
 import Reveal from '@/components/ui/Reveal';
@@ -9,7 +9,7 @@ import AuthenticityCheck from './AuthenticityCheck';
 export const metadata: Metadata = {
   title: 'Product authentication',
   description:
-    'Every Organikally pack carries its own proof: the press date, FSSAI licence number, organic certification and batch code, plus the sensory cues of a real cold-pressed oil.',
+    'What to check on an Organikally pack: the packing date, use-by date, batch number and FSSAI number, plus the colour and smell of a real cold-pressed oil.',
   alternates: { canonical: '/product-authentication/' },
 };
 
@@ -21,27 +21,27 @@ export const metadata: Metadata = {
 const markers = [
   {
     icon: CalendarClock,
-    title: 'Press date',
-    body: 'The day this oil was pressed, printed on the pack. Freshness you can see rather than take on trust, the closer to it, the brighter the aroma.',
-    where: 'On the bottle label, near the batch code.',
+    title: 'Packed On',
+    body: 'The day this pack was filled. The nearer you are to it, the fresher the food.',
+    where: 'On the label, near the batch number.',
   },
   {
     icon: BadgeCheck,
-    title: 'FSSAI licence number',
-    body: 'The food-safety licence under which this oil is made and sold. It ties the pack to a real, registered kitchen.',
-    where: 'Printed on the pack and in the footer of this site.',
+    title: 'FSSAI number',
+    body: 'The food-safety number of the business that packed it. Every packed food sold in India must carry one.',
+    where: 'Beside the name and address of the packer.',
   },
   {
-    icon: Leaf,
-    title: 'Organic certification',
-    body: 'The mark that the seed was organically grown and the oil unrefined, not just described that way. Purity you can check.',
-    where: 'On the pack, alongside the certification details.',
+    icon: CalendarX,
+    title: 'Use By',
+    body: 'The last day to use it. If a pack reaches you close to this date or past it, tell us.',
+    where: 'Just below the packing date.',
   },
   {
     icon: Hash,
-    title: 'Batch code',
-    body: 'The code for this one press run. It keeps your bottle traceable to a single pressing rather than a blend of unknowns.',
-    where: 'On the bottle label, next to the press date.',
+    title: 'Batch number',
+    body: 'The number shared by packs filled together. Send it to us if anything seems wrong with yours.',
+    where: 'On the label, next to the dates.',
   },
 ];
 
@@ -70,7 +70,7 @@ export default function ProductAuthenticationPage() {
         <PageHero
           eyebrow="Purity you can check"
           title="Product authentication"
-          lead="Every pack carries its own proof. Here is what to look for, what each mark means, and how to confirm it with us."
+          lead="Four things are printed on every pack. Here is what each one means, and how to reach us if something looks wrong."
         />
       </Section>
 
@@ -108,9 +108,8 @@ export default function ProductAuthenticationPage() {
           What does your code mean?
         </SectionTitle>
         <p className="mt-5 max-w-measure leading-relaxed text-ink-muted">
-          Have a bottle in hand? Enter the batch code or press date and we will explain what that
-          marker should tell you. To confirm a specific pack against our records, it points you
-          straight to us.
+          Have a pack in hand? Type its batch number or one of its dates and we will explain what it
+          tells you. To ask about that pack, you can write to us from here.
         </p>
         <div className="mt-8 max-w-2xl">
           <Reveal>
@@ -151,7 +150,7 @@ export default function ProductAuthenticationPage() {
       {/* Closing CTA: report a concern. */}
       <Section tone="forest" className="py-16 md:py-20">
         <Reveal className="text-center">
-          <h2 className="font-heading text-2xl font-extrabold uppercase leading-tight tracking-[-0.01em] md:text-3xl">
+          <h2 className="font-heading text-2xl font-extrabold uppercase leading-tight tracking-[-0.01em] text-cream md:text-3xl">
             Something not adding up?
           </h2>
           <p className="mx-auto mt-3 max-w-xl leading-relaxed text-cream/80">

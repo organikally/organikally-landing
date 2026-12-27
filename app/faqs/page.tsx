@@ -147,7 +147,7 @@ export default async function FaqsPage() {
       {/* Closing CTA: an open door for anything not covered. */}
       <Section tone="forest" className="py-16 md:py-20">
         <Reveal className="text-center">
-          <h2 className="font-heading text-2xl font-extrabold uppercase leading-tight tracking-[-0.01em] md:text-3xl">
+          <h2 className="font-heading text-2xl font-extrabold uppercase leading-tight tracking-[-0.01em] text-cream md:text-3xl">
             Still have a question?
           </h2>
           <p className="mx-auto mt-3 max-w-xl leading-relaxed text-cream/80">

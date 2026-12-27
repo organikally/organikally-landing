@@ -2,10 +2,10 @@
 
 import { useState, type FormEvent } from 'react';
 import { Search, ArrowRight } from 'lucide-react';
-import { site } from '@/lib/site';
+import { DEFAULT_SUPPORT_EMAIL } from '@/lib/legal';
 
 // A friendly, honest helper. It does NOT query a live database. It reads what the
-// buyer typed, works out whether it looks like a press date or a batch code, and
+// buyer typed, works out whether it looks like a date or a batch number, and
 // explains what that marker should tell them, then points them to us to confirm a
 // specific pack. No fake lookups, no invented "verified" result.
 
@@ -22,27 +22,27 @@ function readMarker(raw: string): Guidance {
   if (looksLikeDate(v)) {
     return {
       kind: 'date',
-      heading: 'That reads like a press date',
-      body: 'The press date is the day this oil was actually pressed. The closer today is to it, the fresher the aroma. It should match the date printed on your pack, and sit within the last few months.',
+      heading: 'That reads like a date',
+      body: 'Look at the words beside it. “Packed On” is the day the pack was filled, so nearer is fresher. “Use By” is the last day to use it.',
     };
   }
   if (looksLikeCode(v)) {
     return {
       kind: 'code',
-      heading: 'That reads like a batch code',
-      body: 'A batch code ties your bottle to a single press run. It is how we trace one pack back to its pressing. Keep it handy if you ever write to us about this bottle.',
+      heading: 'That reads like a batch number',
+      body: 'Packs filled together share a batch number. Keep it handy if you write to us about this pack.',
     };
   }
   return {
     kind: 'unknown',
-    heading: 'Marker noted',
-    body: 'Every pack carries a press date and a batch code. If what you entered is one of those, we can check it against our records for you.',
+    heading: 'We could not tell what that is',
+    body: 'Look for “Packed On”, “Use By” or “Batch No.” on the label and type what is printed beside it. If you are still unsure, write to us.',
   };
 }
 
 const verifyMailto = (entered: string) =>
-  `mailto:${site.email}?subject=${encodeURIComponent('Verify a pack')}&body=${encodeURIComponent(
-    `Hi Organikally, I'd like to confirm a pack. The marker on my pack reads: ${entered}`,
+  `mailto:${DEFAULT_SUPPORT_EMAIL}?subject=${encodeURIComponent('About a pack')}&body=${encodeURIComponent(
+    `Hi Organikally, I have a question about a pack. It reads: ${entered}`,
   )}`;
 
 export default function AuthenticityCheck() {
@@ -55,7 +55,7 @@ export default function AuthenticityCheck() {
     e.preventDefault();
     const v = value.trim();
     if (!v) {
-      setError('Enter the batch code or press date printed on your pack.');
+      setError('Type the batch number or a date printed on your pack.');
       setResult(null);
       return;
     }
@@ -68,11 +68,11 @@ export default function AuthenticityCheck() {
     <div className="rounded-card border border-forest/12 bg-paper p-6 shadow-sm md:p-8">
       <form onSubmit={onSubmit} noValidate>
         <label htmlFor="auth-marker" className="block font-heading text-base font-bold uppercase tracking-[-0.01em] text-forest">
-          Check what your marker means
+          What does it say?
         </label>
         <p id="auth-help" className="mt-2 text-sm leading-relaxed text-ink-muted">
-          Type the batch code or press date from your pack. This tells you what that marker should
-          mean. It does not look up a live database, so to confirm a specific pack, write to us.
+          Type the batch number or a date from your pack. This explains what it means. It does not
+          look the pack up, so write to us with any question about it.
         </p>
         <div className="mt-4 flex flex-col gap-3 sm:flex-row">
           <input
@@ -92,7 +92,7 @@ export default function AuthenticityCheck() {
             className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-forest px-6 py-3 font-semibold text-cream transition hover:bg-forest-deep active:scale-[.98]"
           >
             <Search className="h-4 w-4" strokeWidth={1.8} aria-hidden="true" />
-            Explain my marker
+            Explain it
           </button>
         </div>
       </form>
@@ -109,7 +109,7 @@ export default function AuthenticityCheck() {
               href={verifyMailto(entered)}
               className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-forest hover:text-forest-deep"
             >
-              Confirm this pack with us
+              Write to us about this pack
               <ArrowRight className="h-4 w-4" strokeWidth={1.8} aria-hidden="true" />
             </a>
           </div>

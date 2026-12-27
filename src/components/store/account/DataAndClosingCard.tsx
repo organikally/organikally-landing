@@ -38,7 +38,7 @@ export default function DataAndClosingCard({ days }: { days: number }) {
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'my-organikaly-data.json';
+      a.download = 'my-organikally-data.json';
       document.body.appendChild(a);
       a.click();
       a.remove();

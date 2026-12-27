@@ -25,7 +25,7 @@ export const metadata: Metadata = {
 };
 
 // Wholesale / trade page. Honest by design: no invented tiers, no printed prices.
-// Pricing and certifications are genuinely quoted per account, so the page says so
+// Pricing is genuinely quoted per account, so the page says so
 // and routes every enquiry to the trade desk (WhatsApp when configured, else email).
 
 type Item = { icon: LucideIcon; title: string; body: string };
@@ -61,8 +61,8 @@ const benefits: Item[] = [
   },
   {
     icon: ShieldCheck,
-    title: 'Certifications & documentation',
-    body: 'Organic and FSSAI paperwork on request, so your own compliance is covered.',
+    title: 'Paperwork',
+    body: 'Our FSSAI details on request, for your own records.',
   },
   {
     icon: PackageCheck,
@@ -95,7 +95,7 @@ export default function WholesalePage() {
         <PageHero
           eyebrow="Bulk & trade"
           title="Organikally Wholesale Club"
-          lead="Cold-pressed mustard oil and organic staples in bulk, for kirana stores, cloud kitchens, restaurants and corporate gifting. Real documentation, steady stock, one person to call."
+          lead="Cold-pressed mustard oil and organic staples in bulk, for kirana stores, cloud kitchens, restaurants and corporate gifting. Tell us what you need and we will quote for it."
         />
       </Section>
 
@@ -134,8 +134,7 @@ export default function WholesalePage() {
             </h2>
             <p className="mt-4 text-base leading-relaxed text-cream/85">
               Tell us what you sell or cook and roughly how much you move. We come back with
-              pricing and the certifications you need. Both are shared on request, per account,
-              never a fixed rate card.
+              pricing for your account, never a fixed rate card.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
               {site.whatsappConfigured ? (

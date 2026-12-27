@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { Sparkles, Ban, Eye, HandHeart, BadgeCheck, MapPin } from 'lucide-react';
+import { Sparkles, Ban, Eye, HandHeart, MessageCircle, Hash } from 'lucide-react';
 import MarketingShell, { Section, PageHero } from '@/components/marketing/MarketingShell';
 import SectionTitle from '@/components/ui/SectionTitle';
 import Reveal from '@/components/ui/Reveal';
@@ -8,7 +8,7 @@ import Reveal from '@/components/ui/Reveal';
 export const metadata: Metadata = {
   title: 'Our Vision & Mission',
   description:
-    'Our vision and mission at Organikally: unrefined, traceable, trusted everyday staples, and cold-pressed organically grown food from a single source, with proof on every pack.',
+    'What Organikally is working towards: everyday staples that are cold-pressed, stone-ground and unpolished, and a shop that says only what it can prove.',
   alternates: { canonical: '/vision/' },
 };
 
@@ -23,27 +23,27 @@ const principles = [
   {
     icon: Ban,
     title: 'Nothing refined out',
-    body: 'Cold-pressed and unrefined, so colour, aroma and character stay in.',
+    body: 'Oil is pressed, atta is stone-ground and gur is boiled. Colour and aroma stay in.',
   },
   {
     icon: Eye,
     title: 'Freshness you can see',
-    body: 'The press date is printed on the pack, not hidden behind a promise.',
+    body: 'The packing date is printed on the pack, next to the use-by date.',
   },
   {
     icon: HandHeart,
     title: 'Fair to the farm',
-    body: 'We buy from growers we know, and want them to keep growing this way.',
+    body: 'We want you to see the names and faces of the people who grow your food, once they say yes.',
   },
   {
-    icon: BadgeCheck,
-    title: 'Only claims we can stand behind',
-    body: 'Every line on the label is one we can defend, on paper and in the bottle.',
+    icon: MessageCircle,
+    title: 'Open to correction',
+    body: 'If a line on this site or on a pack is wrong, tell us and we will fix it.',
   },
   {
-    icon: MapPin,
-    title: 'Traceable to source',
-    body: 'Single-source, so a batch leads back to the field it was grown in.',
+    icon: Hash,
+    title: 'A number on every pack',
+    body: 'Each pack carries a batch number. Send it to us if anything seems wrong.',
   },
 ];
 
@@ -65,8 +65,8 @@ export default function VisionPage() {
             <article className="flex h-full flex-col rounded-card border border-line bg-surface p-8 md:p-10">
               <p className="eyebrow">Our vision</p>
               <p className="mt-5 font-display text-[clamp(1.5rem,2.4vw,2.1rem)] leading-[1.18] text-ink">
-                An India where everyday staples are unrefined, traceable and trusted, where the oil,
-                the dal and the sugar in a kitchen are the real thing.
+                An India where everyday staples are unrefined and trusted, where the oil, the dal
+                and the sugar in a kitchen are the real thing.
               </p>
             </article>
           </Reveal>
@@ -74,8 +74,8 @@ export default function VisionPage() {
             <article className="flex h-full flex-col rounded-card border border-line bg-surface p-8 md:p-10">
               <p className="eyebrow">Our mission</p>
               <p className="mt-5 font-display text-[clamp(1.5rem,2.4vw,2.1rem)] leading-[1.18] text-ink">
-                To bring cold-pressed, organically grown food from a single trusted source to every
-                kitchen, with proof on every pack.
+                To bring cold-pressed, stone-ground and unpolished food to every kitchen, and to say
+                only what we can prove.
               </p>
             </article>
           </Reveal>
@@ -116,7 +116,7 @@ export default function VisionPage() {
               }}
             />
             <blockquote className="relative mx-auto max-w-3xl font-display text-[clamp(1.6rem,3.4vw,2.6rem)] leading-[1.2] text-cream">
-              We would rather print the press date than make a promise we cannot keep.
+              We would rather leave a claim out than print one we cannot prove.
             </blockquote>
             <figcaption className="relative mt-6 text-xs font-semibold uppercase tracking-[0.16em] text-yellow">
               The Organikally promise
@@ -130,14 +130,14 @@ export default function VisionPage() {
         <Reveal className="text-center">
           <h2 className="font-display text-2xl text-ink">See where it comes from</h2>
           <p className="mt-3 text-ink-muted">
-            Meet the growers behind the seed, or read the fuller story of why we started.
+            See what grows in each month of the year, or read our story.
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <Link
               href="/farmers/"
               className="inline-flex items-center gap-2 rounded-full bg-forest px-6 py-3 font-medium text-cream transition-colors duration-300 hover:bg-forest-deep"
             >
-              Meet the farmers
+              The farmer’s year
             </Link>
             <Link
               href="/about/"

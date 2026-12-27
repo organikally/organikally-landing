@@ -118,7 +118,7 @@ export const generatedPosts: Post[] = [
     },
     {
       "type": "p",
-      "text": "For everyday cooking, the sensible target isn't the lowest sticker price — it's the best genuine oil per litre. Look for \"kachi ghani\" or \"cold-pressed\" on the label, a clear pressing or best-before date, an intact seal, and a visible FSSAI licence number. If you'd rather skip the guesswork, our cold-pressed sarson oil is single-sourced, sealed and priced by the litre, so you can compare it honestly against whatever's on your shelf."
+      "text": "For everyday cooking, the sensible target isn't the lowest sticker price — it's the best genuine oil per litre. Look for \"kachi ghani\" or \"cold-pressed\" on the label, a clear pressing or best-before date, an intact seal, and a visible FSSAI licence number. If you'd rather skip the guesswork, our cold-pressed sarson oil is unblended, sealed and priced by the litre, so you can compare it honestly against whatever's on your shelf."
     },
     {
       "type": "h2",
@@ -294,7 +294,7 @@ export const generatedPosts: Post[] = [
     },
     {
       "type": "p",
-      "text": "If you'd like to skip the guesswork, you can buy Organikally's cold-pressed (kachi ghani) mustard oil directly from our store — pressed from a traceable source and bottled to protect its aroma. Start with a small bottle, cook your usual sabzi or achaar with it, and let the smell of the tadka tell you whether it's the one."
+      "text": "If you'd like to skip the guesswork, you can buy Organikally's cold-pressed (kachi ghani) mustard oil directly from our store, unrefined and unblended. Start with a small bottle, cook your usual sabzi or achaar with it, and let the smell of the tadka tell you whether it's the one."
     },
     {
       "type": "h2",

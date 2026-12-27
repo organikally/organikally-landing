@@ -18,10 +18,6 @@ export const site = {
   url: SITE_URL,
   // Placeholders, see MANUAL_STEPS.md
   fssaiLicence: '[FSSAI Lic. No., to be supplied]',
-  // Real per-batch press date, printed on the pack. Kept empty so the "Proof"
-  // section shows its honest neutral "Small-batch fresh" stamp rather than a
-  // fabricated date; wire the true batch date here before launch (see MANUAL_STEPS).
-  pressDate: '',
   email: 'hello@organikaly.com',
   whatsappConfigured: WHATSAPP_NUMBER.length > 0,
   social: {

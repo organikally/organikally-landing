@@ -10,10 +10,6 @@ export const faqs: Faq[] = [
     a: 'Kachi ghani is the traditional cold-pressing method: the seed is crushed slowly at low temperature, without the heat or chemical refining used to make commodity oils. That’s what keeps the oil’s natural golden colour, its characteristic pungent aroma, and the goodness the seed already holds.',
   },
   {
-    q: 'Is Organikally mustard oil really organic?',
-    a: 'It’s pressed from organically grown yellow mustard seed, and nothing is added or refined out. Our FSSAI licence and organic certification details are printed on the pack, so it’s purity you can check for yourself, not just a word on a label.',
-  },
-  {
     q: 'What is the difference between yellow and black mustard oil?',
     a: 'Yellow (sarson) mustard gives a milder, rounder flavour and a clean golden oil, while black mustard is sharper and more biting. Both are traditional to Indian cooking; yellow mustard oil is the easy, everyday choice for tadka, sautéing and pickling.',
   },
@@ -39,19 +35,19 @@ export const faqs: Faq[] = [
   },
   {
     q: 'Is the oil refined or blended with anything?',
-    a: 'No. It’s single-source cold-pressed yellow mustard oil — unrefined, unblended, with nothing added and nothing taken out. What’s in the bottle is simply what came out of the press.',
+    a: 'No. It is cold-pressed yellow mustard oil, unrefined and unblended. The only ingredient on the label is mustard seed.',
   },
   {
     q: 'How should I store it, and how long does it keep?',
-    a: 'Keep it in a cool, dark place away from direct sunlight, with the cap closed. Cold-pressed oil is best enjoyed within a few months of opening, while the aroma is at its freshest — the best-before date is printed on the pack.',
+    a: 'Keep it in a cool, dark place away from direct sunlight, with the cap closed. Cold-pressed oil is best enjoyed within a few months of opening, while the aroma is at its freshest. The use-by date is printed on the pack.',
   },
   {
-    q: 'What is the press date, and why does it matter?',
-    a: 'We print the day the oil was pressed on every bottle, so freshness is something you can see rather than take on trust. The closer to that date, the brighter the aroma — it’s the simplest proof of freshness we can give you.',
+    q: 'What dates are printed on the pack?',
+    a: 'Two. “Packed On” is the day the pack was filled, and “Use By” is the last day to use it. The nearer you are to the packing date, the brighter the aroma. The batch number is printed with them, so send it to us if anything seems wrong with a pack.',
   },
   {
     q: 'How do I order, and do you sell wholesale?',
-    a: 'Tap any “Order” button to message us on WhatsApp and we’ll help you buy directly. For kirana stores, cloud kitchens and corporate gifting, use the bulk & trade enquiry — we’re glad to share certifications and pricing.',
+    a: 'Add what you need to the cart in our online store, enter your pincode and pay online. For kirana stores, cloud kitchens and corporate gifting, use the wholesale enquiry page.',
   },
   {
     q: 'Is mustard oil banned?',
@@ -67,7 +63,7 @@ export const faqs: Faq[] = [
   },
   {
     q: 'How do I know the mustard oil is pure and not adulterated?',
-    a: 'Look for a genuine FSSAI licence and organic certification on the pack, a true deep-golden colour, and the characteristic pungency — real cold-pressed oil is honestly aromatic. We print our sourcing and press details so purity is something you can check; our product authentication page walks through how to verify a genuine pack.',
+    a: 'Read the label first. The ingredient should be mustard seed and nothing else, and the pack should carry an FSSAI number, a batch number and a use-by date. Then trust your nose: real cold-pressed mustard oil is golden and sharply aromatic. Our “Check a product” page shows what to look for on one of our packs.',
   },
   {
     q: 'Is mustard oil cholesterol-free?',
