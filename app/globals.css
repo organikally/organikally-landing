@@ -379,6 +379,131 @@
     }
   }
 
+  /* ── Homepage version 2: the shop front ── */
+  .market-ticker {
+    animation: market-ticker 48s linear infinite;
+  }
+  .market-ticker:hover {
+    animation-play-state: paused;
+  }
+  @keyframes market-ticker {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+  /* Drawn wheat, barely there, so the plain ground is not empty. */
+  .market-ground {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360' fill='none' stroke='%231E472B' stroke-opacity='.06' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M60 170C62 120 74 80 96 44M70 118c-14-4-22-14-22-28 14 4 21 13 22 28Zm3-6c12-6 24-4 34 5-13 6-25 4-34-5Zm7-32c-13-5-20-15-19-29 13 5 20 15 19 29Zm4-6c12-5 23-3 33 6-12 5-24 4-33-6ZM250 330c4-52 20-92 48-124M262 278c-14-5-21-15-20-29 13 5 20 15 20 29Zm4-6c13-5 24-3 33 7-12 5-24 3-33-7Zm10-32c-12-6-18-16-16-30 12 6 18 16 16 30Zm5-5c13-4 24-1 32 9-13 4-24 1-32-9Z'/%3E%3Ccircle cx='230' cy='70' r='26'/%3E%3Cpath d='M204 70a26 9 0 0 0 52 0M110 270h70a35 32 0 0 1-70 0ZM122 262c4-10 12-10 16 0 4-14 14-14 18 0 3-8 9-8 12 0'/%3E%3C/svg%3E");
+  }
+  .market-numeral {
+    position: absolute;
+    left: 0;
+    top: 24px;
+    font-family: var(--font-display), serif;
+    font-size: 176px;
+    line-height: 1;
+    color: transparent;
+    -webkit-text-stroke: 3px #fff;
+  }
+  /* The painted sign: two tilted boards. */
+  .market-sticker {
+    position: absolute;
+    left: 50%;
+    top: -56px;
+    z-index: 1;
+    transform: translateX(-50%) rotate(-4deg);
+    font-size: 2.25rem;
+    line-height: 1;
+    white-space: nowrap;
+  }
+  .market-sticker span {
+    display: block;
+    width: max-content;
+    border: 6px solid rgb(var(--paper));
+    border-radius: 16px;
+    padding: 8px 20px 10px;
+  }
+  .market-sticker span:first-child {
+    margin-left: 16px;
+    background: rgb(var(--paper));
+    color: rgb(var(--forest));
+  }
+  .market-sticker span:last-child {
+    margin-top: -10px;
+    background: rgb(var(--forest));
+    color: rgb(var(--paper));
+  }
+  .market-proof-words {
+    position: absolute;
+    inset: auto 0 0;
+    padding: 48px 16px 16px;
+    color: rgb(var(--paper));
+    background: linear-gradient(to top, rgb(var(--forest-deep) / 0.94) 35%, transparent);
+  }
+  /* The open tab flows into the shelf below it. */
+  .meal-tab-on {
+    border-radius: 64px 64px 0 0;
+    background: #e3bc62;
+  }
+  .meal-tab-on::before,
+  .meal-tab-on::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    width: 24px;
+    height: 24px;
+    pointer-events: none;
+  }
+  .meal-tab-on::before {
+    right: 100%;
+    background: radial-gradient(circle at 0 0, transparent 24px, #e3bc62 24.5px);
+  }
+  .meal-tab-on::after {
+    left: 100%;
+    background: radial-gradient(circle at 100% 0, transparent 24px, #e3bc62 24.5px);
+  }
+  .market-pennant {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    border-left: 8px solid rgb(var(--forest));
+    border-radius: 0 20px 20px 0;
+    background: #fff;
+    padding: 16px;
+  }
+  @media (min-width: 768px) {
+    .market-pennant {
+      display: block;
+      border-left: 0;
+      border-top: 8px solid rgb(var(--forest));
+      border-radius: 0;
+      padding: 24px 24px 56px;
+      text-align: center;
+      clip-path: polygon(0 0, 100% 0, 100% calc(100% - 32px), 50% 100%, 0 calc(100% - 32px));
+    }
+  }
+  @media (min-width: 1024px) {
+    .market-numeral {
+      font-size: 224px;
+    }
+    .market-sticker {
+      left: -120px;
+      top: 50%;
+      transform: translateY(-50%) rotate(-4deg);
+      font-size: 2.75rem;
+    }
+    /* Spiral binding between the notebook's cover and its page. */
+    .market-page::before {
+      content: '';
+      position: absolute;
+      left: -14px;
+      top: 40px;
+      bottom: 40px;
+      width: 28px;
+background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='20'%3E%3Cg stroke='%231C1912' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M5 8h18M5 13h18' /%3E%3C/g%3E%3C/svg%3E") repeat-y;
+    }
+  }
+
   /* ── Reveal on scroll ──
      Communicates reading order: content settles in, then stays. IntersectionObserver
      driven (see Reveal.tsx), never a scroll listener, so it never fights the scrub. */

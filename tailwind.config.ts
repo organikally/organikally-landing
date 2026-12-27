@@ -24,6 +24,15 @@ const config: Config = {
         },
         cream: 'rgb(var(--cream) / <alpha-value>)',
         rust: 'rgb(var(--rust) / <alpha-value>)',
+        // Homepage version 2: panel colours named after what they look like.
+        market: {
+          ground: '#F5F7F3',
+          pista: '#DDE7DA',
+          wheat: '#E9DDC0',
+          haldi: '#E3BC62',
+          maida: '#FBF4DC',
+          rajma: '#6E2B25',
+        },
       },
       fontFamily: {
         display: ['var(--font-display)', 'Georgia', 'serif'],

@@ -190,52 +190,18 @@ function Bar({ departments, categories }: Props) {
       )}
 
       {panel === 'menu' && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Menu"
-          className="fixed inset-0 z-50 overflow-y-auto bg-paper px-4 pb-8 pt-4 lg:hidden"
-        >
-          <div className="flex items-center justify-between pl-4">
-            <Wordmark className="h-8 w-auto" />
-            <button
-              type="button"
-              aria-label="Close menu"
-              onClick={() => setPanel(null)}
-              // eslint-disable-next-line jsx-a11y/no-autofocus
-              autoFocus
-              className={icon}
-            >
-              <X className="h-6 w-6" />
-            </button>
-          </div>
-          <ul className="mt-4 grid gap-1 sm:grid-cols-2">
-            {departments.map((d) => (
-              <li key={d.href}>
-                <DepartmentLink d={d} />
-              </li>
-            ))}
-          </ul>
-          <Link
-            href="/store/"
-            className="mt-4 flex h-14 items-center justify-center rounded-full bg-yellow text-copy font-semibold text-ink"
-          >
-            Shop everything
-          </Link>
-          <nav aria-label="Main" className="mt-6 grid px-2">
-            {[...nav, { label: isAuthed ? 'My account' : 'Sign in', href: accountHref }].map((item) => (
-              <Link key={item.href} href={item.href} className="flex h-14 items-center text-title text-ink">
-                {item.label}
-              </Link>
-            ))}
-          </nav>
-        </div>
+        <PhoneMenu
+          departments={departments}
+          accountHref={accountHref}
+          isAuthed={isAuthed}
+          onClose={() => setPanel(null)}
+        />
       )}
     </header>
   );
 }
 
-function DepartmentLink({ d }: { d: Department }) {
+export function DepartmentLink({ d }: { d: Department }) {
   return (
     <Link
       href={d.href}
@@ -252,5 +218,61 @@ function DepartmentLink({ d }: { d: Department }) {
         )}
       </span>
     </Link>
+  );
+}
+
+/** The full-screen menu on phones and tablets, shared by both headers. */
+export function PhoneMenu({
+  departments,
+  accountHref,
+  isAuthed,
+  onClose,
+}: {
+  departments: Department[];
+  accountHref: string;
+  isAuthed: boolean;
+  onClose: () => void;
+}) {
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Menu"
+      className="fixed inset-0 z-50 overflow-y-auto bg-paper px-4 pb-8 pt-4 lg:hidden"
+    >
+      <div className="flex items-center justify-between pl-4">
+        <Wordmark className="h-8 w-auto" />
+        <button
+          type="button"
+          aria-label="Close menu"
+          onClick={onClose}
+          // eslint-disable-next-line jsx-a11y/no-autofocus
+          autoFocus
+          className="flex h-12 w-12 items-center justify-center rounded-full text-ink hover:bg-forest/10"
+        >
+          <X className="h-6 w-6" />
+        </button>
+      </div>
+      <ul className="mt-4 grid gap-1 sm:grid-cols-2">
+        {departments.map((d) => (
+          <li key={d.href}>
+            <DepartmentLink d={d} />
+          </li>
+        ))}
+      </ul>
+      <Link
+        href="/store/"
+        className="mt-4 flex h-14 items-center justify-center rounded-full bg-yellow text-copy font-semibold text-ink"
+      >
+        Shop everything
+      </Link>
+      <nav aria-label="Main" className="mt-6 grid px-2">
+        {[...nav, { label: isAuthed ? 'My account' : 'Sign in', href: accountHref }].map((item) => (
+          <Link key={item.href} href={item.href} className="flex h-14 items-center text-title text-ink">
+            {item.label}
+          </Link>
+        ))}
+      </nav>
+    </div>
   );
 }
