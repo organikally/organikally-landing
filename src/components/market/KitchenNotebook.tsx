@@ -50,11 +50,14 @@ export default function KitchenNotebook({
         <h2 id="kitchen" className="px-6 text-title !text-paper lg:px-10">
           {title}
         </h2>
+        {/* One marker slides between equal tabs, so its corners never change shape on the way. */}
         <div
           role="tablist"
           aria-label={title}
-          className="mt-4 flex px-10 lg:mt-0 lg:flex-col lg:px-0 lg:pl-4"
+          style={{ '--n': shown.length, '--at': at } as React.CSSProperties}
+          className="relative mx-10 mt-4 grid w-fit auto-cols-fr grid-flow-col lg:mx-0 lg:ml-4 lg:mt-0 lg:w-auto lg:grid-flow-row"
         >
+          <span aria-hidden="true" className="note-marker" />
           {shown.map((p, i) => (
             <button
               key={p.key}
@@ -69,7 +72,7 @@ export default function KitchenNotebook({
               tabIndex={i === at ? 0 : -1}
               onClick={() => setActive(p.key)}
               onKeyDown={onKey}
-              className={`note-tab relative flex h-16 items-center px-4 text-left font-display text-title transition-colors min-[380px]:px-6 lg:h-20 lg:text-[2rem] ${i === at ? 'note-tab-on text-forest' : 'text-paper hover:text-market-haldi'}`}
+              className={`relative flex h-16 items-center px-4 text-left font-display text-title transition-colors duration-200 min-[380px]:px-6 lg:h-20 lg:text-[2rem] ${i === at ? 'text-forest' : 'text-paper hover:text-market-haldi'}`}
             >
               {p.label}
             </button>
