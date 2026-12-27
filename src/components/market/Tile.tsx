@@ -12,9 +12,12 @@ import { rupees } from './money';
 export default function Tile({
   product: p,
   onDark = false,
+  quiet = false,
 }: {
   product: StorefrontProduct;
   onDark?: boolean;
+  /** Add without sliding the cart open, for shelves on the cart page itself. */
+  quiet?: boolean;
 }) {
   const { add, busy, isMember } = useCart();
   const [added, setAdded] = useState(false);
@@ -39,6 +42,7 @@ export default function Tile({
         max_qty_per_order: p.max_qty_per_order ?? null,
       },
       1,
+      { quiet },
     );
     if (refused) return setRefusal(refused);
     setAdded(true);

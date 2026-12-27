@@ -1,28 +1,30 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { X, ShoppingBag, Trash2 } from 'lucide-react';
+import { X, Trash2 } from 'lucide-react';
 import { useCart } from '@/lib/store/cart-context';
 import { useAuth } from '@/lib/store/auth-context';
-import { formatPaise } from '@/lib/format';
+import { ours } from '@/components/market/data';
+import { rupees } from '@/components/market/money';
 import StoreImage from './StoreImage';
 import QuantityStepper from './QuantityStepper';
-import Price from './Price';
 import FreeShippingNudge from './FreeShippingNudge';
 
 export default function CartDrawer() {
-  const { isMember, memberSavingsPaise, isOpen, closeCart, items, subtotalPaise, itemCount, notices, error, updateQty, remove } =
+  const { isMember, memberSavingsPaise, isOpen, closeCart, items, subtotalPaise, couponDiscountPaise, itemCount, notices, error, updateQty, remove } =
     useCart();
   const { isAuthed } = useAuth();
   const router = useRouter();
+  const closeButton = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && closeCart();
     if (isOpen) {
       document.documentElement.style.overflow = 'hidden';
       window.addEventListener('keydown', onKey);
+      closeButton.current?.focus({ preventScroll: true });
     }
     return () => {
       window.removeEventListener('keydown', onKey);
@@ -38,7 +40,7 @@ export default function CartDrawer() {
   return (
     <div
       className={`fixed inset-0 z-[60] ${isOpen ? '' : 'pointer-events-none'}`}
-      aria-hidden={!isOpen}
+      inert={!isOpen}
     >
       {/* Backdrop */}
       <div
@@ -56,22 +58,23 @@ export default function CartDrawer() {
           isOpen ? 'translate-x-0 shadow-panel' : 'translate-x-full'
         }`}
       >
-        <div className="flex items-center justify-between border-b border-line px-5 py-4">
-          <h2 className="font-display text-xl text-ink">
+        <div className="flex items-center justify-between py-4 pl-6 pr-4">
+          <h2 className="text-title">
             Your cart{itemCount > 0 ? ` (${itemCount})` : ''}
           </h2>
           <button
+            ref={closeButton}
             type="button"
             onClick={closeCart}
             aria-label="Close cart"
-            className="rounded-full p-2 text-ink transition hover:bg-surface"
+            className="flex h-10 w-10 items-center justify-center rounded-full text-ink transition hover:bg-surface"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
         {notices.length > 0 && (
-          <div className="border-b border-line bg-yellow/10 px-5 py-2.5 text-sm text-yellow-ink">
+          <div className="mx-4 mb-4 rounded-2xl bg-yellow/15 px-4 py-3 text-note text-ink">
             {notices.map((n, i) => (
               <p key={i}>{n.message}</p>
             ))}
@@ -79,35 +82,41 @@ export default function CartDrawer() {
         )}
 
         {error && (
-          <p role="alert" className="border-b border-line px-5 py-2.5 text-sm font-medium text-red-700">
+          <p role="alert" className="mx-4 mb-4 rounded-2xl bg-red-50 px-4 py-3 text-note font-medium text-red-700">
             {error}
           </p>
         )}
 
         {items.length === 0 ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-4 px-6 text-center">
-            <ShoppingBag className="h-10 w-10 text-ink-faint" strokeWidth={1.4} />
-            <p className="text-ink-muted">Your cart is empty.</p>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/media/home2/basket.webp" alt="" width={300} height={147} loading="lazy" className="h-auto w-56" />
+            <p className="text-lead text-ink">Your cart is empty.</p>
             <Link
               href="/store/"
               onClick={closeCart}
-              className="rounded-full bg-yellow px-6 py-3 text-sm font-semibold text-ink transition hover:bg-yellow-deep"
+              className="flex h-12 items-center rounded-full bg-yellow px-8 text-copy font-semibold text-ink transition hover:bg-yellow-deep"
             >
               Browse the shop
             </Link>
           </div>
         ) : (
           <>
-            <ul className="flex-1 divide-y divide-line overflow-y-auto px-5">
+            <FreeShippingNudge
+              paidPaise={subtotalPaise - couponDiscountPaise}
+              isMember={isMember}
+              className="mx-4"
+            />
+            <ul className="mt-2 flex-1 divide-y divide-line overflow-y-auto px-6">
               {items.map((line) => (
-                <li key={line.store_product_id} className="flex gap-3 py-4">
+                <li key={line.store_product_id} className="flex gap-4 py-4">
                   <Link
                     href={`/store/${line.slug}/`}
                     onClick={closeCart}
                     className="shrink-0"
                   >
                     <StoreImage
-                      src={line.image}
+                      src={ours(line.image)}
                       alt={line.name}
                       width={120}
                       height={120}
@@ -119,7 +128,7 @@ export default function CartDrawer() {
                       <Link
                         href={`/store/${line.slug}/`}
                         onClick={closeCart}
-                        className="line-clamp-2 text-sm font-semibold text-ink hover:text-yellow-ink"
+                        className="line-clamp-2 text-copy font-semibold text-ink underline-offset-4 hover:underline"
                       >
                         {line.name}
                       </Link>
@@ -127,13 +136,13 @@ export default function CartDrawer() {
                         type="button"
                         onClick={() => remove(line.store_product_id)}
                         aria-label={`Remove ${line.name}`}
-                        className="shrink-0 rounded-full p-1 text-ink-faint transition hover:text-red-700"
+                        className="-mr-2 -mt-2 flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-ink-muted transition hover:bg-red-50 hover:text-red-700"
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>
                     </div>
                     {!line.in_stock && (
-                      <span className="mt-1 text-xs font-semibold text-red-700">Out of stock</span>
+                      <span className="mt-1 text-note font-semibold text-red-700">Sold out</span>
                     )}
                     <div className="mt-auto flex items-center justify-between pt-2">
                       <QuantityStepper
@@ -142,48 +151,40 @@ export default function CartDrawer() {
                         max={line.max_qty_per_order ?? line.sellable_qty}
                         size="sm"
                       />
-                      <Price
-                        pricePaise={line.line_total_paise}
-                        memberPaise={line.member_line_total_paise}
-                        size="sm"
-                        className="justify-end text-right"
-                      />
+                      <span className="tnum text-copy font-semibold text-ink">
+                        {rupees(isMember && line.member_line_total_paise ? line.member_line_total_paise : line.line_total_paise)}
+                      </span>
                     </div>
                   </div>
                 </li>
               ))}
             </ul>
 
-            <FreeShippingNudge subtotalPaise={subtotalPaise} />
-
-            <div className="border-t border-line px-5 py-4">
+            <div className="border-t border-line bg-surface px-6 pb-6 pt-4">
               <div className="flex items-center justify-between">
-                <span className="text-ink-muted">Subtotal</span>
-                <span className="tnum text-lg font-semibold text-ink">
-                  {formatPaise(subtotalPaise)}
+                <span className="text-copy text-ink">{isMember && memberSavingsPaise > 0 ? 'Subtotal, Club price' : 'Subtotal'}</span>
+                <span className="tnum text-title font-semibold text-ink">
+                  {rupees(subtotalPaise - (isMember ? memberSavingsPaise : 0))}
                 </span>
               </div>
               {memberSavingsPaise > 0 && (
-                <p className="mt-1 text-xs font-semibold text-yellow-ink">
+                <p className="tnum mt-1 text-note text-yellow-ink">
                   {isMember
-                    ? `Club savings of ${formatPaise(memberSavingsPaise)} will be applied.`
-                    : `Club members save ${formatPaise(memberSavingsPaise)} on this cart.`}
+                    ? `You save ${rupees(memberSavingsPaise)} as a Club member.`
+                    : `Club members save ${rupees(memberSavingsPaise)} on this cart.`}
                 </p>
               )}
-              <p className="mt-1 text-xs text-ink-faint">
-                Shipping &amp; any discount calculated at checkout.
-              </p>
               <button
                 type="button"
                 onClick={goCheckout}
-                className="mt-4 w-full rounded-full bg-yellow px-6 py-3.5 text-center font-semibold text-ink transition hover:bg-yellow-deep"
+                className="mt-4 h-14 w-full rounded-full bg-yellow px-6 text-center text-copy font-semibold text-ink transition hover:bg-yellow-deep"
               >
                 Checkout
               </button>
               <Link
                 href="/store/cart/"
                 onClick={closeCart}
-                className="mt-2 block w-full rounded-full border border-ink/15 px-6 py-3 text-center text-sm font-semibold text-ink transition hover:bg-surface"
+                className="mt-2 flex h-12 w-full items-center justify-center rounded-full border border-ink/20 px-6 text-copy font-semibold text-ink transition hover:bg-white"
               >
                 View full cart
               </Link>

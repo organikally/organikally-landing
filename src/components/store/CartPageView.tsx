@@ -1,18 +1,45 @@
 'use client';
 
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ShoppingBag, Trash2, ArrowLeft, Truck } from 'lucide-react';
+import { ArrowLeft, Crown, Trash2 } from 'lucide-react';
 import { useCart } from '@/lib/store/cart-context';
 import { useAuth } from '@/lib/store/auth-context';
-import { formatPaise } from '@/lib/format';
+import { expectedFee, useDeliveryTerms } from '@/lib/store/use-delivery';
+import type { StorefrontProduct } from '@/lib/store/types';
+import { ours } from '@/components/market/data';
+import { rupees } from '@/components/market/money';
+import Tile from '@/components/market/Tile';
 import StoreImage from './StoreImage';
 import QuantityStepper from './QuantityStepper';
-import StockBadge from './StockBadge';
-import Price from './Price';
 import CouponField from './CouponField';
+import FreeShippingNudge from './FreeShippingNudge';
+import { SummaryRow } from './SummaryRows';
+import { LoadingBlock, Notice } from './ui/Notice';
 
-export default function CartPageView() {
+const PAY =
+  'inline-flex h-14 items-center justify-center rounded-full bg-yellow px-8 text-copy font-semibold text-ink transition hover:bg-yellow-deep active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50';
+
+function Picks({ products, title }: { products: StorefrontProduct[]; title: string }) {
+  if (products.length === 0) return null;
+  return (
+    <section aria-labelledby="picks" className="mt-16">
+      <h2 id="picks" className="text-title">
+        {title}
+      </h2>
+      <ul className="no-scrollbar -mx-5 mt-6 flex snap-x scroll-px-5 gap-4 overflow-x-auto px-5 md:mx-0 md:grid md:grid-cols-4 md:gap-6 md:overflow-visible md:px-0">
+        {products.map((p) => (
+          <li key={p.id} className="w-48 shrink-0 snap-start md:w-auto">
+            <Tile product={p} quiet />
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+export default function CartPageView({ picks }: { picks: StorefrontProduct[] }) {
   const {
     items,
     itemCount,
@@ -28,189 +55,214 @@ export default function CartPageView() {
   } = useCart();
   const { isAuthed } = useAuth();
   const router = useRouter();
+  const terms = useDeliveryTerms();
 
-  const memberDiscount = isMember ? memberSavingsPaise : 0;
-  const estimatedTotal = Math.max(0, subtotalPaise - memberDiscount - couponDiscountPaise);
-  const locked = !isMember && items.some((l) => l.members_only);
-  const hasOOS = items.some((l) => !l.in_stock);
+  // On phones the total follows along until the real button is on screen.
+  const button = useRef<HTMLButtonElement>(null);
+  const [buttonSeen, setButtonSeen] = useState(true);
+  const filled = ready && items.length > 0;
+  useEffect(() => {
+    if (!filled || !button.current) return;
+    const watch = new IntersectionObserver((seen) =>
+      setButtonSeen(seen.some((e) => e.isIntersecting || e.boundingClientRect.top < 0)),
+    );
+    watch.observe(button.current);
+    return () => watch.disconnect();
+  }, [filled]);
 
-  if (ready && items.length === 0) {
+  if (!ready) return <LoadingBlock label="Loading your cart" />;
+
+  const others = picks.filter((p) => !items.some((l) => l.slug === p.slug)).slice(0, 4);
+
+  if (items.length === 0) {
     return (
-      <div className="mx-auto max-w-container px-5 py-24 text-center md:px-10">
-        <ShoppingBag className="mx-auto h-12 w-12 text-ink-faint" strokeWidth={1.3} />
-        <h1 className="t-title mt-6 font-semibold text-ink">Your cart is empty</h1>
-        <p className="mt-2 text-ink-muted">Add something from the shop to get started.</p>
-        <Link
-          href="/store/"
-          className="mt-8 inline-flex items-center gap-2 rounded-full bg-yellow px-7 py-3.5 font-semibold text-ink transition hover:bg-yellow-deep"
-        >
-          Browse the shop
-        </Link>
+      <div className="mx-auto max-w-container px-5 pb-24 pt-8 md:px-10">
+        <div className="flex flex-col items-center text-center">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/media/home2/basket.webp" alt="" width={300} height={147} className="h-auto w-72" />
+          <h1 className="mt-6 text-head">Your cart is empty</h1>
+          <p className="mt-4 text-lead text-ink-muted">Dal, atta, oil, gur. Start with what is running low.</p>
+          <Link href="/store/" className={`mt-8 ${PAY}`}>
+            Browse the shop
+          </Link>
+        </div>
+        <Picks products={others} title="Start with these" />
       </div>
     );
   }
 
+  const saved = isMember ? memberSavingsPaise : 0;
+  const fee = expectedFee(terms, subtotalPaise - couponDiscountPaise, isMember);
+  const total = Math.max(0, subtotalPaise - saved - couponDiscountPaise) + (fee ?? 0);
+  const soldOut = items.some((l) => !l.in_stock);
+  const locked = !isMember && items.some((l) => l.members_only);
+  const blocked = soldOut || locked;
+  const goPay = () => router.push(isAuthed ? '/store/checkout/' : '/store/login/?next=/store/checkout/');
+
   return (
     <div className="mx-auto max-w-container px-5 pb-24 pt-8 md:px-10">
-      <Link href="/store/" className="inline-flex items-center gap-1.5 text-sm font-semibold text-yellow-ink hover:text-ink">
-        <ArrowLeft className="h-4 w-4" /> Continue shopping
+      <Link href="/store/" className="inline-flex items-center gap-2 text-note font-semibold text-yellow-ink hover:text-ink">
+        <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Continue shopping
       </Link>
-      <h1 className="t-headline mt-5 font-semibold text-ink">Your cart</h1>
+      <h1 className="mt-4 text-head">Your cart</h1>
 
       {notices.length > 0 && (
-        <div className="mt-5 rounded-card border border-yellow-deep/30 bg-yellow/10 px-4 py-3 text-sm text-yellow-ink">
+        <Notice tone="warn" className="mt-6">
           {notices.map((n, i) => (
             <p key={i}>{n.message}</p>
           ))}
-        </div>
+        </Notice>
       )}
       {error && (
-        <p className="mt-5 rounded-card bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">
+        <Notice tone="error" className="mt-6">
           {error}
-        </p>
+        </Notice>
       )}
 
-      <div className="mt-8 grid gap-10 lg:grid-cols-[1.6fr_1fr] lg:gap-14">
-        {/* Items */}
-        <ul className="divide-y divide-line border-y border-line">
-          {items.map((line) => (
-            <li key={line.store_product_id} className="flex gap-4 py-5">
-              <Link href={`/store/${line.slug}/`} className="shrink-0">
-                <StoreImage
-                  src={line.image}
-                  alt={line.name}
-                  width={160}
-                  height={160}
-                  className="h-24 w-24 rounded-media md:h-28 md:w-28"
-                />
-              </Link>
-              <div className="flex min-w-0 flex-1 flex-col">
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <Link
-                      href={`/store/${line.slug}/`}
-                      className="font-semibold text-ink hover:text-yellow-ink"
-                    >
-                      {line.name}
-                    </Link>
-                    <p className="tnum mt-1 text-sm text-ink-muted">
-                      {formatPaise(line.unit_price_paise)} each
-                    </p>
-                    {!line.in_stock && (
-                      <span className="mt-2 inline-block">
-                        <StockBadge inStock={false} lowStock={false} />
-                      </span>
+      <div className="mt-8 grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-8">
+        <section aria-label="Items in your cart" className="rounded-card bg-white p-4 md:p-6">
+          <FreeShippingNudge paidPaise={subtotalPaise - couponDiscountPaise} isMember={isMember} />
+          <ul className="mt-2 divide-y divide-line">
+            {items.map((line) => {
+              const price = isMember && line.member_line_total_paise ? line.member_line_total_paise : line.line_total_paise;
+              const limit = line.max_qty_per_order ?? null;
+              const atLimit = limit != null && line.qty >= limit;
+              const atStock = line.in_stock && line.qty >= line.sellable_qty;
+              return (
+                <li key={line.store_product_id} className="flex gap-4 py-6 last:pb-2 md:gap-6">
+                  <Link href={`/store/${line.slug}/`} className="shrink-0" tabIndex={-1} aria-hidden="true">
+                    <StoreImage
+                      src={ours(line.image)}
+                      alt=""
+                      width={256}
+                      height={256}
+                      className={`h-24 w-24 rounded-2xl md:h-32 md:w-32 ${line.in_stock ? '' : 'opacity-60'}`}
+                    />
+                  </Link>
+                  <div className="flex min-w-0 flex-1 flex-col">
+                    <div className="flex items-start justify-between gap-2">
+                      <Link
+                        href={`/store/${line.slug}/`}
+                        className="text-copy font-semibold text-ink underline-offset-4 hover:underline md:text-lead md:!leading-7"
+                      >
+                        {line.name}
+                      </Link>
+                      <button
+                        type="button"
+                        onClick={() => remove(line.store_product_id)}
+                        aria-label={`Remove ${line.name}`}
+                        className="-mr-2 -mt-2 flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-ink-muted transition hover:bg-red-50 hover:text-red-700"
+                      >
+                        <Trash2 className="h-5 w-5" strokeWidth={1.7} />
+                      </button>
+                    </div>
+                    {line.in_stock ? (
+                      <p className="tnum text-note text-ink-muted">{rupees(line.unit_price_paise)} each</p>
+                    ) : (
+                      <p className="text-note font-semibold text-red-700">Sold out. Remove it to continue.</p>
+                    )}
+                    {line.members_only && !isMember && (
+                      <p className="text-note font-semibold text-red-700">Only for Club members.</p>
+                    )}
+                    <div className="mt-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-2 pt-3">
+                      <QuantityStepper
+                        value={line.qty}
+                        onChange={(q) => updateQty(line.store_product_id, q)}
+                        max={limit ?? line.sellable_qty}
+                        disabled={!line.in_stock}
+                        size="sm"
+                      />
+                      <p className="tnum text-right text-lead font-semibold text-ink">
+                        {price < line.line_total_paise && (
+                          <s className="mr-2 text-note font-normal text-ink-muted">
+                            <span className="sr-only">Usual price </span>
+                            {rupees(line.line_total_paise)}
+                          </s>
+                        )}
+                        {rupees(price)}
+                      </p>
+                    </div>
+                    {(atLimit || atStock) && (
+                      <p className="mt-2 text-note text-ink-muted">
+                        {atLimit ? `Limit of ${limit} per order.` : 'That is all we have right now.'}
+                      </p>
                     )}
                   </div>
-                  <Price
-                    pricePaise={line.line_total_paise}
-                    memberPaise={line.member_line_total_paise}
-                    size="sm"
-                    className="justify-end text-right"
-                  />
-                </div>
-                <div className="mt-auto flex items-center justify-between pt-3">
-                  <QuantityStepper
-                    value={line.qty}
-                    onChange={(q) => updateQty(line.store_product_id, q)}
-                    max={line.max_qty_per_order ?? line.sellable_qty}
-                    size="sm"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => remove(line.store_product_id)}
-                    className="inline-flex items-center gap-1.5 text-sm text-ink-faint transition hover:text-red-700"
-                  >
-                    <Trash2 className="h-4 w-4" /> Remove
-                  </button>
-                </div>
-              </div>
-            </li>
-          ))}
-        </ul>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
 
-        {/* Summary */}
-        <aside className="h-fit rounded-card border border-line bg-surface p-6 lg:sticky lg:top-28">
-          <h2 className="font-display text-xl text-ink">Order summary</h2>
-
-          <div className="mt-5 space-y-2.5 text-sm">
-            <div className="flex items-center justify-between">
-              <span className="text-ink-muted">
-                Subtotal ({itemCount} {itemCount === 1 ? 'item' : 'items'})
-              </span>
-              <span className="tnum font-semibold text-ink">{formatPaise(subtotalPaise)}</span>
-            </div>
-            {memberDiscount > 0 && (
-              <div className="flex items-center justify-between text-yellow-ink">
-                <span>Club savings</span>
-                <span className="tnum font-semibold">−{formatPaise(memberDiscount)}</span>
-              </div>
+        <aside className="rounded-card border border-line bg-surface p-6 lg:sticky lg:top-28 lg:p-8">
+          <h2 className="text-title">Order summary</h2>
+          <div className="mt-6 space-y-3">
+            <SummaryRow label={`Subtotal (${itemCount} ${itemCount === 1 ? 'item' : 'items'})`}>
+              {rupees(subtotalPaise)}
+            </SummaryRow>
+            {saved > 0 && (
+              <SummaryRow label="Club savings" saving>
+                −{rupees(saved)}
+              </SummaryRow>
             )}
             {couponDiscountPaise > 0 && (
-              <div className="flex items-center justify-between text-yellow-ink">
-                <span>Coupon discount</span>
-                <span className="tnum font-semibold">−{formatPaise(couponDiscountPaise)}</span>
-              </div>
+              <SummaryRow label="Coupon" saving>
+                −{rupees(couponDiscountPaise)}
+              </SummaryRow>
             )}
-            <div className="flex items-center justify-between text-ink-muted">
-              <span>Shipping</span>
-              <span>Calculated at checkout</span>
-            </div>
+            <SummaryRow label="Delivery">
+              {fee == null ? 'Shown at checkout' : fee === 0 ? <span className="font-semibold text-forest">Free</span> : rupees(fee)}
+            </SummaryRow>
           </div>
 
-          <div className="mt-4 border-t border-line pt-4">
+          <div className="mt-6">
             <CouponField />
           </div>
 
-          <div className="mt-4 flex items-center justify-between border-t border-line pt-4">
-            <span className="font-semibold text-ink">Estimated total</span>
-            <span className="tnum text-xl font-semibold text-ink">{formatPaise(estimatedTotal)}</span>
+          <div className="mt-6 flex items-baseline justify-between border-t border-ink/15 pt-6">
+            <span className="text-lead font-semibold text-ink">Total</span>
+            <span className="tnum text-[2rem] font-semibold leading-10 text-ink">{rupees(total)}</span>
           </div>
-          <p className="mt-1 text-xs text-ink-faint">Before shipping. Final total shown at checkout.</p>
 
-          <button
-            type="button"
-            disabled={hasOOS || locked}
-            onClick={() =>
-              router.push(isAuthed ? '/store/checkout/' : '/store/login/?next=/store/checkout/')
-            }
-            className="mt-5 w-full rounded-full bg-yellow px-6 py-3.5 font-semibold text-ink transition hover:bg-yellow-deep disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            {isAuthed ? 'Proceed to checkout' : 'Sign in to checkout'}
+          <button ref={button} type="button" disabled={blocked} onClick={goPay} className={`mt-6 w-full ${PAY}`}>
+            {isAuthed ? 'Go to checkout' : 'Sign in to checkout'}
           </button>
-          {hasOOS && (
-            <p className="mt-2 text-center text-xs text-red-700">
-              Remove out-of-stock items to continue.
-            </p>
-          )}
-          {locked && (
-            <p className="mt-2 text-center text-xs text-red-700">
-              Remove the members-only pack, or join the Club, to continue.
-            </p>
-          )}
-          {!isAuthed && (
-            <p className="mt-3 text-center text-xs text-ink-faint">
-              You can build your cart as a guest. An account is needed only to pay.
+          {blocked && (
+            <p className="mt-3 text-center text-note text-red-700">
+              {soldOut ? 'Remove the sold out items to continue.' : 'Remove the members-only pack, or join the Club, to continue.'}
             </p>
           )}
 
-          {/* Organikally Club teaser (MEMBERSHIP_CONTRACT §7). */}
           {!isMember && (
             <Link
               href="/store/membership/"
-              className="mt-4 flex items-center gap-2.5 rounded-card border border-forest/15 bg-cream px-4 py-3 text-sm transition hover:border-forest/30"
+              className="group mt-6 flex items-start gap-3 rounded-2xl bg-white p-4 text-note text-ink transition hover:bg-market-maida"
             >
-              <Truck className="h-4 w-4 shrink-0 text-forest" strokeWidth={1.9} aria-hidden="true" />
-              <span className="text-ink-muted">
-                <span className="font-semibold text-forest">Join Organikally Club</span>{' '}
-                {memberSavingsPaise > 0
-                  ? `and save ${formatPaise(memberSavingsPaise)} on this cart, with free delivery.`
-                  : 'for free delivery on every order.'}
+              <Crown className="mt-0.5 h-5 w-5 shrink-0 text-yellow-ink" strokeWidth={1.8} aria-hidden="true" />
+              <span>
+                {memberSavingsPaise > 0 ? `Club members save ${rupees(memberSavingsPaise)} on this cart and get free delivery. ` : 'Club members get free delivery on every order. '}
+                <span className="font-semibold text-yellow-ink underline underline-offset-2">See the Club</span>
               </span>
             </Link>
           )}
         </aside>
       </div>
+
+      <Picks products={others} title="Anything else running low?" />
+
+      {!buttonSeen && !blocked && (
+        <div className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-4 bg-white px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-8px_24px_-12px_rgba(31,27,18,.25)] lg:hidden">
+          <p className="tnum text-lead font-semibold !leading-6 text-ink">
+            {rupees(total)}
+            <span className="block text-note font-normal text-ink-muted">
+              {itemCount} {itemCount === 1 ? 'item' : 'items'}
+            </span>
+          </p>
+          <button type="button" onClick={goPay} className={`${PAY} !h-12 !px-6`}>
+            {isAuthed ? 'Go to checkout' : 'Sign in to checkout'}
+          </button>
+        </div>
+      )}
     </div>
   );
 }

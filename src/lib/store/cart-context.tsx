@@ -73,10 +73,11 @@ type CartContextValue = {
    * shopper when the server refused it. Not put in `error`: the button that was pressed
    * shows it, and it would be out of place on the cart page.
    */
-  add: (input: AddInput, qty?: number) => Promise<string | null>;
+  add: (input: AddInput, qty?: number, opts?: { quiet?: boolean }) => Promise<string | null>;
   updateQty: (storeProductId: string, qty: number) => Promise<void>;
   remove: (storeProductId: string) => Promise<void>;
-  applyCoupon: (code: string) => Promise<void>;
+  /** Resolves to null when applied, or the reason it was refused. */
+  applyCoupon: (code: string) => Promise<string | null>;
   removeCoupon: () => Promise<void>;
   refresh: () => Promise<void>;
   clearLocal: () => void;
@@ -157,6 +158,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isOpen, setOpen] = useState(false);
+  // True once a signed-in shopper's saved cart has been asked for, so no page calls the cart
+  // empty before the answer is in.
+  const [synced, setSynced] = useState(false);
   const mergedFor = useRef<string | null>(null);
 
   // Hydrate guest cart on mount.
@@ -187,6 +191,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
       } catch {
         // Leave the guest cart intact on failure so nothing is lost.
         if (!cancelled) setServer(null);
+      } finally {
+        if (!cancelled) setSynced(true);
       }
     }
 
@@ -194,6 +200,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       void syncAuthed(token);
     } else {
       mergedFor.current = null;
+      setSynced(false);
       setServer(null);
       setGuest(readGuestCart());
     }
@@ -219,13 +226,14 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, [token]);
 
   const add = useCallback(
-    async (input: AddInput, qty = 1): Promise<string | null> => {
+    async (input: AddInput, qty = 1, opts?: { quiet?: boolean }): Promise<string | null> => {
+      const show = !opts?.quiet;
       setError(null);
       if (token) {
         setBusy(true);
         try {
           setServer(await storeApi.addCartItem(input.store_product_id, qty));
-          setOpen(true);
+          if (show) setOpen(true);
           return null;
         } catch (e) {
           return errorMessage(e, 'Could not add to cart.');
@@ -249,7 +257,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         writeGuestCart(lines);
         return lines;
       });
-      setOpen(true);
+      if (show) setOpen(true);
       return null;
     },
     [token],
@@ -306,16 +314,13 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const applyCoupon = useCallback(
     async (code: string) => {
-      setError(null);
-      if (!token) {
-        setError('Please sign in to apply a coupon.');
-        return;
-      }
+      if (!token) return 'Please sign in to apply a coupon.';
       setBusy(true);
       try {
         setServer(await storeApi.applyCoupon(code.trim().toUpperCase()));
+        return null;
       } catch (e) {
-        setError(e instanceof ApiError ? e.message : 'Coupon could not be applied.');
+        return e instanceof ApiError ? e.message : 'Coupon could not be applied.';
       } finally {
         setBusy(false);
       }
@@ -375,7 +380,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       couponCode: token && server ? (server.coupon_code ?? null) : null,
       couponDiscountPaise: token && server ? server.coupon_discount_paise : 0,
       notices: token && server ? (server.notices ?? []) : [],
-      ready: ready && authReady,
+      ready: ready && authReady && (!token || synced),
       busy,
       error,
       isOpen,
@@ -397,6 +402,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       subtotalPaise,
       token,
       server,
+      synced,
       ready,
       authReady,
       busy,

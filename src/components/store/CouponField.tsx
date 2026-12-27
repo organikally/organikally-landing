@@ -1,41 +1,47 @@
 'use client';
 
-import { useState } from 'react';
+import { useId, useState } from 'react';
+import Link from 'next/link';
 import { Tag, X } from 'lucide-react';
 import { useCart } from '@/lib/store/cart-context';
 import { useAuth } from '@/lib/store/auth-context';
 import { LIMITS } from '@/lib/store/limits';
-import { formatPaise } from '@/lib/format';
+import { rupees } from '@/components/market/money';
 
-// Coupon entry (STORE_CONTRACT §5.3). Validation is server-side — the client only
-// displays the server's `coupon_discount_paise`; it never computes the discount.
+// Coupon entry (STORE_CONTRACT §5.3). Validation is server-side: this only shows the
+// server's `coupon_discount_paise` and never works out a discount itself.
 export default function CouponField() {
   const { couponCode, couponDiscountPaise, applyCoupon, removeCoupon, busy } = useCart();
   const { isAuthed } = useAuth();
   const [code, setCode] = useState('');
-  const [localError, setLocalError] = useState<string | null>(null);
+  const [refusal, setRefusal] = useState<string | null>(null);
+  const id = useId();
 
   if (!isAuthed) {
     return (
-      <p className="text-sm text-ink-faint">
-        Sign in at checkout to apply a coupon code.
+      <p className="text-note text-ink-muted">
+        Have a coupon?{' '}
+        <Link href="/store/login/?next=/store/cart/" className="font-semibold text-yellow-ink underline underline-offset-2 hover:text-ink">
+          Sign in to use it
+        </Link>
       </p>
     );
   }
 
   if (couponCode) {
     return (
-      <div className="flex items-center justify-between rounded-chip border border-dashed border-yellow-deep/50 bg-yellow/10 px-3 py-2">
-        <span className="flex items-center gap-2 text-sm font-semibold text-yellow-ink">
-          <Tag className="h-4 w-4" />
-          {couponCode}
-          {couponDiscountPaise > 0 && <span>(−{formatPaise(couponDiscountPaise)})</span>}
+      <div className="flex items-center justify-between rounded-full bg-market-pista py-1 pl-4 pr-1">
+        <span className="tnum flex min-w-0 items-center gap-2 text-note font-semibold text-forest">
+          <Tag className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <span className="truncate">{couponCode}</span>
+          {couponDiscountPaise > 0 && <span className="shrink-0">saves {rupees(couponDiscountPaise)}</span>}
         </span>
         <button
           type="button"
           onClick={() => removeCoupon()}
+          disabled={busy}
           aria-label="Remove coupon"
-          className="rounded-full p-1 text-ink-muted transition hover:text-ink"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-forest transition hover:bg-white"
         >
           <X className="h-4 w-4" />
         </button>
@@ -46,30 +52,42 @@ export default function CouponField() {
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!code.trim()) return;
-    setLocalError(null);
-    await applyCoupon(code);
-    setCode('');
+    const refused = await applyCoupon(code);
+    setRefusal(refused);
+    if (!refused) setCode('');
   };
 
   return (
-    <form onSubmit={submit} className="flex gap-2">
-      <input
-        type="text"
-        value={code}
-        onChange={(e) => setCode(e.target.value)}
-        placeholder="Coupon code"
-        aria-label="Coupon code"
-        maxLength={LIMITS.couponCode}
-        className="min-w-0 flex-1 rounded-chip border border-line bg-paper px-3 py-2 text-sm uppercase text-ink outline-none transition focus:border-yellow-deep"
-      />
-      <button
-        type="submit"
-        disabled={busy || !code.trim()}
-        className="shrink-0 rounded-chip border border-ink/15 bg-paper px-4 py-2 text-sm font-semibold text-ink transition hover:bg-surface disabled:opacity-50"
-      >
-        Apply
-      </button>
-      {localError && <span className="sr-only">{localError}</span>}
+    <form onSubmit={submit}>
+      <div className="flex gap-2">
+        <input
+          type="text"
+          value={code}
+          onChange={(e) => {
+            setCode(e.target.value);
+            setRefusal(null);
+          }}
+          placeholder="Coupon code"
+          aria-label="Coupon code"
+          aria-invalid={!!refusal || undefined}
+          aria-describedby={refusal ? id : undefined}
+          maxLength={LIMITS.couponCode}
+          autoComplete="off"
+          className="h-12 min-w-0 flex-1 rounded-full border border-line bg-white px-4 text-copy text-ink outline-none transition placeholder:text-ink-muted focus:border-forest"
+        />
+        <button
+          type="submit"
+          disabled={busy || !code.trim()}
+          className="h-12 shrink-0 rounded-full border border-ink/20 px-6 text-copy font-semibold text-ink transition hover:bg-white disabled:opacity-50"
+        >
+          Apply
+        </button>
+      </div>
+      {refusal && (
+        <p id={id} role="alert" className="mt-2 text-note text-red-700">
+          {refusal}
+        </p>
+      )}
     </form>
   );
 }

@@ -24,7 +24,7 @@ export default function QuantityStepper({
   const inc = () => onChange(Math.min(cap, value + 1));
   const btn =
     size === 'sm'
-      ? 'h-8 w-8'
+      ? 'h-10 w-10'
       : 'h-10 w-10';
   const iconCls = size === 'sm' ? 'h-3.5 w-3.5' : 'h-4 w-4';
 

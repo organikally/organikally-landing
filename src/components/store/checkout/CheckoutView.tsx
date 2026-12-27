@@ -1,9 +1,9 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Loader2, CheckCircle2, AlertCircle, ArrowLeft } from 'lucide-react';
+import { Loader2, Lock, CheckCircle2, AlertCircle, ArrowLeft } from 'lucide-react';
 import { useCart } from '@/lib/store/cart-context';
 import { useAuth } from '@/lib/store/auth-context';
 import { storeApi, ApiError, newIdempotencyKey } from '@/lib/store/client';
@@ -21,14 +21,18 @@ import {
 } from '@/lib/store/checkout-attempt';
 import { isNewOrderNeededMessage, isTooManyUnpaidMessage } from '@/lib/store/errors';
 import { LIMITS } from '@/lib/store/limits';
-import { formatPaise } from '@/lib/format';
+import { INDIAN_STATES } from '@/lib/store/states';
+import { ours } from '@/components/market/data';
+import { rupees } from '@/components/market/money';
 import { useCheckoutPreview } from '@/lib/store/use-checkout-preview';
 import { clampCoins, coinsAdjustedMessage } from '@/lib/store/coins';
 import { refundSummary, type PolicyNumbers } from '@/lib/store/policy-values';
 import ConsentLine from '@/components/store/ConsentLine';
 import VerifyEmailNotice from '@/components/store/VerifyEmailNotice';
-import { FIELD } from '@/components/store/ui/styles';
-import { Notice } from '@/components/store/ui/Notice';
+import CouponField from '@/components/store/CouponField';
+import StoreImage from '@/components/store/StoreImage';
+import { SummaryRow } from '@/components/store/SummaryRows';
+import { LoadingBlock, Notice } from '@/components/store/ui/Notice';
 import type { Address, RazorpayBlock, ShippingQuote } from '@/lib/store/types';
 
 type AddressTextField = 'name' | 'phone' | 'line1' | 'line2' | 'city' | 'state' | 'pincode';
@@ -42,6 +46,53 @@ const EMPTY_ADDRESS: Address = {
   state: '',
   pincode: '',
 };
+
+const PAY =
+  'inline-flex h-14 items-center justify-center gap-2 rounded-full bg-yellow px-8 text-copy font-semibold text-ink transition hover:bg-yellow-deep active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50';
+const INPUT =
+  'h-12 w-full rounded-xl border bg-white px-4 text-copy text-ink outline-none transition focus:border-forest';
+const TEXT_LINK = 'font-semibold text-yellow-ink underline underline-offset-2 hover:text-ink';
+
+/** What is still wrong with a typed address, in the order the form asks for it. */
+function addressGaps(a: Address): Partial<Record<AddressTextField, string>> {
+  const gaps: Partial<Record<AddressTextField, string>> = {};
+  if (a.pincode.trim().length !== 6) gaps.pincode = 'Enter the 6 digit pincode.';
+  if (!a.name.trim()) gaps.name = 'Enter the name for the parcel.';
+  if (a.phone.replace(/\D/g, '').length < 10) gaps.phone = 'Enter a 10 digit mobile number.';
+  if (!a.line1.trim()) gaps.line1 = 'Enter the flat or house number and street.';
+  if (!a.city.trim()) gaps.city = 'Enter the city or town.';
+  if (!a.state.trim()) gaps.state = 'Choose the state.';
+  return gaps;
+}
+
+/** A labelled box. The label stays put while typing, and the problem shows under the box. */
+function Field({
+  id,
+  label,
+  problem,
+  className = '',
+  children,
+}: {
+  id: string;
+  label: string;
+  problem?: string;
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className={className}>
+      <label htmlFor={id} className="mb-2 block text-note font-semibold text-ink">
+        {label}
+      </label>
+      {children}
+      {problem && (
+        <p id={`${id}-problem`} className="mt-2 text-note text-red-700">
+          {problem}
+        </p>
+      )}
+    </div>
+  );
+}
 
 function attemptStorage(): KeyValueStorage | null {
   try {
@@ -76,8 +127,16 @@ const sameAddress = (a: Address, b: Address) =>
 type PendingOrder = { code: string; totalPaise: number; block: RazorpayBlock; lifecycle: boolean };
 
 export default function CheckoutView({ policy }: { policy: PolicyNumbers }) {
-  const { items, itemCount, subtotalPaise, couponCode, couponDiscountPaise, refresh, clearLocal } =
-    useCart();
+  const {
+    items,
+    itemCount,
+    subtotalPaise,
+    couponCode,
+    couponDiscountPaise,
+    refresh,
+    clearLocal,
+    ready: cartReady,
+  } = useCart();
   const { customer, setCustomer, isAuthed } = useAuth();
   const router = useRouter();
 
@@ -216,8 +275,18 @@ export default function CheckoutView({ policy }: { policy: PolicyNumbers }) {
 
   const setField = (k: AddressTextField, v: string) => setForm((f) => ({ ...f, [k]: v }));
 
-  const validNewAddress =
-    form.name && form.phone && form.line1 && form.city && form.state && form.pincode.length === 6;
+  const gaps = usingNew ? addressGaps(form) : {};
+  const validNewAddress = Object.keys(gaps).length === 0;
+  // Gaps are pointed out only after Pay is pressed, not while the shopper is still typing.
+  const [tried, setTried] = useState(false);
+  const problem = (k: AddressTextField) => (tried ? gaps[k] : undefined);
+  const box = (k: AddressTextField) => ({
+    id: `ship-${k}`,
+    value: form[k] ?? '',
+    'aria-invalid': problem(k) ? true : undefined,
+    'aria-describedby': problem(k) ? `ship-${k}-problem` : undefined,
+    className: `${INPUT} ${problem(k) ? 'border-red-600' : 'border-ink/20'}`,
+  });
 
   const canPay =
     items.length > 0 &&
@@ -225,6 +294,23 @@ export default function CheckoutView({ policy }: { policy: PolicyNumbers }) {
     serviceable === true &&
     priceOk &&
     (usingNew ? validNewAddress : !!selectedId);
+
+  // Pay is never a dead grey button: when something is missing, pressing it goes there.
+  const onPay = () => {
+    if (!canPay) {
+      setTried(true);
+      const first = Object.keys(gaps)[0];
+      const target = first
+        ? document.getElementById(`ship-${first}`)
+        : serviceable !== true
+          ? document.getElementById('delivery-check')
+          : null;
+      target?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      if (first) target?.focus({ preventScroll: true });
+      return;
+    }
+    void placeOrder();
+  };
 
   const selectedAddress = !usingNew ? addresses.find((a) => a.id === selectedId) : undefined;
 
@@ -259,6 +345,12 @@ export default function CheckoutView({ policy }: { policy: PolicyNumbers }) {
     setPending(pend);
     setNotice(outcomeNotice(outcome));
   };
+
+  // The saved-order screen is short: start it at the top, not where Pay was pressed.
+  const pendingCode = pending?.code;
+  useEffect(() => {
+    if (pendingCode) window.scrollTo(0, 0);
+  }, [pendingCode]);
 
   const placeOrder = async () => {
     if (placingRef.current) return;
@@ -436,74 +528,72 @@ export default function CheckoutView({ policy }: { policy: PolicyNumbers }) {
 
   if (pending) {
     return (
-      <div className="mx-auto max-w-xl px-5 pb-24 pt-10 md:px-0">
-        <h1 className="t-headline font-semibold text-ink">Your order is saved</h1>
-        <p className="mt-3 text-ink-muted">
-          Order <span className="font-semibold text-ink">{pending.code}</span> is waiting for payment
-          {pending.totalPaise > 0 ? (
-            <>
-              {' '}
-              of <span className="tnum font-semibold text-ink">{formatPaise(pending.totalPaise)}</span>
-            </>
-          ) : null}
-          . Your items are held for a short while.
-        </p>
-        {notice && (
-          <Notice tone={notice.tone} className="mt-5">
-            {notice.text}
-          </Notice>
-        )}
-        {error && (
-          <Notice tone="error" className="mt-5">
-            {error}
-          </Notice>
-        )}
-        <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-          <button
-            type="button"
-            onClick={payPending}
-            disabled={working}
-            className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-yellow px-6 py-3.5 font-semibold text-ink transition hover:bg-yellow-deep disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            {working && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
-            Pay now
-          </button>
-          <Link
-            href={`/store/orders/${encodeURIComponent(pending.code)}/`}
-            className="inline-flex items-center justify-center rounded-full border border-ink/15 px-6 py-3.5 font-semibold text-ink transition hover:bg-surface"
-          >
-            View order
-          </Link>
+      <div className="mx-auto max-w-2xl px-5 pb-24 pt-8 md:pt-16">
+        <div className="rounded-card bg-white p-6 md:p-12">
+          <h1 className="text-head">Your order is saved</h1>
+          <p className="tnum mt-4 text-lead text-ink">
+            Order <span className="font-semibold">{pending.code}</span> is waiting for payment
+            {pending.totalPaise > 0 ? (
+              <>
+                {' '}
+                of <span className="font-semibold">{rupees(pending.totalPaise)}</span>
+              </>
+            ) : null}
+            . Your items are held for a short while.
+          </p>
+          {notice && (
+            <Notice tone={notice.tone} className="mt-6">
+              {notice.text}
+            </Notice>
+          )}
+          {error && (
+            <Notice tone="error" className="mt-6">
+              {error}
+            </Notice>
+          )}
+          <div className="mt-8 flex flex-col gap-4 sm:flex-row">
+            <button type="button" onClick={payPending} disabled={working} className={`flex-1 ${PAY}`}>
+              {working && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
+              Pay now
+            </button>
+            <Link
+              href={`/store/orders/${encodeURIComponent(pending.code)}/`}
+              className="inline-flex h-14 items-center justify-center rounded-full border border-ink/20 px-8 text-copy font-semibold text-ink transition hover:bg-surface"
+            >
+              View order
+            </Link>
+          </div>
+          {pending.lifecycle && (
+            <button
+              type="button"
+              onClick={cancelPending}
+              disabled={working}
+              className={`mt-6 text-left text-note disabled:opacity-50 ${TEXT_LINK}`}
+            >
+              Cancel this order to change my cart or address
+            </button>
+          )}
         </div>
-        {pending.lifecycle && (
-          <button
-            type="button"
-            onClick={cancelPending}
-            disabled={working}
-            className="mt-5 text-sm font-semibold text-yellow-ink hover:text-ink disabled:opacity-50"
-          >
-            Cancel this order to change my cart or address
-          </button>
-        )}
       </div>
     );
   }
 
+  if (!cartReady) return <LoadingBlock label="Loading your cart" />;
+
   if (items.length === 0) {
     return (
-      <div className="mx-auto max-w-container px-5 py-24 text-center md:px-10">
-        <h1 className="t-title font-semibold text-ink">Your cart is empty</h1>
-        <p className="mt-2 text-ink-muted">Add something before checking out.</p>
-        <Link
-          href="/store/"
-          className="mt-8 inline-flex rounded-full bg-yellow px-7 py-3.5 font-semibold text-ink transition hover:bg-yellow-deep"
-        >
+      <div className="mx-auto flex max-w-container flex-col items-center px-5 pb-24 pt-8 text-center md:px-10">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/media/home2/basket.webp" alt="" width={300} height={147} className="h-auto w-72" />
+        <h1 className="mt-6 text-head">Your cart is empty</h1>
+        <p className="mt-4 text-lead text-ink-muted">Add something before checking out.</p>
+        <Link href="/store/" className={`mt-8 ${PAY}`}>
           Browse the shop
         </Link>
         {hadAttempt && (
-          <p className="mt-6 text-sm text-ink-muted">
+          <p className="mt-8 text-copy text-ink">
             Did you just place an order? It is saved as an{' '}
-            <Link href={UNPAID_ORDERS_HREF} className="font-semibold text-yellow-ink hover:text-ink">
+            <Link href={UNPAID_ORDERS_HREF} className={TEXT_LINK}>
               unpaid order
             </Link>{' '}
             and you can pay for it from your orders.
@@ -513,185 +603,203 @@ export default function CheckoutView({ policy }: { policy: PolicyNumbers }) {
     );
   }
 
+  const choice = (on: boolean) =>
+    `flex cursor-pointer gap-4 rounded-2xl border-2 p-4 transition ${
+      on ? 'border-forest bg-market-pista/50' : 'border-line hover:border-ink/30'
+    }`;
+
+  // Said right where the pincode is, so nobody fills a whole form for a place we cannot reach.
+  const deliveryCheck = pincode.length === 6 && (
+    <div id="delivery-check" className="text-copy" aria-live="polite">
+      {quoting ? (
+        <span className="inline-flex items-center gap-2 text-ink-muted">
+          <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> Checking delivery to {pincode}
+        </span>
+      ) : serviceable === true ? (
+        <span className="inline-flex items-center gap-2 font-semibold text-forest">
+          <CheckCircle2 className="h-5 w-5 shrink-0" aria-hidden="true" /> We deliver to {pincode}
+        </span>
+      ) : quoteError ? (
+        <span className="inline-flex flex-wrap items-center gap-2 text-red-700" role="alert">
+          <AlertCircle className="h-5 w-5 shrink-0" aria-hidden="true" /> We could not check delivery to {pincode}.
+          <button type="button" onClick={() => setQuoteTry((n) => n + 1)} className="font-semibold underline">
+            Try again
+          </button>
+        </span>
+      ) : serviceable === false ? (
+        <span className="inline-flex items-center gap-2 font-semibold text-red-700">
+          <AlertCircle className="h-5 w-5 shrink-0" aria-hidden="true" /> We do not deliver to {pincode} yet
+        </span>
+      ) : null}
+    </div>
+  );
+
+  const waiting = working || quoting || previewStale;
+  const couponOff = shown ? shown.coupon_discount_paise : couponDiscountPaise;
+
   return (
     <div className="mx-auto max-w-container px-5 pb-24 pt-8 md:px-10">
-      <Link href="/store/cart/" className="inline-flex items-center gap-1.5 text-sm font-semibold text-yellow-ink hover:text-ink">
-        <ArrowLeft className="h-4 w-4" /> Back to cart
+      <Link href="/store/cart/" className="inline-flex items-center gap-2 text-note font-semibold text-yellow-ink hover:text-ink">
+        <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Back to cart
       </Link>
-      <h1 className="t-headline mt-5 font-semibold text-ink">Checkout</h1>
+      <h1 className="mt-4 text-head">Checkout</h1>
 
-      <div className="mt-8 grid gap-10 lg:grid-cols-[1.5fr_1fr] lg:gap-14">
-        {/* Address + shipping */}
-        <div>
-          <h2 className="t-subtitle font-semibold text-ink">Delivery address</h2>
+      <div className="mt-8 grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_400px] lg:grid-rows-[auto_1fr] lg:gap-8">
+        <section aria-labelledby="deliver-to" className="rounded-card bg-white p-6 md:p-8">
+          <h2 id="deliver-to" className="text-title">
+            Where should we deliver?
+          </h2>
 
           {addresses.length > 0 && (
-            <div className="mt-4 space-y-3">
+            <div className="mt-6 space-y-3" role="radiogroup" aria-labelledby="deliver-to">
               {addresses.map((a) => (
-                <label
-                  key={a.id}
-                  className={`flex cursor-pointer gap-3 rounded-card border p-4 transition ${
-                    selectedId === a.id ? 'border-ink bg-surface' : 'border-line hover:border-ink/30'
-                  }`}
-                >
+                <label key={a.id} className={choice(selectedId === a.id)}>
                   <input
                     type="radio"
                     name="address"
                     checked={selectedId === a.id}
                     onChange={() => setSelectedId(a.id ?? '')}
-                    className="mt-1 h-4 w-4 accent-[#1B5E20]"
+                    className="mt-1 h-4 w-4 shrink-0 accent-forest"
                   />
-                  <span className="text-sm">
-                    <span className="font-semibold text-ink">{a.name}</span>
-                    {a.label && <span className="ml-2 text-ink-faint">({a.label})</span>}
-                    <span className="mt-0.5 block text-ink-muted">
+                  <span className="text-copy text-ink">
+                    <span className="font-semibold">{a.name}</span>
+                    {a.label && <span className="text-ink-muted"> ({a.label})</span>}
+                    <span className="block">
                       {a.line1}
-                      {a.line2 ? `, ${a.line2}` : ''}, {a.city}, {a.state} — {a.pincode}
+                      {a.line2 ? `, ${a.line2}` : ''}, {a.city}, {a.state} {a.pincode}
                     </span>
-                    <span className="block text-ink-faint">{a.phone}</span>
+                    <span className="tnum block text-ink-muted">{a.phone}</span>
                   </span>
                 </label>
               ))}
-              <label
-                className={`flex cursor-pointer items-center gap-3 rounded-card border p-4 transition ${
-                  usingNew ? 'border-ink bg-surface' : 'border-line hover:border-ink/30'
-                }`}
-              >
+              <label className={choice(usingNew)}>
                 <input
                   type="radio"
                   name="address"
                   checked={usingNew}
                   onChange={() => setSelectedId('')}
-                  className="h-4 w-4 accent-[#1B5E20]"
+                  className="mt-1 h-4 w-4 shrink-0 accent-forest"
                 />
-                <span className="text-sm font-semibold text-ink">Use a new address</span>
+                <span className="text-copy font-semibold text-ink">Use a new address</span>
               </label>
+              {!usingNew && deliveryCheck && <div className="pt-1">{deliveryCheck}</div>}
             </div>
           )}
 
           {usingNew && (
-            <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <input
-                placeholder="Full name"
-                aria-label="Full name"
-                maxLength={LIMITS.name}
-                value={form.name}
-                onChange={(e) => setField('name', e.target.value)}
-                className={FIELD}
-              />
-              <input
-                placeholder="Phone"
-                aria-label="Phone"
-                maxLength={LIMITS.phone}
-                value={form.phone}
-                onChange={(e) => setField('phone', e.target.value)}
-                className={FIELD}
-              />
-              <input
-                placeholder="Address line 1"
-                aria-label="Address line 1"
-                maxLength={LIMITS.addressLine}
-                value={form.line1}
-                onChange={(e) => setField('line1', e.target.value)}
-                className={`${FIELD} sm:col-span-2`}
-              />
-              <input
-                placeholder="Address line 2 (optional)"
-                aria-label="Address line 2"
-                maxLength={LIMITS.addressLine}
-                value={form.line2 ?? ''}
-                onChange={(e) => setField('line2', e.target.value)}
-                className={`${FIELD} sm:col-span-2`}
-              />
-              <input
-                placeholder="City"
-                aria-label="City"
-                maxLength={LIMITS.city}
-                value={form.city}
-                onChange={(e) => setField('city', e.target.value)}
-                className={FIELD}
-              />
-              <input
-                placeholder="State"
-                aria-label="State"
-                maxLength={LIMITS.state}
-                value={form.state}
-                onChange={(e) => setField('state', e.target.value)}
-                className={FIELD}
-              />
-              <input
-                placeholder="Pincode"
-                aria-label="Pincode"
-                inputMode="numeric"
-                maxLength={LIMITS.pincode}
-                value={form.pincode}
-                onChange={(e) => setField('pincode', e.target.value.replace(/\D/g, '').slice(0, 6))}
-                className={FIELD}
-              />
-              <label className="flex items-center gap-2 text-sm text-ink-muted sm:col-span-2">
+            <div className="mt-6 grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-2">
+              <Field id="ship-pincode" label="Pincode" problem={problem('pincode')}>
+                <input
+                  {...box('pincode')}
+                  inputMode="numeric"
+                  autoComplete="postal-code"
+                  maxLength={LIMITS.pincode}
+                  onChange={(e) => setField('pincode', e.target.value.replace(/\D/g, '').slice(0, 6))}
+                />
+              </Field>
+              <div className={`flex items-center sm:pt-7 ${deliveryCheck ? '' : 'hidden sm:flex'}`}>
+                {deliveryCheck || <p className="text-note text-ink-muted">We check delivery as soon as you type it.</p>}
+              </div>
+              <Field id="ship-name" label="Full name" problem={problem('name')}>
+                <input
+                  {...box('name')}
+                  autoComplete="name"
+                  maxLength={LIMITS.name}
+                  onChange={(e) => setField('name', e.target.value)}
+                />
+              </Field>
+              <Field id="ship-phone" label="Mobile number" problem={problem('phone')}>
+                <input
+                  {...box('phone')}
+                  type="tel"
+                  autoComplete="tel"
+                  maxLength={LIMITS.phone}
+                  onChange={(e) => setField('phone', e.target.value)}
+                />
+              </Field>
+              <Field id="ship-line1" label="Flat or house number, street" problem={problem('line1')} className="sm:col-span-2">
+                <input
+                  {...box('line1')}
+                  autoComplete="address-line1"
+                  maxLength={LIMITS.addressLine}
+                  onChange={(e) => setField('line1', e.target.value)}
+                />
+              </Field>
+              <Field id="ship-line2" label="Area or landmark (optional)" className="sm:col-span-2">
+                <input
+                  {...box('line2')}
+                  autoComplete="address-line2"
+                  maxLength={LIMITS.addressLine}
+                  onChange={(e) => setField('line2', e.target.value)}
+                />
+              </Field>
+              <Field id="ship-city" label="City or town" problem={problem('city')}>
+                <input
+                  {...box('city')}
+                  autoComplete="address-level2"
+                  maxLength={LIMITS.city}
+                  onChange={(e) => setField('city', e.target.value)}
+                />
+              </Field>
+              <Field id="ship-state" label="State" problem={problem('state')}>
+                <select {...box('state')} autoComplete="address-level1" onChange={(e) => setField('state', e.target.value)}>
+                  <option value="">Choose</option>
+                  {INDIAN_STATES.map((name) => (
+                    <option key={name}>{name}</option>
+                  ))}
+                </select>
+              </Field>
+              <label className="flex items-start gap-3 text-copy text-ink sm:col-span-2">
                 <input
                   type="checkbox"
                   checked={saveAddress && !addressBookFull}
                   disabled={addressBookFull}
                   onChange={(e) => setSaveAddress(e.target.checked)}
-                  className="h-4 w-4 accent-[#1B5E20]"
+                  className="mt-1 h-4 w-4 shrink-0 accent-forest"
                 />
                 {addressBookFull
                   ? `Your account already keeps ${LIMITS.savedAddresses} addresses, so this one is used for this order only`
-                  : 'Save this address to my account'}
+                  : 'Save this address for next time'}
               </label>
             </div>
           )}
+        </section>
 
-          {/* Serviceability feedback */}
-          {pincode.length === 6 && (
-            <div className="mt-4 text-sm">
-              {quoting ? (
-                <span className="inline-flex items-center gap-2 text-ink-faint">
-                  <Loader2 className="h-4 w-4 animate-spin" /> Checking serviceability…
-                </span>
-              ) : serviceable === true ? (
-                <span className="inline-flex items-center gap-2 text-[#1B5E20]">
-                  <CheckCircle2 className="h-4 w-4" /> We deliver to {pincode}.
-                </span>
-              ) : quoteError ? (
-                <span className="inline-flex flex-wrap items-center gap-2 text-red-700" role="alert">
-                  <AlertCircle className="h-4 w-4" /> We could not check delivery to {pincode}.
-                  <button
-                    type="button"
-                    onClick={() => setQuoteTry((n) => n + 1)}
-                    className="font-semibold underline"
-                  >
-                    Try again
-                  </button>
-                </span>
-              ) : serviceable === false ? (
-                <span className="inline-flex items-center gap-2 text-red-700">
-                  <AlertCircle className="h-4 w-4" /> Sorry, we don&apos;t deliver to {pincode} yet.
-                </span>
-              ) : null}
-            </div>
-          )}
-        </div>
-
-        {/* Summary */}
-        <aside className="h-fit rounded-card border border-line bg-surface p-6 lg:sticky lg:top-28">
-          <h2 className="font-display text-xl text-ink">Order summary</h2>
-          <ul className="mt-4 space-y-2 text-sm">
+        <aside className="rounded-card border border-line bg-surface p-6 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:p-8">
+          <div className="flex items-baseline justify-between gap-4">
+            <h2 className="text-title">Your order</h2>
+            <Link href="/store/cart/" className={`text-note ${TEXT_LINK}`}>
+              Edit
+            </Link>
+          </div>
+          <ul className="mt-6 space-y-4">
             {items.map((l) => (
-              <li key={l.store_product_id} className="flex justify-between gap-3">
-                <span className="text-ink-muted">
-                  {l.name} <span className="text-ink-faint">× {l.qty}</span>
+              <li key={l.store_product_id} className="flex items-center gap-4">
+                <StoreImage src={ours(l.image)} alt="" width={128} height={128} className="h-16 w-16 shrink-0 rounded-xl" />
+                <span className="min-w-0 flex-1 text-note text-ink">
+                  <span className="font-semibold">{l.name}</span>
+                  <span className={`block ${l.in_stock ? 'text-ink-muted' : 'font-semibold text-red-700'}`}>
+                    {l.in_stock ? `Quantity ${l.qty}` : 'Sold out'}
+                  </span>
                 </span>
-                <span className="tnum text-ink">{formatPaise(l.line_total_paise)}</span>
+                <span className="tnum shrink-0 text-copy text-ink">{rupees(l.line_total_paise)}</span>
               </li>
             ))}
           </ul>
 
+          <div className="mt-6">
+            <CouponField />
+          </div>
+          {ready?.coupon_error && (
+            <Notice tone="warn" className="mt-4">
+              {ready.coupon_error}
+            </Notice>
+          )}
+
           {/* Coins: only for a signed-in member with a balance. The amounts come from the server. */}
           {shown && shown.is_member && shown.wallet_balance_coins > 0 && (
-            <div className="mt-4 rounded-card border border-line bg-paper p-4 text-sm">
-              <label className="flex cursor-pointer items-start gap-2.5">
+            <div className="tnum mt-4 rounded-2xl bg-white p-4 text-note text-ink">
+              <label className="flex cursor-pointer items-start gap-3">
                 <input
                   type="checkbox"
                   checked={coinsOn}
@@ -701,25 +809,23 @@ export default function CheckoutView({ policy }: { policy: PolicyNumbers }) {
                     setCoinsOn(e.target.checked);
                     setCoinsText(e.target.checked ? String(shown.max_redeemable_coins) : '');
                   }}
-                  className="mt-0.5 h-4 w-4 accent-[#1B5E20]"
+                  className="mt-0.5 h-4 w-4 shrink-0 accent-forest"
                 />
                 <span>
-                  <span className="font-semibold text-ink">Use my Organikally Coins</span>
-                  <span className="mt-0.5 block text-ink-muted">
-                    You have {shown.wallet_balance_coins} coins.{' '}
+                  <span className="font-semibold">Use my Organikally Coins</span>
+                  <span className="mt-1 block text-ink-muted">
+                    You have {shown.wallet_balance_coins}.{' '}
                     {shown.max_redeemable_coins > 0
-                      ? `Up to ${shown.max_redeemable_coins} can be used on this order (${formatPaise(
+                      ? `Up to ${shown.max_redeemable_coins} can be used here, worth ${rupees(
                           shown.max_redeemable_coins * shown.per_coin_paise,
-                        )}).`
+                        )}.`
                       : 'None can be used on this order.'}
                   </span>
                 </span>
               </label>
               {coinsOn && (
-                <div className="mt-3 flex flex-wrap items-center gap-2">
-                  <label htmlFor="coins-amount" className="text-ink-muted">
-                    Coins to use
-                  </label>
+                <div className="mt-4 flex flex-wrap items-center gap-3">
+                  <label htmlFor="coins-amount">Coins to use</label>
                   <input
                     id="coins-amount"
                     inputMode="numeric"
@@ -729,88 +835,64 @@ export default function CheckoutView({ policy }: { policy: PolicyNumbers }) {
                       setCoinsNote(null);
                       setCoinsText(String(clampCoins(e.target.value, shown.max_redeemable_coins) || ''));
                     }}
-                    className="w-28 rounded-chip border border-line bg-surface px-3 py-2 text-ink outline-none focus:border-yellow-deep"
+                    className="h-10 w-20 rounded-xl border border-ink/20 bg-white px-3 text-copy text-ink outline-none focus:border-forest"
                   />
                   <button
                     type="button"
                     onClick={() => setCoinsText(String(shown.max_redeemable_coins))}
                     disabled={working}
-                    className="text-sm font-semibold text-yellow-ink hover:text-ink disabled:opacity-50"
+                    className={`disabled:opacity-50 ${TEXT_LINK}`}
                   >
-                    Use the most I can
+                    Use the most
                   </button>
                 </div>
               )}
-              {coinsNote && <p className="mt-2 text-ink-muted">{coinsNote}</p>}
+              {coinsNote && <p className="mt-3 text-ink-muted">{coinsNote}</p>}
             </div>
           )}
 
-          <div
-            className={`mt-4 space-y-2 border-t border-line pt-4 text-sm transition-opacity ${previewStale ? 'opacity-60' : ''}`}
-            aria-busy={previewStale}
-          >
-            <div className="flex justify-between">
-              <span className="text-ink-muted">Subtotal ({itemCount})</span>
-              <span className="tnum text-ink">{formatPaise(shown ? shown.subtotal_paise : subtotalPaise)}</span>
-            </div>
+          <div className={`mt-6 space-y-3 transition-opacity ${previewStale ? 'opacity-60' : ''}`} aria-busy={previewStale}>
+            <SummaryRow label={`Subtotal (${itemCount} ${itemCount === 1 ? 'item' : 'items'})`}>
+              {rupees(shown ? shown.subtotal_paise : subtotalPaise)}
+            </SummaryRow>
             {shown && shown.member_discount_paise > 0 && (
-              <div className="flex justify-between text-yellow-ink">
-                <span>Member savings</span>
-                <span className="tnum">−{formatPaise(shown.member_discount_paise)}</span>
-              </div>
+              <SummaryRow label="Club savings" saving>
+                −{rupees(shown.member_discount_paise)}
+              </SummaryRow>
             )}
-            {(shown ? shown.coupon_discount_paise : couponDiscountPaise) > 0 && (
-              <div className="flex justify-between text-yellow-ink">
-                <span>Discount {couponCode ? `(${couponCode})` : ''}</span>
-                <span className="tnum">−{formatPaise(shown ? shown.coupon_discount_paise : couponDiscountPaise)}</span>
-              </div>
+            {couponOff > 0 && (
+              <SummaryRow label="Coupon" saving>
+                −{rupees(couponOff)}
+              </SummaryRow>
             )}
             {shown && shown.coin_discount_paise > 0 && (
-              <div className="flex justify-between text-yellow-ink">
-                <span>Coins applied ({shown.effective_coins})</span>
-                <span className="tnum">−{formatPaise(shown.coin_discount_paise)}</span>
-              </div>
+              <SummaryRow label={`Coins (${shown.effective_coins})`} saving>
+                −{rupees(shown.coin_discount_paise)}
+              </SummaryRow>
             )}
-            <div className="flex justify-between">
-              <span className="text-ink-muted">Shipping</span>
-              <span className="tnum text-ink">
-                {shippingFeePaise == null
-                  ? '—'
-                  : shippingFeePaise === 0
-                    ? 'Free'
-                    : formatPaise(shippingFeePaise)}
+            <SummaryRow label="Delivery">
+              {shippingFeePaise == null ? (
+                'Add your pincode'
+              ) : shippingFeePaise === 0 ? (
+                <span className="font-semibold text-forest">Free</span>
+              ) : (
+                rupees(shippingFeePaise)
+              )}
+            </SummaryRow>
+            <div className="flex items-baseline justify-between border-t border-ink/15 pt-6">
+              <span className="text-lead font-semibold text-ink">Total</span>
+              <span className="tnum text-[2rem] font-semibold leading-10 text-ink">
+                {shippingFeePaise == null ? '—' : rupees(displayTotalPaise)}
               </span>
             </div>
           </div>
 
-          <div className="mt-4 flex items-center justify-between border-t border-line pt-4">
-            <span className="font-semibold text-ink">Total</span>
-            <span className="tnum text-xl font-semibold text-ink">
-              {shippingFeePaise == null ? '—' : formatPaise(displayTotalPaise)}
-            </span>
-          </div>
-          <p className="mt-1 text-xs text-ink-faint">
-            {shown ? 'This is the amount we will charge.' : 'Final amount is confirmed by the server before payment.'}
-          </p>
-
           {preview.kind === 'error' && (
             <Notice tone="error" className="mt-4">
               <p>{preview.message} We cannot take payment until we have checked the amount.</p>
-              <button
-                type="button"
-                onClick={() => setPreviewTry((n) => n + 1)}
-                className="mt-1.5 font-semibold underline"
-              >
+              <button type="button" onClick={() => setPreviewTry((n) => n + 1)} className="mt-2 font-semibold underline">
                 Try again
               </button>
-            </Notice>
-          )}
-          {ready?.coupon_error && (
-            <Notice tone="warn" className="mt-4">
-              <p>{ready.coupon_error}</p>
-              <Link href="/store/cart/" className="mt-1.5 inline-block font-semibold underline">
-                Change the coupon in your cart
-              </Link>
             </Notice>
           )}
           {ready?.test_order && (
@@ -818,16 +900,18 @@ export default function CheckoutView({ policy }: { policy: PolicyNumbers }) {
               Test order: you pay ₹1 for each item and no delivery charge. The list above shows normal prices.
             </Notice>
           )}
-
           {ready?.below_minimum_charge && (
             <Notice tone="warn" className="mt-4">
               The smallest amount we can charge is ₹1. Use fewer coins, or add something to your cart.
             </Notice>
           )}
-
           {hasOOS && (
             <Notice tone="warn" className="mt-4">
-              Some items in your cart are out of stock. Remove them from your cart to continue.
+              Something in your cart has sold out.{' '}
+              <Link href="/store/cart/" className="font-semibold underline">
+                Remove it from your cart
+              </Link>{' '}
+              to continue.
             </Notice>
           )}
           {error && (
@@ -837,33 +921,23 @@ export default function CheckoutView({ policy }: { policy: PolicyNumbers }) {
             </Notice>
           )}
 
-          <VerifyEmailNotice className="mt-4" />
-
-          <p className="mt-4 rounded-card bg-paper px-4 py-3 text-xs leading-relaxed text-ink-muted">
-            <span className="font-semibold text-ink">Returns: </span>
-            {refundSummary(policy)}{' '}
-            <a href="/policies/refunds/" target="_blank" rel="noopener" className="font-semibold text-yellow-ink underline">
-              Refund policy
-            </a>
-          </p>
-
-          <div className="mt-4">
+          <div className="mt-6">
             {alreadyAccepted ? (
-              <p className="text-xs leading-relaxed text-ink-muted">
+              <p className="text-note text-ink-muted">
                 You have agreed to our{' '}
-                <a href="/policies/terms/" target="_blank" rel="noopener" className="font-semibold text-yellow-ink underline">
+                <a href="/policies/terms/" target="_blank" rel="noopener" className={TEXT_LINK}>
                   Terms
                 </a>
                 ,{' '}
-                <a href="/policies/privacy/" target="_blank" rel="noopener" className="font-semibold text-yellow-ink underline">
+                <a href="/policies/privacy/" target="_blank" rel="noopener" className={TEXT_LINK}>
                   Privacy Policy
                 </a>
                 ,{' '}
-                <a href="/policies/shipping/" target="_blank" rel="noopener" className="font-semibold text-yellow-ink underline">
+                <a href="/policies/shipping/" target="_blank" rel="noopener" className={TEXT_LINK}>
                   Shipping policy
                 </a>{' '}
                 and{' '}
-                <a href="/policies/refunds/" target="_blank" rel="noopener" className="font-semibold text-yellow-ink underline">
+                <a href="/policies/refunds/" target="_blank" rel="noopener" className={TEXT_LINK}>
                   Refund policy
                 </a>
                 .
@@ -883,18 +957,42 @@ export default function CheckoutView({ policy }: { policy: PolicyNumbers }) {
 
           <button
             type="button"
-            onClick={placeOrder}
-            disabled={!canPay || working}
-            aria-busy={working}
-            className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-full bg-yellow px-6 py-3.5 font-semibold text-ink transition hover:bg-yellow-deep disabled:cursor-not-allowed disabled:opacity-50"
+            onClick={onPay}
+            disabled={waiting || hasOOS || (preview.kind !== 'unsupported' && !priceOk)}
+            aria-busy={waiting}
+            className={`tnum mt-6 w-full ${PAY}`}
           >
-            {working && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
-            {shippingFeePaise != null && displayTotalPaise <= 0 ? 'Place order' : 'Pay securely'}
+            {waiting && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
+            {shippingFeePaise == null
+              ? 'Pay securely'
+              : displayTotalPaise <= 0
+                ? 'Place order'
+                : `Pay ${rupees(displayTotalPaise)}`}
           </button>
-          <p className="mt-3 text-center text-xs text-ink-faint">
-            Payments are processed securely by Razorpay.
+          {tried && !canPay && !waiting && (
+            <p role="alert" className="mt-3 text-center text-note text-red-700">
+              {!validNewAddress
+                ? 'Your delivery address is not complete yet.'
+                : serviceable === false
+                  ? `We do not deliver to ${pincode} yet. Try another address.`
+                  : 'We are still checking delivery to your pincode.'}
+            </p>
+          )}
+          <p className="mt-4 flex items-center justify-center gap-2 text-note text-ink-muted">
+            <Lock className="h-4 w-4" aria-hidden="true" /> Payment is handled by Razorpay
           </p>
         </aside>
+
+        <div className="space-y-4 lg:col-start-1 lg:row-start-2">
+          <p className="px-2 text-note text-ink-muted md:px-8">
+            <span className="font-semibold text-ink">Returns. </span>
+            {refundSummary(policy)}{' '}
+            <a href="/policies/refunds/" target="_blank" rel="noopener" className={TEXT_LINK}>
+              Refund policy
+            </a>
+          </p>
+          <VerifyEmailNotice />
+        </div>
       </div>
     </div>
   );
