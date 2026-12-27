@@ -2,11 +2,10 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { Loader2, Check } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { storeApi } from '@/lib/store/client';
-
-const FIELD =
-  'w-full rounded-chip border border-line bg-paper px-4 py-2.5 text-ink outline-none transition focus:border-yellow-deep';
+import { BTN_PRIMARY, FIELD, LABEL, LINK } from '@/components/store/ui/styles';
+import AuthShell, { AuthResult } from './AuthShell';
 
 export default function ForgotPasswordForm() {
   const [email, setEmail] = useState('');
@@ -29,30 +28,23 @@ export default function ForgotPasswordForm() {
 
   if (done) {
     return (
-      <div className="mx-auto max-w-md px-5 py-20 text-center">
-        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-yellow/15 text-yellow-ink">
-          <Check className="h-6 w-6" />
-        </div>
-        <h1 className="t-title mt-5 font-semibold text-ink">Check your email</h1>
-        <p className="mt-3 text-ink-muted">
-          If an account exists for that email, we&apos;ve sent a link to reset your password.
-        </p>
-        <Link href="/store/login/" className="mt-6 inline-block font-semibold text-yellow-ink hover:text-ink">
-          Back to sign in
-        </Link>
-      </div>
+      <AuthResult
+        title="Check your email"
+        next={{ href: '/store/login/', label: 'Back to sign in' }}
+      >
+        <p>If an account exists for that email, we&apos;ve sent a link to reset your password.</p>
+      </AuthResult>
     );
   }
 
   return (
-    <div className="mx-auto max-w-md px-5 py-16 md:py-24">
-      <h1 className="t-title font-semibold text-ink">Reset your password</h1>
-      <p className="mt-2 text-ink-muted">
-        Enter your email and we&apos;ll send you a link to set a new password.
-      </p>
-      <form onSubmit={submit} className="mt-8 flex flex-col gap-4">
+    <AuthShell
+      title="Reset your password"
+      intro="Enter your email and we'll send you a link to set a new password."
+    >
+      <form onSubmit={submit} className="flex flex-col gap-6">
         <div>
-          <label htmlFor="email" className="mb-1.5 block text-sm font-medium text-ink">
+          <label htmlFor="email" className={LABEL}>
             Email
           </label>
           <input
@@ -65,20 +57,16 @@ export default function ForgotPasswordForm() {
             className={FIELD}
           />
         </div>
-        <button
-          type="submit"
-          disabled={busy}
-          className="mt-2 inline-flex items-center justify-center gap-2 rounded-full bg-yellow px-6 py-3.5 font-semibold text-ink transition hover:bg-yellow-deep disabled:opacity-60"
-        >
+        <button type="submit" disabled={busy} className={`mt-2 w-full ${BTN_PRIMARY}`}>
           {busy && <Loader2 className="h-4 w-4 animate-spin" />}
           Send reset link
         </button>
       </form>
-      <p className="mt-6 text-center text-sm text-ink-muted">
-        <Link href="/store/login/" className="font-semibold text-yellow-ink hover:text-ink">
+      <p className="mt-6 border-t border-line pt-6 text-center text-copy">
+        <Link href="/store/login/" className={LINK}>
           Back to sign in
         </Link>
       </p>
-    </div>
+    </AuthShell>
   );
 }

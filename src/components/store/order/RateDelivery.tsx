@@ -14,14 +14,17 @@ const MAX_COMMENT = LIMITS.feedbackComment;
 const WORDS = ['', 'Poor', 'Not good', 'Okay', 'Good', 'Excellent'];
 
 // "How was the delivery?" One rating per order. Shows the customer's own rating once given.
-const RateDelivery = forwardRef<HTMLElement, {
-  order: StoreOrderView;
-  /** Opened from the "rate your delivery" link in the email. */
-  highlight: boolean;
-  onRated: (fb: DeliveryFeedback) => void;
-  /** Called when the server says it already has a rating, so the page can reload. */
-  onConflict: () => void;
-}>(function RateDelivery({ order, highlight, onRated, onConflict }, ref) {
+const RateDelivery = forwardRef<
+  HTMLElement,
+  {
+    order: StoreOrderView;
+    /** Opened from the "rate your delivery" link in the email. */
+    highlight: boolean;
+    onRated: (fb: DeliveryFeedback) => void;
+    /** Called when the server says it already has a rating, so the page can reload. */
+    onConflict: () => void;
+  }
+>(function RateDelivery({ order, highlight, onRated, onConflict }, ref) {
   const [rating, setRating] = useState(0);
   const [comment, setComment] = useState('');
   const [busy, setBusy] = useState(false);
@@ -31,7 +34,7 @@ const RateDelivery = forwardRef<HTMLElement, {
 
   if (order.status !== 'delivered' && !fb) {
     return highlight ? (
-      <section ref={ref} className="rounded-card border border-line p-6">
+      <section ref={ref} className="rounded-card bg-white p-6 md:p-8">
         <Notice tone="info">You can rate the delivery once your order has arrived.</Notice>
       </section>
     ) : null;
@@ -39,16 +42,22 @@ const RateDelivery = forwardRef<HTMLElement, {
 
   if (fb) {
     return (
-      <section ref={ref} aria-labelledby="rate-h" className="rounded-card border border-line p-6">
-        <h2 id="rate-h" className="font-semibold text-ink">
+      <section ref={ref} aria-labelledby="rate-h" className="rounded-card bg-white p-6 md:p-8">
+        <h2 id="rate-h" className="text-title">
           Your delivery rating
         </h2>
         <p className="mt-2 flex items-center gap-2">
           <RatingStars value={fb.rating} size={18} />
-          <span className="text-sm text-ink-muted">{WORDS[fb.rating] ?? ''}</span>
+          <span className="text-note text-ink-muted">{WORDS[fb.rating] ?? ''}</span>
         </p>
-        {fb.comment && <p className="mt-2 whitespace-pre-line break-words text-sm text-ink-muted">{fb.comment}</p>}
-        <p className="mt-2 text-xs text-ink-faint">Thank you. Rated on {formatDate(fb.created_at)}.</p>
+        {fb.comment && (
+          <p className="mt-2 whitespace-pre-line break-words text-note text-ink-muted">
+            {fb.comment}
+          </p>
+        )}
+        <p className="mt-2 text-note text-ink-muted">
+          Thank you. Rated on {formatDate(fb.created_at)}.
+        </p>
         {highlight && (
           <Notice tone="success" className="mt-3">
             You have already rated this delivery.
@@ -88,12 +97,14 @@ const RateDelivery = forwardRef<HTMLElement, {
       ref={ref}
       tabIndex={-1}
       aria-labelledby="rate-h"
-      className={`rounded-card border p-6 outline-none ${highlight ? 'border-yellow-deep bg-yellow/10' : 'border-line'}`}
+      className={`rounded-card p-6 outline-none md:p-8 ${highlight ? 'bg-market-maida' : 'bg-white'}`}
     >
-      <h2 id="rate-h" className="font-semibold text-ink">
+      <h2 id="rate-h" className="text-title">
         How was the delivery?
       </h2>
-      <p className="mt-1 text-sm text-ink-muted">It takes a few seconds and helps us look after every parcel.</p>
+      <p className="mt-1 text-note text-ink-muted">
+        It takes a few seconds and helps us look after every parcel.
+      </p>
       <form onSubmit={submit} className="mt-4">
         <div role="radiogroup" aria-label="Delivery rating" className="flex gap-1">
           {[1, 2, 3, 4, 5].map((n) => (
@@ -107,18 +118,18 @@ const RateDelivery = forwardRef<HTMLElement, {
               className="rounded-md p-1.5 transition hover:scale-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-yellow-deep"
             >
               <Star
-                className={`h-8 w-8 ${n <= rating ? 'fill-[#F0B61A] text-[#F0B61A]' : 'text-ink-faint'}`}
+                className={`h-8 w-8 ${n <= rating ? 'fill-[#F0B61A] text-[#F0B61A]' : 'text-ink-muted'}`}
                 strokeWidth={1.5}
                 aria-hidden="true"
               />
             </button>
           ))}
         </div>
-        <p className="mt-1 h-5 text-sm text-ink-muted" aria-live="polite">
+        <p className="mt-1 h-5 text-note text-ink-muted" aria-live="polite">
           {rating > 0 ? WORDS[rating] : ''}
         </p>
-        <label htmlFor="rate-comment" className="mt-3 block text-sm font-medium text-ink">
-          Anything to add? <span className="font-normal text-ink-faint">(optional)</span>
+        <label htmlFor="rate-comment" className="mt-3 block text-note font-medium text-ink">
+          Anything to add? <span className="font-normal text-ink-muted">(optional)</span>
         </label>
         <textarea
           id="rate-comment"
@@ -128,7 +139,7 @@ const RateDelivery = forwardRef<HTMLElement, {
           onChange={(e) => setComment(e.target.value)}
           className={`${FIELD} mt-1.5 resize-y`}
         />
-        <p className="tnum mt-1 text-right text-xs text-ink-faint">
+        <p className="tnum mt-1 text-right text-note text-ink-muted">
           {comment.length}/{MAX_COMMENT}
         </p>
         {error && (

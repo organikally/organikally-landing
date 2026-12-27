@@ -4,7 +4,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { FileText, Loader2 } from 'lucide-react';
 import { storeApi, errorMessage } from '@/lib/store/client';
 import { safeHttpUrl } from '@/lib/store/order-state';
-import { formatDate, formatPaise } from '@/lib/format';
+import { formatDate } from '@/lib/format';
+import { rupees } from '@/components/market/money';
 import { BTN_SECONDARY } from '@/components/store/ui/styles';
 import { Notice } from '@/components/store/ui/Notice';
 import type { OrderDocument, StoreOrderView } from '@/lib/store/types';
@@ -65,13 +66,14 @@ export default function DocumentsCard({ order }: { order: StoreOrderView }) {
   if (!hasDocs && !paidLike) return null;
 
   return (
-    <section aria-labelledby="docs-h" className="rounded-card border border-line p-6">
-      <h2 id="docs-h" className="font-semibold text-ink">
+    <section aria-labelledby="docs-h" className="rounded-card bg-white p-6 md:p-8">
+      <h2 id="docs-h" className="text-title">
         Invoice
       </h2>
       {!hasDocs ? (
-        <p className="mt-2 text-sm text-ink-muted">
-          Your GST invoice appears here once your order has been packed, and we email you a link to it.
+        <p className="mt-2 text-note text-ink-muted">
+          Your GST invoice appears here once your order has been packed, and we email you a link to
+          it.
         </p>
       ) : error ? (
         <div className="mt-3">
@@ -81,25 +83,29 @@ export default function DocumentsCard({ order }: { order: StoreOrderView }) {
           </button>
         </div>
       ) : docs === null ? (
-        <p className="mt-3 flex items-center gap-2 text-sm text-ink-faint" role="status">
+        <p className="mt-3 flex items-center gap-2 text-note text-ink-muted" role="status">
           <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> Loading
         </p>
       ) : docs.length === 0 ? (
-        <p className="mt-2 text-sm text-ink-muted">Your invoice is being prepared. Check back shortly.</p>
+        <p className="mt-2 text-note text-ink-muted">
+          Your invoice is being prepared. Check back shortly.
+        </p>
       ) : (
         <ul className="mt-3 divide-y divide-line">
           {docs.map((d) => (
             <li key={d.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
               <div className="min-w-0">
-                <p className="flex items-center gap-2 text-sm font-semibold text-ink">
-                  <FileText className="h-4 w-4 shrink-0 text-ink-faint" aria-hidden="true" />
+                <p className="flex items-center gap-2 text-note font-semibold text-ink">
+                  <FileText className="h-4 w-4 shrink-0 text-ink-muted" aria-hidden="true" />
                   <span className="break-all">
                     {d.kind === 'credit_note' ? 'Credit note' : 'Tax invoice'} {d.number}
                   </span>
                 </p>
-                <p className="tnum text-xs text-ink-faint">
-                  {formatDate(d.issued_at)} · {formatPaise(d.total_paise)}
-                  {d.kind === 'credit_note' && d.ref_invoice_number ? ` · against ${d.ref_invoice_number}` : ''}
+                <p className="tnum text-note text-ink-muted">
+                  {formatDate(d.issued_at)} · {rupees(d.total_paise)}
+                  {d.kind === 'credit_note' && d.ref_invoice_number
+                    ? ` · against ${d.ref_invoice_number}`
+                    : ''}
                 </p>
               </div>
               <button
@@ -109,7 +115,9 @@ export default function DocumentsCard({ order }: { order: StoreOrderView }) {
                 className={BTN_SECONDARY}
                 aria-label={`Open ${d.kind === 'credit_note' ? 'credit note' : 'invoice'} ${d.number}`}
               >
-                {opening === d.id && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
+                {opening === d.id && (
+                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                )}
                 View or print
               </button>
             </li>
@@ -124,16 +132,22 @@ export default function DocumentsCard({ order }: { order: StoreOrderView }) {
       {fallback && (
         <Notice tone="info" className="mt-3">
           Your browser blocked the new tab.{' '}
-          <a href={fallback} target="_blank" rel="noopener noreferrer" className="font-semibold underline">
+          <a
+            href={fallback}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-semibold underline"
+          >
             Open the document
           </a>
           .
         </Notice>
       )}
       {hasDocs && (
-        <p className="mt-3 text-xs text-ink-faint">
-          Opens in a new tab. Use Print, then Save as PDF to keep a copy. We also email you a link when an invoice is issued;
-          that link stops working after a few days, and this page always gives you a fresh one.
+        <p className="mt-3 text-note text-ink-muted">
+          Opens in a new tab. Use Print, then Save as PDF to keep a copy. We also email you a link
+          when an invoice is issued; that link stops working after a few days, and this page always
+          gives you a fresh one.
         </p>
       )}
     </section>

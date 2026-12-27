@@ -1,24 +1,15 @@
 'use client';
 
 import { useState } from 'react';
-import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { Loader2, Check } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { storeApi, ApiError } from '@/lib/store/client';
 import { LIMITS } from '@/lib/store/limits';
-
-const FIELD =
-  'w-full rounded-chip border border-line bg-paper px-4 py-2.5 text-ink outline-none transition focus:border-yellow-deep';
-
-function passwordOk(pw: string): boolean {
-  if (pw.length < 8) return false;
-  let c = 0;
-  if (/[a-z]/.test(pw)) c++;
-  if (/[A-Z]/.test(pw)) c++;
-  if (/[0-9]/.test(pw)) c++;
-  if (/[^a-zA-Z0-9]/.test(pw)) c++;
-  return c >= 3;
-}
+import { passwordOk, PASSWORD_HELP } from '@/lib/store/account-rules';
+import { BTN_PRIMARY, LABEL } from '@/components/store/ui/styles';
+import { Notice } from '@/components/store/ui/Notice';
+import PasswordInput from '@/components/store/ui/PasswordInput';
+import AuthShell, { AuthResult } from './AuthShell';
 
 export default function ResetPasswordForm() {
   const params = useSearchParams();
@@ -48,60 +39,40 @@ export default function ResetPasswordForm() {
 
   if (done) {
     return (
-      <div className="mx-auto max-w-md px-5 py-20 text-center">
-        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#1B5E20]/12 text-[#1B5E20]">
-          <Check className="h-6 w-6" />
-        </div>
-        <h1 className="t-title mt-5 font-semibold text-ink">Password updated</h1>
-        <p className="mt-3 text-ink-muted">You can now sign in with your new password.</p>
-        <Link href="/store/login/" className="mt-6 inline-block font-semibold text-yellow-ink hover:text-ink">
-          Go to sign in
-        </Link>
-      </div>
+      <AuthResult title="Password updated" next={{ href: '/store/login/', label: 'Go to sign in' }}>
+        <p>You can now sign in with your new password.</p>
+      </AuthResult>
     );
   }
 
   return (
-    <div className="mx-auto max-w-md px-5 py-16 md:py-24">
-      <h1 className="t-title font-semibold text-ink">Set a new password</h1>
+    <AuthShell title="Set a new password">
       {!token && (
-        <p className="mt-3 rounded-chip bg-red-50 px-3 py-2 text-sm text-red-700">
-          This link is missing its reset token. Please use the link from your email.
-        </p>
+        <Notice tone="error" className="mb-6">
+          This link is missing its reset code. Please open the link from your email again.
+        </Notice>
       )}
-      <form onSubmit={submit} className="mt-8 flex flex-col gap-4">
+      <form onSubmit={submit} className="flex flex-col gap-6">
         <div>
-          <label htmlFor="pw" className="mb-1.5 block text-sm font-medium text-ink">
+          <label htmlFor="pw" className={LABEL}>
             New password
           </label>
-          <input
+          <PasswordInput
             id="pw"
-            type="password"
             autoComplete="new-password"
             required
             maxLength={LIMITS.password}
             value={pw}
             onChange={(e) => setPw(e.target.value)}
-            className={FIELD}
           />
-          <p className="mt-1.5 text-xs text-ink-faint">
-            At least 8 characters, mixing upper/lower case, a number or a symbol.
-          </p>
+          <p className="mt-2 text-note text-ink-muted">{PASSWORD_HELP}</p>
         </div>
-        {error && (
-          <p className="rounded-chip bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">
-            {error}
-          </p>
-        )}
-        <button
-          type="submit"
-          disabled={busy || !token}
-          className="mt-2 inline-flex items-center justify-center gap-2 rounded-full bg-yellow px-6 py-3.5 font-semibold text-ink transition hover:bg-yellow-deep disabled:opacity-60"
-        >
+        {error && <Notice tone="error">{error}</Notice>}
+        <button type="submit" disabled={busy || !token} className={`w-full ${BTN_PRIMARY}`}>
           {busy && <Loader2 className="h-4 w-4 animate-spin" />}
           Update password
         </button>
       </form>
-    </div>
+    </AuthShell>
   );
 }

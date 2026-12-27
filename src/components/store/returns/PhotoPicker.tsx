@@ -29,10 +29,13 @@ export default function PhotoPicker({
     <div>
       <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         {slots.map((s) => (
-          <li key={s.id} className="relative overflow-hidden rounded-media border border-line bg-surface">
+          <li
+            key={s.id}
+            className="relative overflow-hidden rounded-media border border-line bg-surface"
+          >
             <div className="flex aspect-square items-center justify-center bg-ink/5">
               {broken.has(s.id) ? (
-                <ImageOff className="h-8 w-8 text-ink-faint" aria-hidden="true" />
+                <ImageOff className="h-8 w-8 text-ink-muted" aria-hidden="true" />
               ) : (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
@@ -43,15 +46,18 @@ export default function PhotoPicker({
                 />
               )}
               {s.status === 'uploading' && (
-                <span className="absolute inset-0 flex items-center justify-center bg-paper/70" role="status">
+                <span
+                  className="absolute inset-0 flex items-center justify-center bg-paper/70"
+                  role="status"
+                >
                   <Loader2 className="h-6 w-6 animate-spin text-ink" aria-label="Uploading" />
                 </span>
               )}
             </div>
-            <div className="px-2.5 py-2 text-xs">
+            <div className="px-2.5 py-2 text-note">
               <p className="truncate text-ink-muted">{shortName(s.name, 22)}</p>
-              {s.status === 'done' && <p className="font-semibold text-[#1B5E20]">Uploaded</p>}
-              {s.status === 'uploading' && <p className="text-ink-faint">Uploading</p>}
+              {s.status === 'done' && <p className="font-semibold text-forest">Uploaded</p>}
+              {s.status === 'uploading' && <p className="text-ink-muted">Uploading</p>}
               {s.status === 'error' && (
                 <p className="break-words text-red-700" role="alert">
                   {s.error}
@@ -82,13 +88,13 @@ export default function PhotoPicker({
           <li>
             <label
               htmlFor={inputId}
-              className={`flex aspect-square cursor-pointer flex-col items-center justify-center gap-2 rounded-media border-2 border-dashed border-line text-center text-sm text-ink-muted transition hover:border-ink/30 hover:text-ink ${
+              className={`flex aspect-square cursor-pointer flex-col items-center justify-center gap-2 rounded-media border-2 border-dashed border-line text-center text-note text-ink-muted transition hover:border-ink/30 hover:text-ink ${
                 disabled ? 'pointer-events-none opacity-50' : ''
               }`}
             >
               <Camera className="h-6 w-6" aria-hidden="true" />
               <span>Add photos</span>
-              <span className="text-xs text-ink-faint">
+              <span className="text-note text-ink-muted">
                 {slots.length}/{MAX_PHOTOS}
               </span>
             </label>
@@ -109,7 +115,7 @@ export default function PhotoPicker({
         }}
       />
       {notice && (
-        <p className="mt-2 text-sm text-ink-muted" role="status">
+        <p className="mt-2 text-note text-ink-muted" role="status">
           {notice}
         </p>
       )}

@@ -8,7 +8,7 @@ import { useOrder } from '@/lib/store/use-order';
 import { usePayment } from '@/lib/store/use-payment';
 import { outcomeNotice, type OutcomeNotice } from '@/lib/store/payment-flow';
 import { confirmationState, pollDelayMs, shouldKeepPolling } from '@/lib/store/order-state';
-import { formatPaise } from '@/lib/format';
+import { rupees } from '@/components/market/money';
 import OrderBody from './OrderBody';
 import { ErrorPanel, LoadingBlock, Notice } from '@/components/store/ui/Notice';
 import { BTN_PRIMARY, BTN_SECONDARY, PAGE } from '@/components/store/ui/styles';
@@ -17,7 +17,13 @@ import { BTN_PRIMARY, BTN_SECONDARY, PAGE } from '@/components/store/ui/styles';
 // never decides "paid" or "failed" itself, it reads the order and keeps asking while the
 // answer is "still confirming". `paidHint` says the customer just paid, so an order that
 // still reads unpaid means "the server has not caught up", not "abandoned".
-export default function OrderConfirmationView({ code, paidHint }: { code: string; paidHint: boolean }) {
+export default function OrderConfirmationView({
+  code,
+  paidHint,
+}: {
+  code: string;
+  paidHint: boolean;
+}) {
   const { order, loading, error, staleError, reload } = useOrder(code);
   const { busy, payExisting } = usePayment();
   const [hint, setHint] = useState(paidHint);
@@ -93,17 +99,18 @@ export default function OrderConfirmationView({ code, paidHint }: { code: string
   }
 
   const head = headline(state, order.total_paise);
-  const canPayNow = !!order.can_pay && (state === 'awaiting_payment' || state === 'failed' || state === 'expired');
+  const canPayNow =
+    !!order.can_pay && (state === 'awaiting_payment' || state === 'failed' || state === 'expired');
 
   return (
     <div className={PAGE}>
-      <div className="rounded-card border border-line bg-surface p-6 text-center md:p-10">
+      <div className="flex flex-col items-center rounded-card bg-white p-6 text-center md:p-12">
         <div
           className={`mx-auto flex h-14 w-14 items-center justify-center rounded-full ${
             state === 'paid'
-              ? 'bg-[#1B5E20]/12 text-[#1B5E20]'
+              ? 'bg-market-pista text-forest'
               : state === 'failed' || state === 'cancelled' || state === 'refunded'
-                ? 'bg-ink/8 text-ink-muted'
+                ? 'bg-ink/10 text-ink'
                 : 'bg-yellow/15 text-yellow-ink'
           }`}
         >
@@ -117,10 +124,12 @@ export default function OrderConfirmationView({ code, paidHint }: { code: string
             <Clock className="h-7 w-7" aria-hidden="true" />
           )}
         </div>
-        <h1 className="t-title mt-5 font-semibold text-ink" aria-live="polite">
+        <h1 className="mt-6 text-head" aria-live="polite">
           {head.title}
         </h1>
-        <p className="mx-auto mt-2 max-w-xl break-words text-ink-muted">{head.body(order.code)}</p>
+        <p className="mx-auto mt-4 max-w-xl break-words text-lead text-ink">
+          {head.body(order.code)}
+        </p>
 
         {gaveUp && (
           <div className="mx-auto mt-5 max-w-xl text-left">
@@ -152,16 +161,21 @@ export default function OrderConfirmationView({ code, paidHint }: { code: string
           </div>
         )}
 
-        <div className="mt-6 flex flex-wrap justify-center gap-3">
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
           {canPayNow && (
             <button type="button" onClick={payNow} disabled={busy} className={BTN_PRIMARY}>
               {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
               {state === 'failed' ? 'Try payment again' : 'Pay now'}
-              {order.total_paise > 0 ? ` · ${formatPaise(order.total_paise)}` : ''}
+              {order.total_paise > 0 ? ` · ${rupees(order.total_paise)}` : ''}
             </button>
           )}
           {(polling || gaveUp) && (
-            <button type="button" onClick={checkAgain} disabled={checking} className={BTN_SECONDARY}>
+            <button
+              type="button"
+              onClick={checkAgain}
+              disabled={checking}
+              className={BTN_SECONDARY}
+            >
               {checking ? (
                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
               ) : (
@@ -170,26 +184,20 @@ export default function OrderConfirmationView({ code, paidHint }: { code: string
               Check again
             </button>
           )}
+          <Link
+            href={`/store/orders/${encodeURIComponent(order.code)}/`}
+            className={state === 'paid' ? BTN_PRIMARY : BTN_SECONDARY}
+          >
+            Follow this order
+          </Link>
+          <Link href="/store/" className={BTN_SECONDARY}>
+            Continue shopping
+          </Link>
         </div>
       </div>
 
-      <div className="mt-10">
+      <div className="mt-6 lg:mt-8">
         <OrderBody order={order} />
-      </div>
-
-      <div className="mt-10 flex flex-wrap gap-3">
-        <Link
-          href={`/store/orders/${encodeURIComponent(order.code)}/`}
-          className="rounded-full bg-ink px-6 py-3 text-sm font-semibold text-paper transition hover:bg-ink/90"
-        >
-          Track this order
-        </Link>
-        <Link href="/store/orders/" className={BTN_SECONDARY}>
-          All orders
-        </Link>
-        <Link href="/store/" className={BTN_SECONDARY}>
-          Continue shopping
-        </Link>
       </div>
     </div>
   );
@@ -222,7 +230,8 @@ function headline(
     case 'expired':
       return {
         title: 'This order timed out',
-        body: (c) => `Order ${c} was not paid in time. You can still pay for it if the items are in stock.`,
+        body: (c) =>
+          `Order ${c} was not paid in time. You can still pay for it if the items are in stock.`,
       };
     case 'awaiting_payment':
       return {
@@ -238,7 +247,8 @@ function headline(
     case 'other':
       return {
         title: 'Your order',
-        body: (c) => `Order ${c} is saved. The details are below, and you can follow it from your orders page.`,
+        body: (c) =>
+          `Order ${c} is saved. The details are below, and you can follow it from your orders page.`,
       };
     case 'cancelled':
       return { title: 'Order cancelled', body: (c) => `Order ${c} was cancelled.` };

@@ -8,7 +8,7 @@ import { OrderItems, ShipmentCard } from '@/components/store/order/OrderBody';
 import OrderStatusPill from '@/components/store/OrderStatusPill';
 import OrderTimeline from '@/components/store/order/OrderTimeline';
 import { ErrorPanel, LoadingBlock, Notice } from '@/components/store/ui/Notice';
-import { BTN_SECONDARY, PAGE } from '@/components/store/ui/styles';
+import { BTN_PRIMARY, BTN_SECONDARY, CARD, PAGE } from '@/components/store/ui/styles';
 import { formatDateTime } from '@/lib/format';
 import { useAuth } from '@/lib/store/auth-context';
 import type { PublicTrackOrder } from '@/lib/store/types';
@@ -56,20 +56,20 @@ export default function PublicTrackView({ token }: { token: string | null }) {
   if (!token) {
     return (
       <div className={PAGE}>
-        <h1 className="t-headline font-semibold text-ink">Track your order</h1>
-        <p className="mt-3 max-w-xl text-ink-muted">
-          Open the tracking link from your shipping email, or {isAuthed ? 'open' : 'sign in to see'} all your orders and where each one is.
-        </p>
-        <div className="mt-6 flex flex-wrap gap-3">
-          <Link
-            href="/store/orders/"
-            className="rounded-full bg-yellow px-6 py-3 font-semibold text-ink transition hover:bg-yellow-deep"
-          >
-            {isAuthed ? 'My orders' : 'Sign in to see my orders'}
-          </Link>
-          <Link href="/store/support/new/" className={BTN_SECONDARY}>
-            Ask us about an order
-          </Link>
+        <h1 className="text-head">Track your order</h1>
+        <div className={`mt-8 max-w-3xl ${CARD}`}>
+          <p className="text-lead text-ink">
+            Open the tracking link from your shipping email, or{' '}
+            {isAuthed ? 'open' : 'sign in to see'} all your orders and where each one is.
+          </p>
+          <div className="mt-6 flex flex-wrap items-center gap-3">
+            <Link href="/store/orders/" className={BTN_PRIMARY}>
+              {isAuthed ? 'My orders' : 'Sign in to see my orders'}
+            </Link>
+            <Link href="/store/support/new/" className={BTN_SECONDARY}>
+              Ask us about an order
+            </Link>
+          </div>
         </div>
       </div>
     );
@@ -80,12 +80,15 @@ export default function PublicTrackView({ token }: { token: string | null }) {
   if (notFound) {
     return (
       <div className={PAGE}>
-        <h1 className="t-headline font-semibold text-ink">Track your order</h1>
+        <h1 className="text-head">Track your order</h1>
         <Notice tone="warn" className="mt-6 max-w-xl">
-          We could not find an order for this link. Please check that you copied the whole link from your email,
-          or sign in to see your orders.
+          We could not find an order for this link. Please check that you copied the whole link from
+          your email, or sign in to see your orders.
         </Notice>
-        <Link href="/store/orders/" className="mt-6 inline-block font-semibold text-yellow-ink hover:text-ink">
+        <Link
+          href="/store/orders/"
+          className="mt-6 inline-block font-semibold text-yellow-ink hover:text-ink"
+        >
           Sign in to see my orders
         </Link>
       </div>
@@ -111,10 +114,10 @@ export default function PublicTrackView({ token }: { token: string | null }) {
   return (
     <div className={PAGE}>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <h1 className="t-headline break-all font-semibold text-ink">Order {order.code}</h1>
+        <h1 className="break-all text-head">Order {order.code}</h1>
         <OrderStatusPill status={order.status} order={order} />
       </div>
-      <p className="mt-1 text-sm text-ink-faint">
+      <p className="mt-1 text-note text-ink-muted">
         Placed {formatDateTime(order.created_at)}
         {a.name ? ` · for ${a.name}` : ''}
         {a.city ? `, ${a.city}` : ''}
@@ -124,11 +127,17 @@ export default function PublicTrackView({ token }: { token: string | null }) {
           We could not refresh just now ({error}).
         </Notice>
       )}
-      <button type="button" onClick={() => void refresh()} disabled={refreshing} className={`${BTN_SECONDARY} mt-4`}>
-        <RotateCw className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} aria-hidden="true" /> Refresh
+      <button
+        type="button"
+        onClick={() => void refresh()}
+        disabled={refreshing}
+        className={`${BTN_SECONDARY} mt-4`}
+      >
+        <RotateCw className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} aria-hidden="true" />{' '}
+        Refresh
       </button>
 
-      <div className="mt-8 grid gap-10 lg:grid-cols-[1.5fr_1fr]">
+      <div className="mt-8 grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-8">
         <div className="min-w-0 space-y-6">
           <OrderTimeline order={order} />
           <ShipmentCard order={order} />
@@ -136,9 +145,12 @@ export default function PublicTrackView({ token }: { token: string | null }) {
         <aside className="min-w-0">
           <h2 className="mb-3 font-semibold text-ink">In this order</h2>
           <OrderItems order={order} />
-          <p className="mt-6 text-sm text-ink-muted">
+          <p className="mt-6 text-note text-ink-muted">
             To cancel, return or see invoices,{' '}
-            <Link href={`/store/orders/${encodeURIComponent(order.code)}/`} className="font-semibold text-yellow-ink hover:text-ink">
+            <Link
+              href={`/store/orders/${encodeURIComponent(order.code)}/`}
+              className="font-semibold text-yellow-ink hover:text-ink"
+            >
               sign in and open this order
             </Link>
             .

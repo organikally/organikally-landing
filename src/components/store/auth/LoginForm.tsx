@@ -7,15 +7,17 @@ import { Loader2 } from 'lucide-react';
 import { useAuth } from '@/lib/store/auth-context';
 import { ApiError } from '@/lib/store/client';
 import { safeNext } from '@/lib/store/safe-next';
-
-const FIELD =
-  'w-full rounded-chip border border-line bg-paper px-4 py-2.5 text-ink outline-none transition focus:border-yellow-deep';
+import { BTN_PRIMARY, FIELD, LABEL, LINK } from '@/components/store/ui/styles';
+import { Notice } from '@/components/store/ui/Notice';
+import PasswordInput from '@/components/store/ui/PasswordInput';
+import AuthShell from './AuthShell';
 
 export default function LoginForm() {
   const { login, isAuthed, ready } = useAuth();
   const router = useRouter();
   const params = useSearchParams();
   const next = safeNext(params.get('next'));
+  const toCheckout = next.startsWith('/store/checkout');
   const expired = params.get('expired') === '1';
 
   const [email, setEmail] = useState('');
@@ -43,19 +45,30 @@ export default function LoginForm() {
   };
 
   return (
-    <div className="mx-auto max-w-md px-5 py-16 md:py-24">
-      <h1 className="t-title font-semibold text-ink">Welcome back</h1>
-      <p className="mt-2 text-ink-muted">Sign in to check out and track your orders.</p>
-
-      {expired && (
-        <p className="mt-6 rounded-chip bg-yellow/15 px-3 py-2 text-sm text-ink" role="status">
-          Your session ended, so please sign in again. You will come back to where you were.
+    <AuthShell
+      title="Welcome back"
+      intro={
+        toCheckout
+          ? 'Sign in, and you go straight to checkout.'
+          : 'Sign in to see your orders and addresses.'
+      }
+      after={
+        <p>
+          Cannot sign in and want your data deleted or sent to you?{' '}
+          <Link href="/store/privacy-request/" className={LINK}>
+            Make a privacy request
+          </Link>
         </p>
+      }
+    >
+      {expired && (
+        <Notice tone="warn" className="mb-6">
+          Your session ended, so please sign in again. You will come back to where you were.
+        </Notice>
       )}
-
-      <form onSubmit={submit} className="mt-8 flex flex-col gap-4">
+      <form onSubmit={submit} className="flex flex-col gap-6">
         <div>
-          <label htmlFor="email" className="mb-1.5 block text-sm font-medium text-ink">
+          <label htmlFor="email" className={LABEL}>
             Email
           </label>
           <input
@@ -69,56 +82,36 @@ export default function LoginForm() {
           />
         </div>
         <div>
-          <div className="mb-1.5 flex items-center justify-between">
-            <label htmlFor="password" className="block text-sm font-medium text-ink">
+          <div className="mb-2 flex items-baseline justify-between">
+            <label htmlFor="password" className="text-note font-semibold text-ink">
               Password
             </label>
-            <Link href="/store/forgot-password/" className="text-sm text-yellow-ink hover:text-ink">
-              Forgot?
+            <Link href="/store/forgot-password/" className={`text-note ${LINK}`}>
+              Forgot it?
             </Link>
           </div>
-          <input
+          <PasswordInput
             id="password"
-            type="password"
             autoComplete="current-password"
             required
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className={FIELD}
           />
         </div>
 
-        {error && (
-          <p className="rounded-chip bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">
-            {error}
-          </p>
-        )}
+        {error && <Notice tone="error">{error}</Notice>}
 
-        <button
-          type="submit"
-          disabled={busy}
-          className="mt-2 inline-flex items-center justify-center gap-2 rounded-full bg-yellow px-6 py-3.5 font-semibold text-ink transition hover:bg-yellow-deep disabled:opacity-60"
-        >
+        <button type="submit" disabled={busy} className={`mt-2 w-full ${BTN_PRIMARY}`}>
           {busy && <Loader2 className="h-4 w-4 animate-spin" />}
           Sign in
         </button>
       </form>
-
-      <p className="mt-6 text-center text-sm text-ink-muted">
+      <p className="mt-6 border-t border-line pt-6 text-center text-copy text-ink">
         New to Organikally?{' '}
-        <Link
-          href={`/store/signup/?next=${encodeURIComponent(next)}`}
-          className="font-semibold text-yellow-ink hover:text-ink"
-        >
+        <Link href={`/store/signup/?next=${encodeURIComponent(next)}`} className={LINK}>
           Create an account
         </Link>
       </p>
-      <p className="mt-3 text-center text-xs text-ink-faint">
-        Cannot sign in and want your data deleted or sent to you?{' '}
-        <Link href="/store/privacy-request/" className="font-semibold text-yellow-ink hover:text-ink">
-          Make a privacy request
-        </Link>
-      </p>
-    </div>
+    </AuthShell>
   );
 }

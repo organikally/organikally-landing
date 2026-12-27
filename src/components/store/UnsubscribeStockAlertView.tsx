@@ -27,33 +27,45 @@ export default function UnsubscribeStockAlertView({ token }: { token: string | n
   };
 
   return (
-    <div className="mx-auto max-w-md px-5 py-24 text-center">
+    <div className="mx-auto flex max-w-2xl flex-col items-center px-5 pb-24 pt-8 text-center md:pt-16">
       {state === 'done' ? (
         <>
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#1B5E20]/12 text-[#1B5E20]">
+          <div className="bg-forest/12 mx-auto flex h-12 w-12 items-center justify-center rounded-full text-forest">
             <Check className="h-6 w-6" aria-hidden="true" />
           </div>
-          <h1 className="t-title mt-5 font-semibold text-ink">You are unsubscribed</h1>
-          <p className="mt-3 text-ink-muted">We will not email you about this product again.</p>
-          <Link href="/store/" className="mt-6 inline-block font-semibold text-yellow-ink hover:text-ink">
+          <h1 className="mt-5 text-head">You are unsubscribed</h1>
+          <p className="mt-3 text-ink">We will not email you about this product again.</p>
+          <Link
+            href="/store/"
+            className="mt-6 inline-block font-semibold text-yellow-ink hover:text-ink"
+          >
             Back to the shop
           </Link>
         </>
       ) : !token ? (
         <>
-          <h1 className="t-title font-semibold text-ink">This link is incomplete</h1>
-          <p className="mt-3 text-ink-muted">Please open the unsubscribe link from the email again.</p>
+          <h1 className="text-head">This link is incomplete</h1>
+          <p className="mt-3 text-ink-muted">
+            Please open the unsubscribe link from the email again.
+          </p>
         </>
       ) : (
         <>
-          <h1 className="t-title font-semibold text-ink">Stop back-in-stock emails?</h1>
-          <p className="mt-3 text-ink-muted">We will stop telling you when this product is available again.</p>
+          <h1 className="text-head">Stop back-in-stock emails?</h1>
+          <p className="mt-3 text-ink">
+            We will stop telling you when this product is available again.
+          </p>
           {error && (
             <Notice tone="error" className="mt-5 text-left">
               {error}
             </Notice>
           )}
-          <button type="button" onClick={() => void go()} disabled={state === 'busy'} className={`${BTN_PRIMARY} mt-6`}>
+          <button
+            type="button"
+            onClick={() => void go()}
+            disabled={state === 'busy'}
+            className={`${BTN_PRIMARY} mt-6`}
+          >
             {state === 'busy' && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
             Unsubscribe
           </button>

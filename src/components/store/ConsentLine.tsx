@@ -23,7 +23,7 @@ export default function ConsentLine({
     <div>
       <label
         htmlFor={id}
-        className={`flex cursor-pointer items-start gap-2.5 text-sm leading-relaxed text-ink-muted ${
+        className={`flex cursor-pointer items-start gap-2.5 text-copy text-ink-muted ${
           invalid ? 'rounded-chip ring-2 ring-red-300 ring-offset-4 ring-offset-paper' : ''
         }`}
       >
@@ -33,7 +33,7 @@ export default function ConsentLine({
           checked={checked}
           onChange={(e) => onChange(e.target.checked)}
           aria-invalid={invalid || undefined}
-          className="mt-1 h-4 w-4 shrink-0 accent-[#1B5E20]"
+          className="mt-1 h-4 w-4 shrink-0 accent-forest"
         />
         <span>
           I agree to the{' '}
@@ -56,7 +56,7 @@ export default function ConsentLine({
         </span>
       </label>
       {invalid && (
-        <p className="mt-1.5 text-sm text-red-700" role="alert">
+        <p className="mt-1.5 text-note text-red-700" role="alert">
           Please tick the box to {action}.
         </p>
       )}

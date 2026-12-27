@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, Loader2, LifeBuoy } from 'lucide-react';
+import { Loader2, LifeBuoy } from 'lucide-react';
 import { ApiError, errorMessage, storeApi } from '@/lib/store/client';
 import { useAuth } from '@/lib/store/auth-context';
 import { emailRepliesReach } from '@/lib/store/return-rules';
@@ -13,16 +13,32 @@ import { useOrder } from '@/lib/store/use-order';
 import { usePayment } from '@/lib/store/use-payment';
 import { outcomeNotice, type OutcomeNotice } from '@/lib/store/payment-flow';
 import { confirmationState, refundLine, supportsLifecycle } from '@/lib/store/order-state';
-import { formatDateTime, formatPaise } from '@/lib/format';
+import { formatDateTime } from '@/lib/format';
 import OrderStatusPill from '@/components/store/OrderStatusPill';
-import { AddressCard, OrderItems, OrderTotals, ShipmentCard } from '@/components/store/order/OrderBody';
+import {
+  AddressCard,
+  OrderItems,
+  OrderTotals,
+  ShipmentCard,
+} from '@/components/store/order/OrderBody';
 import OrderTimeline from '@/components/store/order/OrderTimeline';
 import DocumentsCard from '@/components/store/order/DocumentsCard';
 import RateDelivery from '@/components/store/order/RateDelivery';
 import ReturnsCard from '@/components/store/order/ReturnsCard';
 import ConfirmDialog from '@/components/store/ui/ConfirmDialog';
 import { ErrorPanel, LoadingBlock, Notice } from '@/components/store/ui/Notice';
-import { BTN_PRIMARY, BTN_SECONDARY, FIELD, PAGE } from '@/components/store/ui/styles';
+import BackLink from '@/components/store/ui/BackLink';
+import {
+  BTN_PRIMARY,
+  BTN_SECONDARY,
+  CARD,
+  FIELD,
+  LABEL,
+  PAGE,
+  SPLIT,
+} from '@/components/store/ui/styles';
+import { nameOf } from '@/components/market/data';
+import { rupees } from '@/components/market/money';
 import type { DeliveryFeedback } from '@/lib/store/types';
 
 type Flash = {
@@ -64,7 +80,8 @@ export default function OrderDetailView({
   }, [reload]);
 
   const goToConfirmation = useCallback(
-    (hint: boolean) => router.push(`/store/order/${encodeURIComponent(code)}/${hint ? '?paid=1' : ''}`),
+    (hint: boolean) =>
+      router.push(`/store/order/${encodeURIComponent(code)}/${hint ? '?paid=1' : ''}`),
     [router, code],
   );
 
@@ -87,7 +104,9 @@ export default function OrderDetailView({
         tone: 'error',
         text,
         // "Place a new order" is only useful with a way to do it.
-        link: isNewOrderNeededMessage(text) ? { href: '/store/', label: 'Browse the shop' } : undefined,
+        link: isNewOrderNeededMessage(text)
+          ? { href: '/store/', label: 'Browse the shop' }
+          : undefined,
       });
       if (err instanceof ApiError) await reload();
     }
@@ -97,7 +116,8 @@ export default function OrderDetailView({
   // refresh does not repeat them.
   useEffect(() => {
     if (!order) return;
-    const clean = () => window.history.replaceState(null, '', `/store/orders/${encodeURIComponent(code)}/`);
+    const clean = () =>
+      window.history.replaceState(null, '', `/store/orders/${encodeURIComponent(code)}/`);
     if (autoPay && !consumed.current.pay) {
       consumed.current.pay = true;
       clean();
@@ -107,9 +127,15 @@ export default function OrderDetailView({
       } else if (state === 'paid') {
         setFlash({ tone: 'success', text: 'This order is already paid. Nothing more to do.' });
       } else if (state === 'confirming') {
-        setFlash({ tone: 'info', text: 'Your payment is being confirmed. Please do not pay again.' });
+        setFlash({
+          tone: 'info',
+          text: 'Your payment is being confirmed. Please do not pay again.',
+        });
       } else {
-        setFlash({ tone: 'warn', text: 'This order can no longer be paid. If you still want these items, please place a new order.' });
+        setFlash({
+          tone: 'warn',
+          text: 'This order can no longer be paid. If you still want these items, please place a new order.',
+        });
       }
     }
     if (rateLink && !consumed.current.rate) {
@@ -133,7 +159,11 @@ export default function OrderDetailView({
       setCancelOpen(false);
       setCancelReason('');
       // A paid order shows the standing "cancelling" banner below; only an unpaid one needs this.
-      setFlash(updated.cancel_requested ? null : { tone: 'success', text: 'Your order is cancelled. Nothing will be charged.' });
+      setFlash(
+        updated.cancel_requested
+          ? null
+          : { tone: 'success', text: 'Your order is cancelled. Nothing will be charged.' },
+      );
       // Re-read the whole order (returns, feedback) so the page is complete.
       void reload();
     } catch (err) {
@@ -182,7 +212,14 @@ export default function OrderDetailView({
   }
 
   const state = confirmationState(order);
-  const refund = refundLine(order, formatPaise);
+  // The heading says what was bought; the order number sits under it.
+  const title =
+    order.items.length > 1
+      ? `${nameOf(order.items[0]!)} and ${order.items.length - 1} more`
+      : order.items[0]
+        ? nameOf(order.items[0])
+        : 'Your order';
+  const refund = refundLine(order, rupees);
   const unpaid = state === 'awaiting_payment' || state === 'failed' || state === 'expired';
   const paidOrder = !unpaid && order.payment_status !== 'created';
   // The older server has no invoices and no support requests: do not promise either.
@@ -190,14 +227,15 @@ export default function OrderDetailView({
 
   return (
     <div className={PAGE}>
-      <Link href="/store/orders/" className="inline-flex items-center gap-1.5 text-sm font-semibold text-yellow-ink hover:text-ink">
-        <ArrowLeft className="h-4 w-4" aria-hidden="true" /> All orders
-      </Link>
+      <BackLink href="/store/orders/">All orders</BackLink>
       <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
-        <h1 className="t-headline break-all font-semibold text-ink">Order {order.code}</h1>
+        <h1 className="break-words text-head">{title}</h1>
         <OrderStatusPill status={order.status} order={order} />
       </div>
-      <p className="mt-1 text-sm text-ink-faint">Placed {formatDateTime(order.created_at)}</p>
+      <p className="mt-4 text-copy text-ink">
+        Order <span className="break-all font-semibold">{order.code}</span>, placed{' '}
+        {formatDateTime(order.created_at)}
+      </p>
 
       <div className="mt-6 space-y-3" aria-live="polite">
         {flash && (
@@ -212,7 +250,8 @@ export default function OrderDetailView({
         )}
         {staleError && (
           <Notice tone="warn">
-            We could not refresh this order ({staleError}). What you see may be slightly out of date.{' '}
+            We could not refresh this order ({staleError}). What you see may be slightly out of
+            date.{' '}
             <button type="button" onClick={() => void retry()} className="font-semibold underline">
               Refresh
             </button>
@@ -221,14 +260,15 @@ export default function OrderDetailView({
         {order.cancel_requested && (
           <Notice tone="info">
             We are cancelling this order and refunding{' '}
-            {formatPaise(order.refund_pending_paise || order.total_paise)} to your original payment method. It shows
-            as cancelled once the bank confirms the refund, usually within 5 to 7 working days.
+            {rupees(order.refund_pending_paise || order.total_paise)} to your original payment
+            method. It shows as cancelled once the bank confirms the refund, usually within 5 to 7
+            working days.
           </Notice>
         )}
         {state === 'confirming' && !order.cancel_requested && (
           <Notice tone="info">
-            We are confirming your payment with the bank. Please do not pay again. This page does not refresh
-            by itself.{' '}
+            We are confirming your payment with the bank. Please do not pay again. This page does
+            not refresh by itself.{' '}
             <button type="button" onClick={() => void retry()} className="font-semibold underline">
               Check now
             </button>
@@ -238,33 +278,38 @@ export default function OrderDetailView({
       </div>
 
       {order.can_pay && unpaid && (
-        <div className="mt-6 flex flex-col gap-3 rounded-card border border-yellow-deep bg-yellow/10 p-5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-6 flex flex-col gap-3 rounded-card bg-market-wheat p-6 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <p className="font-semibold text-ink">
+            <p className="text-lead font-semibold text-ink">
               {order.payment_status === 'failed'
                 ? 'Your last payment did not go through'
                 : state === 'expired'
                   ? 'This order timed out before it was paid'
                   : 'This order is waiting for payment'}
             </p>
-            <p className="mt-1 text-sm text-ink-muted">
+            <p className="mt-1 text-copy text-ink">
               {state === 'expired'
                 ? 'You can still pay for it if the items are in stock.'
                 : 'Paying again uses the same order, so you will not be charged twice.'}
             </p>
           </div>
-          <button type="button" onClick={() => void payNow()} disabled={paying} className={`${BTN_PRIMARY} shrink-0`}>
+          <button
+            type="button"
+            onClick={() => void payNow()}
+            disabled={paying}
+            className={`${BTN_PRIMARY} shrink-0`}
+          >
             {paying && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
-            Pay {formatPaise(order.total_paise)}
+            Pay {rupees(order.total_paise)}
           </button>
         </div>
       )}
 
-      <div className="mt-8 grid gap-10 lg:grid-cols-[1.5fr_1fr]">
+      <div className={`mt-8 ${SPLIT}`}>
         <div className="min-w-0 space-y-6">
           <OrderTimeline order={order} />
-          <OrderItems order={order} />
           <ShipmentCard order={order} />
+          <OrderItems order={order} />
           <RateDelivery
             ref={rateRef}
             order={order}
@@ -275,23 +320,27 @@ export default function OrderDetailView({
           <ReturnsCard order={order} />
         </div>
 
-        <aside className="h-fit min-w-0 space-y-6">
+        <aside className="min-w-0 space-y-6">
           <OrderTotals order={order} />
           <AddressCard order={order} />
           {lifecycle && (paidOrder || order.has_invoice) ? <DocumentsCard order={order} /> : null}
 
-          <div className="rounded-card border border-line p-6">
-            <h2 className="font-semibold text-ink">Need help?</h2>
-            <p className="mt-1 text-sm text-ink-muted">
+          <div className={CARD}>
+            <h2 className="text-title">Need help?</h2>
+            <p className="mt-3 text-copy text-ink">
               {lifecycle
                 ? emailRepliesReach(customer)
                   ? 'Ask us about this order and we will reply by email and here.'
                   : 'Ask us about this order and we will reply here. Verify your email on your account page to get replies by email too.'
                 : 'Ask us about this order and we will reply by email.'}
             </p>
-            <div className="mt-3 flex flex-wrap gap-3">
+            <div className="mt-6 flex flex-wrap gap-3">
               <Link
-                href={lifecycle ? `/store/support/new/?order=${encodeURIComponent(order.code)}` : '/contact/'}
+                href={
+                  lifecycle
+                    ? `/store/support/new/?order=${encodeURIComponent(order.code)}`
+                    : '/contact/'
+                }
                 className={BTN_SECONDARY}
               >
                 <LifeBuoy className="h-4 w-4" aria-hidden="true" /> Contact support
@@ -303,14 +352,16 @@ export default function OrderDetailView({
                     setCancelError(null);
                     setCancelOpen(true);
                   }}
-                  className="inline-flex items-center justify-center rounded-full border border-red-700/30 px-5 py-2.5 text-sm font-semibold text-red-700 transition hover:bg-red-50"
+                  className="inline-flex items-center justify-center rounded-full border border-red-700/30 px-5 py-1.5 text-note font-semibold text-red-700 transition hover:bg-red-50"
                 >
                   Cancel order
                 </button>
               )}
             </div>
             {order.is_replacement && (
-              <p className="mt-3 text-xs text-ink-faint">This is a free replacement order, so it cannot be cancelled here.</p>
+              <p className="mt-4 text-note text-ink-muted">
+                This is a free replacement order, so it cannot be cancelled here.
+              </p>
             )}
           </div>
         </aside>
@@ -328,17 +379,19 @@ export default function OrderDetailView({
         onClose={() => setCancelOpen(false)}
       >
         {unpaid ? (
-          <p>This order has not been paid, so nothing will be charged. The items go back into stock.</p>
+          <p>
+            This order has not been paid, so nothing will be charged. The items go back into stock.
+          </p>
         ) : (
           <p>
-            We will refund {formatPaise(order.total_paise)} to your original payment method. It usually
-            reaches your account in 5 to 7 working days, and the order shows as cancelled once the bank
-            confirms the refund. This cannot be undone.
+            We will refund {rupees(order.total_paise)} to your original payment method. It usually
+            reaches your account in 5 to 7 working days, and the order shows as cancelled once the
+            bank confirms the refund. This cannot be undone.
           </p>
         )}
         <div>
-          <label htmlFor="cancel-reason" className="block text-sm font-medium text-ink">
-            Reason <span className="font-normal text-ink-faint">(optional)</span>
+          <label htmlFor="cancel-reason" className={LABEL}>
+            Reason <span className="font-normal text-ink-muted">(optional)</span>
           </label>
           <textarea
             id="cancel-reason"
@@ -346,7 +399,7 @@ export default function OrderDetailView({
             maxLength={LIMITS.cancelReason}
             value={cancelReason}
             onChange={(e) => setCancelReason(e.target.value)}
-            className={`${FIELD} mt-1.5 resize-none`}
+            className={`${FIELD} resize-none`}
           />
         </div>
       </ConfirmDialog>

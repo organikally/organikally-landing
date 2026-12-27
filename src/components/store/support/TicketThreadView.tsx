@@ -2,13 +2,14 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, Loader2 } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { ApiError, errorMessage, storeApi } from '@/lib/store/client';
 import { MAX_TICKET_BODY, TICKET_CATEGORIES, TICKET_STATUS } from '@/lib/store/return-rules';
 import { formatDateTime } from '@/lib/format';
 import ConfirmDialog from '@/components/store/ui/ConfirmDialog';
 import { ErrorPanel, LoadingBlock, Notice, Pill } from '@/components/store/ui/Notice';
-import { BTN_PRIMARY, BTN_SECONDARY, FIELD, PAGE } from '@/components/store/ui/styles';
+import BackLink from '@/components/store/ui/BackLink';
+import { BTN_PRIMARY, BTN_SECONDARY, CARD, FIELD, LABEL, PAGE } from '@/components/store/ui/styles';
 import type { TicketView } from '@/lib/store/types';
 
 const REFRESH_MS = 60_000;
@@ -87,7 +88,9 @@ export default function TicketThreadView({ code }: { code: string }) {
       setReply('');
     } catch (err) {
       if (err instanceof ApiError && err.uncertain) {
-        setReplyError(`${err.message} Your message may have been sent: check the conversation above before sending it again.`);
+        setReplyError(
+          `${err.message} Your message may have been sent: check the conversation above before sending it again.`,
+        );
         void load();
       } else {
         setReplyError(errorMessage(err, 'We could not send your message. Please try again.'));
@@ -123,7 +126,11 @@ export default function TicketThreadView({ code }: { code: string }) {
   if (error || !ticket) {
     return (
       <div className={PAGE}>
-        <ErrorPanel title={`Request ${code}`} message={error ?? 'We could not find this request.'} onRetry={() => void load()} />
+        <ErrorPanel
+          title={`Request ${code}`}
+          message={error ?? 'We could not find this request.'}
+          onRetry={() => void load()}
+        />
         <p className="mt-6 text-center">
           <Link href="/store/support/" className="font-semibold text-yellow-ink hover:text-ink">
             All requests
@@ -139,20 +146,21 @@ export default function TicketThreadView({ code }: { code: string }) {
 
   return (
     <div className={PAGE}>
-      <Link href="/store/support/" className="inline-flex items-center gap-1.5 text-sm font-semibold text-yellow-ink hover:text-ink">
-        <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Help and support
-      </Link>
+      <BackLink href="/store/support/">Help and support</BackLink>
       <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
-        <h1 className="t-title break-words font-semibold text-ink">{ticket.subject}</h1>
+        <h1 className="break-words text-head">{ticket.subject}</h1>
         <Pill tone={st.tone}>{st.label}</Pill>
       </div>
-      <p className="mt-1 text-sm text-ink-faint">
+      <p className="mt-1 text-note text-ink-muted">
         {ticket.code}
         {category ? ` · ${category}` : ''}
         {ticket.order_code && (
           <>
             {' · order '}
-            <Link href={`/store/orders/${encodeURIComponent(ticket.order_code)}/`} className="font-semibold text-yellow-ink hover:text-ink">
+            <Link
+              href={`/store/orders/${encodeURIComponent(ticket.order_code)}/`}
+              className="font-semibold text-yellow-ink hover:text-ink"
+            >
               {ticket.order_code}
             </Link>
           </>
@@ -168,72 +176,81 @@ export default function TicketThreadView({ code }: { code: string }) {
         </Notice>
       )}
 
-      <ol className="mt-8 max-w-2xl space-y-4" aria-label="Conversation" aria-live="polite">
-        {ticket.messages.map((m) => (
-          <li key={m.id} className={`flex ${m.author === 'customer' ? 'justify-end' : 'justify-start'}`}>
-            <div
-              className={`max-w-[88%] rounded-card px-4 py-3 ${
-                m.author === 'customer' ? 'bg-yellow/20 text-ink' : 'border border-line bg-surface text-ink'
-              }`}
+      <div className={`mt-8 max-w-3xl ${CARD}`}>
+        <ol className="space-y-4" aria-label="Conversation" aria-live="polite">
+          {ticket.messages.map((m) => (
+            <li
+              key={m.id}
+              className={`flex ${m.author === 'customer' ? 'justify-end' : 'justify-start'}`}
             >
-              <p className="text-xs font-semibold text-ink-muted">{m.author === 'customer' ? 'You' : 'Organikally'}</p>
-              <p className="mt-1 whitespace-pre-line break-words text-sm leading-relaxed">{m.body}</p>
-              <p className="tnum mt-1.5 text-xs text-ink-faint">{formatDateTime(m.at)}</p>
-            </div>
-          </li>
-        ))}
-        <div ref={endRef} />
-      </ol>
-
-      <div className="mt-8 max-w-2xl">
-        {closed ? (
-          <Notice tone="info">
-            This request is closed.{' '}
-            <Link href="/store/support/new/" className="font-semibold underline">
-              Open a new one
-            </Link>{' '}
-            if you still need help.
-          </Notice>
-        ) : (
-          <form onSubmit={send}>
-            <label htmlFor="reply" className="mb-1.5 block text-sm font-medium text-ink">
-              {ticket.status === 'resolved' ? 'Still need help? Reply to reopen this request' : 'Your reply'}
-            </label>
-            <textarea
-              id="reply"
-              rows={4}
-              value={reply}
-              maxLength={MAX_TICKET_BODY}
-              disabled={sending}
-              onChange={(e) => setReply(e.target.value)}
-              className={`${FIELD} resize-y`}
-            />
-            <p className="tnum mt-1 text-right text-xs text-ink-faint">
-              {reply.length}/{MAX_TICKET_BODY}
-            </p>
-            {replyError && (
-              <Notice tone="error" className="mb-3">
-                {replyError}
-              </Notice>
-            )}
-            <div className="flex flex-wrap items-center gap-3">
-              <button type="submit" disabled={sending || !reply.trim()} className={BTN_PRIMARY}>
-                {sending && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
-                Send reply
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setCloseError(null);
-                  setConfirm(true);
-                }}
-                className={BTN_SECONDARY}
+              <div
+                className={`max-w-[88%] rounded-2xl px-4 py-3 ${
+                  m.author === 'customer' ? 'bg-market-pista text-ink' : 'bg-market-ground text-ink'
+                }`}
               >
-                Close this request
-              </button>
-            </div>
-          </form>
-        )}
+                <p className="text-note font-semibold text-ink-muted">
+                  {m.author === 'customer' ? 'You' : 'Organikally'}
+                </p>
+                <p className="mt-1 whitespace-pre-line break-words text-copy">{m.body}</p>
+                <p className="tnum mt-1.5 text-note text-ink-muted">{formatDateTime(m.at)}</p>
+              </div>
+            </li>
+          ))}
+          <div ref={endRef} />
+        </ol>
+
+        <div className="mt-8 border-t border-line pt-8">
+          {closed ? (
+            <Notice tone="info">
+              This request is closed.{' '}
+              <Link href="/store/support/new/" className="font-semibold underline">
+                Open a new one
+              </Link>{' '}
+              if you still need help.
+            </Notice>
+          ) : (
+            <form onSubmit={send}>
+              <label htmlFor="reply" className={LABEL}>
+                {ticket.status === 'resolved'
+                  ? 'Still need help? Reply to reopen this request'
+                  : 'Your reply'}
+              </label>
+              <textarea
+                id="reply"
+                rows={4}
+                value={reply}
+                maxLength={MAX_TICKET_BODY}
+                disabled={sending}
+                onChange={(e) => setReply(e.target.value)}
+                className={`${FIELD} resize-y`}
+              />
+              <p className="tnum mt-1 text-right text-note text-ink-muted">
+                {reply.length}/{MAX_TICKET_BODY}
+              </p>
+              {replyError && (
+                <Notice tone="error" className="mb-3">
+                  {replyError}
+                </Notice>
+              )}
+              <div className="flex flex-wrap items-center gap-3">
+                <button type="submit" disabled={sending || !reply.trim()} className={BTN_PRIMARY}>
+                  {sending && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
+                  Send reply
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCloseError(null);
+                    setConfirm(true);
+                  }}
+                  className={BTN_SECONDARY}
+                >
+                  Close this request
+                </button>
+              </div>
+            </form>
+          )}
+        </div>
       </div>
 
       <ConfirmDialog

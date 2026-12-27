@@ -2,12 +2,14 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { ChevronRight, Loader2, Undo2 } from 'lucide-react';
+import { ChevronRight, Loader2 } from 'lucide-react';
 import { errorMessage, storeApi } from '@/lib/store/client';
 import { KIND_LABELS, RETURN_STATUS } from '@/lib/store/return-rules';
 import { formatDateTime } from '@/lib/format';
 import { ErrorPanel, LoadingBlock, Notice, Pill } from '@/components/store/ui/Notice';
-import { BTN_SECONDARY, PAGE } from '@/components/store/ui/styles';
+import AccountShell from '@/components/store/account/AccountShell';
+import EmptyPanel from '@/components/store/ui/EmptyPanel';
+import { BTN_PRIMARY, BTN_SECONDARY, LABEL } from '@/components/store/ui/styles';
 import type { ReturnView } from '@/lib/store/types';
 
 const PAGE_SIZE = 20;
@@ -68,50 +70,47 @@ export default function ReturnsListView() {
   };
 
   return (
-    <div className={PAGE}>
-      <Link href="/store/account/" className="text-sm font-semibold text-yellow-ink hover:text-ink">
-        ← Account
-      </Link>
-      <h1 className="t-headline mt-4 font-semibold text-ink">Returns and replacements</h1>
-
+    <AccountShell title="Returns and replacements">
       {loading ? (
         <LoadingBlock label="Loading your requests" />
       ) : error ? (
-        <div className="mt-8">
+        <div>
           <ErrorPanel message={error} onRetry={() => void load()} />
         </div>
       ) : items.length === 0 ? (
-        <div className="mt-8 rounded-card border border-line bg-surface px-6 py-16 text-center">
-          <Undo2 className="mx-auto h-10 w-10 text-ink-faint" strokeWidth={1.3} aria-hidden="true" />
-          <p className="mt-4 font-display text-xl text-ink">No requests yet</p>
-          <p className="mx-auto mt-2 max-w-sm text-ink-muted">
-            If something arrives damaged or wrong, open the order and choose Return or replace an item.
-          </p>
-          <Link href="/store/orders/" className="mt-6 inline-block rounded-full bg-yellow px-6 py-3 text-sm font-semibold text-ink transition hover:bg-yellow-deep">
-            Go to your orders
-          </Link>
-        </div>
+        <EmptyPanel
+          title="No requests yet"
+          action={
+            <Link href="/store/orders/" className={BTN_PRIMARY}>
+              Go to your orders
+            </Link>
+          }
+        >
+          If something arrives damaged or wrong, open the order and choose Return or replace an
+          item.
+        </EmptyPanel>
       ) : (
         <>
-          <ul className="mt-8 space-y-3">
+          <ul className="space-y-4">
             {items.map((r) => {
               const st = RETURN_STATUS[r.status] ?? { label: r.status, tone: 'neutral' as const };
               return (
                 <li key={r.id}>
                   <Link
                     href={`/store/returns/${encodeURIComponent(r.code)}/`}
-                    className="flex items-center justify-between gap-4 rounded-card border border-line bg-paper p-5 transition hover:border-ink/25 hover:shadow-sm"
+                    className="flex items-center justify-between gap-4 rounded-card bg-white p-6 transition hover:bg-market-maida"
                   >
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
                         <span className="break-all font-semibold text-ink">{r.code}</span>
                         <Pill tone={st.tone}>{st.label}</Pill>
                       </div>
-                      <p className="mt-1 text-sm text-ink-faint">
-                        {KIND_LABELS[r.kind] ?? r.kind} · order {r.order_code} · {formatDateTime(r.created_at)}
+                      <p className="mt-1 text-note text-ink-muted">
+                        {KIND_LABELS[r.kind] ?? r.kind} · order {r.order_code} ·{' '}
+                        {formatDateTime(r.created_at)}
                       </p>
                     </div>
-                    <ChevronRight className="h-5 w-5 shrink-0 text-ink-faint" aria-hidden="true" />
+                    <ChevronRight className="h-5 w-5 shrink-0 text-ink-muted" aria-hidden="true" />
                   </Link>
                 </li>
               );
@@ -124,7 +123,12 @@ export default function ReturnsListView() {
           )}
           {items.length < total && (
             <div className="mt-6 text-center">
-              <button type="button" onClick={() => void loadMore()} disabled={more} className={BTN_SECONDARY}>
+              <button
+                type="button"
+                onClick={() => void loadMore()}
+                disabled={more}
+                className={BTN_SECONDARY}
+              >
                 {more && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
                 Show more
               </button>
@@ -132,6 +136,6 @@ export default function ReturnsListView() {
           )}
         </>
       )}
-    </div>
+    </AccountShell>
   );
 }

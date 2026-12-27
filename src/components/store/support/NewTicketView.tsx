@@ -3,13 +3,20 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, Loader2 } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { ApiError, errorMessage, storeApi } from '@/lib/store/client';
 import { useAuth } from '@/lib/store/auth-context';
-import { MAX_SUBJECT, MAX_TICKET_BODY, TICKET_CATEGORIES, emailRepliesReach } from '@/lib/store/return-rules';
+import {
+  MAX_SUBJECT,
+  MAX_TICKET_BODY,
+  TICKET_CATEGORIES,
+  emailRepliesReach,
+} from '@/lib/store/return-rules';
 import { formatDate } from '@/lib/format';
 import { Notice } from '@/components/store/ui/Notice';
-import { BTN_PRIMARY, FIELD, PAGE } from '@/components/store/ui/styles';
+import BackLink from '@/components/store/ui/BackLink';
+import { nameOf } from '@/components/market/data';
+import { BTN_PRIMARY, CARD, FIELD, LABEL, PAGE } from '@/components/store/ui/styles';
 import type { StoreOrderView, TicketCategory } from '@/lib/store/types';
 
 export default function NewTicketView({ presetOrder }: { presetOrder?: string }) {
@@ -57,7 +64,9 @@ export default function NewTicketView({ presetOrder }: { presetOrder?: string })
       setBusy(false);
       if (err instanceof ApiError && err.uncertain) {
         // We do not know whether it was saved: do not invite a second copy.
-        setError(`${err.message} Before you send it again, check your list of requests: it may have gone through.`);
+        setError(
+          `${err.message} Before you send it again, check your list of requests: it may have gone through.`,
+        );
       } else {
         setError(errorMessage(err, 'We could not send your request. Please try again.'));
       }
@@ -68,11 +77,9 @@ export default function NewTicketView({ presetOrder }: { presetOrder?: string })
 
   return (
     <div className={PAGE}>
-      <Link href="/store/support/" className="inline-flex items-center gap-1.5 text-sm font-semibold text-yellow-ink hover:text-ink">
-        <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Help and support
-      </Link>
-      <h1 className="t-headline mt-4 font-semibold text-ink">New request</h1>
-      <p className="mt-2 max-w-xl text-ink-muted">
+      <BackLink href="/store/support/">Help and support</BackLink>
+      <h1 className="mt-4 text-head">New request</h1>
+      <p className="mt-4 max-w-2xl text-lead text-ink">
         We reply within 2 business days, Monday to Saturday,{' '}
         {emailRepliesReach(customer) ? (
           'by email and here.'
@@ -87,9 +94,9 @@ export default function NewTicketView({ presetOrder }: { presetOrder?: string })
         )}
       </p>
 
-      <form onSubmit={submit} className="mt-8 max-w-2xl space-y-5" noValidate>
+      <form onSubmit={submit} className={`mt-8 max-w-3xl space-y-6 ${CARD}`} noValidate>
         <div>
-          <label htmlFor="t-category" className="mb-1.5 block text-sm font-medium text-ink">
+          <label htmlFor="t-category" className={LABEL}>
             What is it about?
           </label>
           <select
@@ -108,8 +115,8 @@ export default function NewTicketView({ presetOrder }: { presetOrder?: string })
         </div>
 
         <div>
-          <label htmlFor="t-order" className="mb-1.5 block text-sm font-medium text-ink">
-            Which order? <span className="font-normal text-ink-faint">(optional)</span>
+          <label htmlFor="t-order" className={LABEL}>
+            Which order? <span className="font-normal text-ink-muted">(optional)</span>
           </label>
           <select
             id="t-order"
@@ -122,17 +129,21 @@ export default function NewTicketView({ presetOrder }: { presetOrder?: string })
             {presetOrder && !known && <option value={presetOrder}>{presetOrder}</option>}
             {(orders ?? []).map((o) => (
               <option key={o.id} value={o.code}>
-                {o.code} · {formatDate(o.created_at)}
+                {o.items[0] ? nameOf(o.items[0]) : 'Order'}
+                {o.items.length > 1 ? ` and ${o.items.length - 1} more` : ''},{' '}
+                {formatDate(o.created_at)} ({o.code})
               </option>
             ))}
           </select>
           {ordersFailed && (
-            <p className="mt-1.5 text-xs text-ink-faint">We could not load your orders, so the list may be incomplete.</p>
+            <p className="mt-1.5 text-note text-ink-muted">
+              We could not load your orders, so the list may be incomplete.
+            </p>
           )}
         </div>
 
         <div>
-          <label htmlFor="t-subject" className="mb-1.5 block text-sm font-medium text-ink">
+          <label htmlFor="t-subject" className={LABEL}>
             Subject
           </label>
           <input
@@ -147,7 +158,7 @@ export default function NewTicketView({ presetOrder }: { presetOrder?: string })
         </div>
 
         <div>
-          <label htmlFor="t-body" className="mb-1.5 block text-sm font-medium text-ink">
+          <label htmlFor="t-body" className={LABEL}>
             Your message
           </label>
           <textarea
@@ -159,7 +170,7 @@ export default function NewTicketView({ presetOrder }: { presetOrder?: string })
             onChange={(e) => setBody(e.target.value)}
             className={`${FIELD} resize-y`}
           />
-          <p className="tnum mt-1 text-right text-xs text-ink-faint">
+          <p className="tnum mt-1 text-right text-note text-ink-muted">
             {body.length}/{MAX_TICKET_BODY}
           </p>
         </div>

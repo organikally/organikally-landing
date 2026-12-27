@@ -4,8 +4,9 @@ import { useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import { useAuth } from '@/lib/store/auth-context';
 import { storeApi, errorMessage } from '@/lib/store/client';
-import { FIELD, BTN_PRIMARY, BTN_SECONDARY, CARD } from '@/components/store/ui/styles';
+import { FIELD, BTN_PRIMARY, BTN_SECONDARY, CARD, LABEL } from '@/components/store/ui/styles';
 import { Notice } from '@/components/store/ui/Notice';
+import PasswordInput from '@/components/store/ui/PasswordInput';
 import { LIMITS } from '@/lib/store/limits';
 import { endSentence, looksLikeEmail, passwordOk, PASSWORD_HELP } from '@/lib/store/account-rules';
 
@@ -49,10 +50,16 @@ export default function SignInDetailsCard() {
       if (res.access_token) replaceToken(res.access_token);
       setCurrent('');
       setNext('');
-      setPwNote({ tone: 'success', text: res.detail || 'Password updated. Other devices have been signed out.' });
+      setPwNote({
+        tone: 'success',
+        text: res.detail || 'Password updated. Other devices have been signed out.',
+      });
       setOpen(null);
     } catch (err) {
-      setPwNote({ tone: 'error', text: errorMessage(err, 'We could not change your password. Please try again.') });
+      setPwNote({
+        tone: 'error',
+        text: errorMessage(err, 'We could not change your password. Please try again.'),
+      });
     } finally {
       setPwBusy(false);
     }
@@ -77,7 +84,10 @@ export default function SignInDetailsCard() {
       setNewEmail('');
       setOpen(null);
     } catch (err) {
-      setEmNote({ tone: 'error', text: errorMessage(err, 'We could not start the change. Please try again.') });
+      setEmNote({
+        tone: 'error',
+        text: errorMessage(err, 'We could not start the change. Please try again.'),
+      });
     } finally {
       setEmBusy(false);
     }
@@ -85,13 +95,14 @@ export default function SignInDetailsCard() {
 
   return (
     <section className={CARD} aria-labelledby="signin-title">
-      <h2 id="signin-title" className="font-display text-xl text-ink">
+      <h2 id="signin-title" className="text-title">
         Sign-in details
       </h2>
 
       {customer.pending_email && (
         <Notice tone="info" className="mt-4">
-          We sent a confirmation link to <strong>{customer.pending_email}</strong>. Your email changes once you open it.
+          We sent a confirmation link to <strong>{customer.pending_email}</strong>. Your email
+          changes once you open it.
         </Notice>
       )}
 
@@ -100,10 +111,19 @@ export default function SignInDetailsCard() {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="min-w-0">
               <p className="font-semibold text-ink">Password</p>
-              <p className="text-sm text-ink-muted">Changing it signs you out on your other devices.</p>
+              <p className="text-note text-ink-muted">
+                Changing it signs you out on your other devices.
+              </p>
             </div>
             {open !== 'password' && (
-              <button type="button" onClick={() => { setOpen('password'); setPwNote(null); }} className={BTN_SECONDARY}>
+              <button
+                type="button"
+                onClick={() => {
+                  setOpen('password');
+                  setPwNote(null);
+                }}
+                className={BTN_SECONDARY}
+              >
                 Change password
               </button>
             )}
@@ -116,25 +136,53 @@ export default function SignInDetailsCard() {
           {open === 'password' && (
             <form onSubmit={changePassword} className="mt-4 grid gap-3 sm:max-w-md">
               <div>
-                <label htmlFor="cp-current" className="mb-1.5 block text-sm font-medium text-ink">
+                <label htmlFor="cp-current" className={LABEL}>
                   Current password
                 </label>
-                <input id="cp-current" type="password" autoComplete="current-password" required maxLength={LIMITS.password} value={current} onChange={(e) => setCurrent(e.target.value)} className={FIELD} />
+                <PasswordInput
+                  id="cp-current"
+                  autoComplete="current-password"
+                  required
+                  maxLength={LIMITS.password}
+                  value={current}
+                  onChange={(e) => setCurrent(e.target.value)}
+                />
               </div>
               <div>
-                <label htmlFor="cp-new" className="mb-1.5 block text-sm font-medium text-ink">
+                <label htmlFor="cp-new" className={LABEL}>
                   New password
                 </label>
-                <input id="cp-new" type="password" autoComplete="new-password" required maxLength={LIMITS.password} value={next} onChange={(e) => setNext(e.target.value)} className={FIELD} />
-                <p className="mt-1.5 text-xs text-ink-faint">{PASSWORD_HELP}</p>
+                <PasswordInput
+                  id="cp-new"
+                  autoComplete="new-password"
+                  required
+                  maxLength={LIMITS.password}
+                  value={next}
+                  onChange={(e) => setNext(e.target.value)}
+                />
+                <p className="mt-1.5 text-note text-ink-muted">{PASSWORD_HELP}</p>
               </div>
               {pwNote && <Notice tone={pwNote.tone}>{pwNote.text}</Notice>}
               <div className="flex flex-wrap gap-3">
-                <button type="submit" disabled={pwBusy || !current || !next} className={BTN_PRIMARY}>
+                <button
+                  type="submit"
+                  disabled={pwBusy || !current || !next}
+                  className={BTN_PRIMARY}
+                >
                   {pwBusy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
                   Update password
                 </button>
-                <button type="button" onClick={() => { setOpen(null); setCurrent(''); setNext(''); setPwNote(null); }} disabled={pwBusy} className={BTN_SECONDARY}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOpen(null);
+                    setCurrent('');
+                    setNext('');
+                    setPwNote(null);
+                  }}
+                  disabled={pwBusy}
+                  className={BTN_SECONDARY}
+                >
                   Cancel
                 </button>
               </div>
@@ -146,10 +194,17 @@ export default function SignInDetailsCard() {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="min-w-0">
               <p className="font-semibold text-ink">Email</p>
-              <p className="break-all text-sm text-ink-muted">{customer.email}</p>
+              <p className="break-all text-note text-ink-muted">{customer.email}</p>
             </div>
             {open !== 'email' && (
-              <button type="button" onClick={() => { setOpen('email'); setEmNote(null); }} className={BTN_SECONDARY}>
+              <button
+                type="button"
+                onClick={() => {
+                  setOpen('email');
+                  setEmNote(null);
+                }}
+                className={BTN_SECONDARY}
+              >
                 Change email
               </button>
             )}
@@ -161,28 +216,58 @@ export default function SignInDetailsCard() {
           )}
           {open === 'email' && (
             <form onSubmit={changeEmail} className="mt-4 grid gap-3 sm:max-w-md">
-              <p className="text-sm text-ink-muted">
-                We send a link to the new address. Your email changes only when you open it, and then you sign in again everywhere.
+              <p className="text-note text-ink-muted">
+                We send a link to the new address. Your email changes only when you open it, and
+                then you sign in again everywhere.
               </p>
               <div>
-                <label htmlFor="ce-new" className="mb-1.5 block text-sm font-medium text-ink">
+                <label htmlFor="ce-new" className={LABEL}>
                   New email
                 </label>
-                <input id="ce-new" type="email" autoComplete="email" required value={newEmail} onChange={(e) => setNewEmail(e.target.value)} className={FIELD} />
+                <input
+                  id="ce-new"
+                  type="email"
+                  autoComplete="email"
+                  required
+                  value={newEmail}
+                  onChange={(e) => setNewEmail(e.target.value)}
+                  className={FIELD}
+                />
               </div>
               <div>
-                <label htmlFor="ce-pw" className="mb-1.5 block text-sm font-medium text-ink">
+                <label htmlFor="ce-pw" className={LABEL}>
                   Your password
                 </label>
-                <input id="ce-pw" type="password" autoComplete="current-password" required maxLength={LIMITS.password} value={emailPw} onChange={(e) => setEmailPw(e.target.value)} className={FIELD} />
+                <PasswordInput
+                  id="ce-pw"
+                  autoComplete="current-password"
+                  required
+                  maxLength={LIMITS.password}
+                  value={emailPw}
+                  onChange={(e) => setEmailPw(e.target.value)}
+                />
               </div>
               {emNote && <Notice tone={emNote.tone}>{emNote.text}</Notice>}
               <div className="flex flex-wrap gap-3">
-                <button type="submit" disabled={emBusy || !newEmail || !emailPw} className={BTN_PRIMARY}>
+                <button
+                  type="submit"
+                  disabled={emBusy || !newEmail || !emailPw}
+                  className={BTN_PRIMARY}
+                >
                   {emBusy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
                   Send confirmation link
                 </button>
-                <button type="button" onClick={() => { setOpen(null); setEmailPw(''); setNewEmail(''); setEmNote(null); }} disabled={emBusy} className={BTN_SECONDARY}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOpen(null);
+                    setEmailPw('');
+                    setNewEmail('');
+                    setEmNote(null);
+                  }}
+                  disabled={emBusy}
+                  className={BTN_SECONDARY}
+                >
                   Cancel
                 </button>
               </div>

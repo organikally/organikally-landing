@@ -4,7 +4,7 @@ import { canRequestReturn, supportsLifecycle } from '@/lib/store/order-state';
 import { KIND_LABELS, RETURN_STATUS } from '@/lib/store/return-rules';
 import { formatDateTime } from '@/lib/format';
 import { Pill } from '@/components/store/ui/Notice';
-import { BTN_SECONDARY } from '@/components/store/ui/styles';
+import { BTN_SECONDARY, LABEL } from '@/components/store/ui/styles';
 import type { StoreOrderView } from '@/lib/store/types';
 
 // Returns and replacements for one order: the ones already asked for, and whether a new
@@ -16,8 +16,8 @@ export default function ReturnsCard({ order }: { order: StoreOrderView }) {
   if (order.status !== 'delivered' && returns.length === 0) return null;
 
   return (
-    <section aria-labelledby="returns-h" className="rounded-card border border-line p-6">
-      <h2 id="returns-h" className="font-semibold text-ink">
+    <section aria-labelledby="returns-h" className="rounded-card bg-white p-6 md:p-8">
+      <h2 id="returns-h" className="text-title">
         Returns and replacements
       </h2>
 
@@ -32,14 +32,16 @@ export default function ReturnsCard({ order }: { order: StoreOrderView }) {
                   className="flex items-center justify-between gap-3 py-3 transition hover:text-yellow-ink"
                 >
                   <span className="min-w-0">
-                    <span className="block break-all text-sm font-semibold text-ink">{r.code}</span>
-                    <span className="block text-xs text-ink-faint">
+                    <span className="block break-all text-note font-semibold text-ink">
+                      {r.code}
+                    </span>
+                    <span className="block text-note text-ink-muted">
                       {KIND_LABELS[r.kind] ?? r.kind} · {formatDateTime(r.created_at)}
                     </span>
                   </span>
                   <span className="flex shrink-0 items-center gap-2">
                     <Pill tone={st.tone}>{st.label}</Pill>
-                    <ChevronRight className="h-4 w-4 text-ink-faint" aria-hidden="true" />
+                    <ChevronRight className="h-4 w-4 text-ink-muted" aria-hidden="true" />
                   </span>
                 </Link>
               </li>
@@ -50,10 +52,10 @@ export default function ReturnsCard({ order }: { order: StoreOrderView }) {
 
       {can ? (
         <div className="mt-4">
-          <p className="text-sm text-ink-muted">
+          <p className="text-note text-ink-muted">
             Something wrong with what arrived? You can ask for a refund or a replacement
-            {win?.closes_at ? <> until {formatDateTime(win.closes_at)}</> : null}. You will need
-            a photo of the product and its packaging.
+            {win?.closes_at ? <> until {formatDateTime(win.closes_at)}</> : null}. You will need a
+            photo of the product and its packaging.
           </p>
           <Link
             href={`/store/orders/${encodeURIComponent(order.code)}/return/`}
@@ -63,10 +65,14 @@ export default function ReturnsCard({ order }: { order: StoreOrderView }) {
           </Link>
         </div>
       ) : order.status === 'delivered' ? (
-        <p className="mt-3 text-sm text-ink-muted">
+        <p className="mt-3 text-note text-ink-muted">
           {win?.reason ?? 'Returns are not open for this order.'}{' '}
           <Link
-            href={supportsLifecycle(order) ? `/store/support/new/?order=${encodeURIComponent(order.code)}` : '/contact/'}
+            href={
+              supportsLifecycle(order)
+                ? `/store/support/new/?order=${encodeURIComponent(order.code)}`
+                : '/contact/'
+            }
             className="font-semibold text-yellow-ink hover:text-ink"
           >
             Contact support

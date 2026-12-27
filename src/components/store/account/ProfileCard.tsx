@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import { useAuth } from '@/lib/store/auth-context';
 import { storeApi, errorMessage } from '@/lib/store/client';
-import { FIELD, BTN_PRIMARY, CARD } from '@/components/store/ui/styles';
+import { FIELD, BTN_PRIMARY, CARD, LABEL } from '@/components/store/ui/styles';
 import { Notice } from '@/components/store/ui/Notice';
 import { LIMITS } from '@/lib/store/limits';
 import { phoneProblem } from '@/lib/store/account-rules';
@@ -44,7 +44,10 @@ export default function ProfileCard() {
       setPhone(updated.phone ?? '');
       setNote({ tone: 'success', text: 'Saved.' });
     } catch (err) {
-      setNote({ tone: 'error', text: errorMessage(err, 'We could not save your details. Please try again.') });
+      setNote({
+        tone: 'error',
+        text: errorMessage(err, 'We could not save your details. Please try again.'),
+      });
     } finally {
       setBusy(false);
     }
@@ -52,34 +55,61 @@ export default function ProfileCard() {
 
   return (
     <form onSubmit={save} className={CARD} aria-labelledby="profile-title">
-      <h2 id="profile-title" className="font-display text-xl text-ink">
+      <h2 id="profile-title" className="text-title">
         Your details
       </h2>
       <div className="mt-4 grid gap-3 sm:grid-cols-2">
         <div>
-          <label htmlFor="profile-name" className="mb-1.5 block text-sm font-medium text-ink">
+          <label htmlFor="profile-name" className={LABEL}>
             Full name
           </label>
-          <input id="profile-name" required maxLength={LIMITS.name} value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" className={FIELD} />
+          <input
+            id="profile-name"
+            required
+            maxLength={LIMITS.name}
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            autoComplete="name"
+            className={FIELD}
+          />
         </div>
         <div>
-          <label htmlFor="profile-phone" className="mb-1.5 block text-sm font-medium text-ink">
-            Phone <span className="text-ink-faint">(optional)</span>
+          <label htmlFor="profile-phone" className={LABEL}>
+            Phone <span className="text-ink-muted">(optional)</span>
           </label>
-          <input id="profile-phone" type="tel" maxLength={LIMITS.phone} value={phone} onChange={(e) => setPhone(e.target.value)} autoComplete="tel" className={FIELD} />
+          <input
+            id="profile-phone"
+            type="tel"
+            maxLength={LIMITS.phone}
+            value={phone}
+            onChange={(e) => setPhone(e.target.value)}
+            autoComplete="tel"
+            className={FIELD}
+          />
         </div>
         <div>
-          <label htmlFor="profile-birthday" className="mb-1.5 block text-sm font-medium text-ink">
+          <label htmlFor="profile-birthday" className={LABEL}>
             Birthday
           </label>
           {customer.birthday ? (
-            <p className="py-2.5 text-sm text-ink">
-              {new Date(`2000-${customer.birthday}T00:00:00`).toLocaleDateString('en-IN', { day: 'numeric', month: 'long' })}
+            <p className="py-2.5 text-note text-ink">
+              {new Date(`2000-${customer.birthday}T00:00:00`).toLocaleDateString('en-IN', {
+                day: 'numeric',
+                month: 'long',
+              })}
             </p>
           ) : (
             <>
-              <input id="profile-birthday" type="date" value={day} onChange={(e) => setDay(e.target.value)} className={FIELD} />
-              <p className="mt-1 text-xs text-ink-faint">Club members get bonus coins on the day. It can be set once.</p>
+              <input
+                id="profile-birthday"
+                type="date"
+                value={day}
+                onChange={(e) => setDay(e.target.value)}
+                className={FIELD}
+              />
+              <p className="mt-1 text-note text-ink-muted">
+                Club members get bonus coins on the day. It can be set once.
+              </p>
             </>
           )}
         </div>
@@ -89,7 +119,11 @@ export default function ProfileCard() {
           {note.text}
         </Notice>
       )}
-      <button type="submit" disabled={busy || !changed || !name.trim()} className={`${BTN_PRIMARY} mt-4`}>
+      <button
+        type="submit"
+        disabled={busy || !changed || !name.trim()}
+        className={`${BTN_PRIMARY} mt-4`}
+      >
         {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
         Save changes
       </button>

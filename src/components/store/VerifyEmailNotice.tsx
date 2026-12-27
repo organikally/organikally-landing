@@ -20,9 +20,15 @@ export default function VerifyEmailNotice({ className = '' }: { className?: stri
     setNote(null);
     try {
       await storeApi.requestEmailVerification();
-      setNote({ tone: 'success', text: `We sent a link to ${customer.email}. Open it to verify your email.` });
+      setNote({
+        tone: 'success',
+        text: `We sent a link to ${customer.email}. Open it to verify your email.`,
+      });
     } catch (err) {
-      setNote({ tone: 'error', text: errorMessage(err, 'We could not send the email. Please try again.') });
+      setNote({
+        tone: 'error',
+        text: errorMessage(err, 'We could not send the email. Please try again.'),
+      });
     } finally {
       setBusy(false);
     }
@@ -31,10 +37,12 @@ export default function VerifyEmailNotice({ className = '' }: { className?: stri
   return (
     <Notice tone="warn" className={className}>
       <p>
-        Verify your email to get replies about returns and support by email. You can still pay without it. Until it is verified, we
-        answer on the site only.
+        Verify your email to get replies about returns and support by email. You can still pay
+        without it. Until it is verified, we answer on the site only.
       </p>
-      {note ? <p className={`mt-2 ${note.tone === 'error' ? 'text-red-700' : ''}`}>{note.text}</p> : null}
+      {note ? (
+        <p className={`mt-2 ${note.tone === 'error' ? 'text-red-700' : ''}`}>{note.text}</p>
+      ) : null}
       <button
         type="button"
         onClick={() => void send()}

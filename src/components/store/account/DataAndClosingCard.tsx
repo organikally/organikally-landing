@@ -7,6 +7,7 @@ import { Download, Loader2 } from 'lucide-react';
 import { storeApi, errorMessage } from '@/lib/store/client';
 import { FIELD, BTN_SECONDARY, CARD } from '@/components/store/ui/styles';
 import { Notice } from '@/components/store/ui/Notice';
+import PasswordInput from '@/components/store/ui/PasswordInput';
 import ConfirmDialog from '@/components/store/ui/ConfirmDialog';
 import { LIMITS } from '@/lib/store/limits';
 import { CLOSE_WORD, closeConfirmed } from '@/lib/store/account-rules';
@@ -17,7 +18,9 @@ import { CLOSE_WORD, closeConfirmed } from '@/lib/store/account-rules';
 export default function DataAndClosingCard({ days }: { days: number }) {
   const router = useRouter();
   const [exporting, setExporting] = useState(false);
-  const [exportNote, setExportNote] = useState<{ tone: 'success' | 'error'; text: string } | null>(null);
+  const [exportNote, setExportNote] = useState<{ tone: 'success' | 'error'; text: string } | null>(
+    null,
+  );
 
   const [closing, setClosing] = useState(false);
   const [typed, setTyped] = useState('');
@@ -42,7 +45,10 @@ export default function DataAndClosingCard({ days }: { days: number }) {
       setTimeout(() => URL.revokeObjectURL(url), 10_000);
       setExportNote({ tone: 'success', text: 'Your data has been downloaded as a file.' });
     } catch (err) {
-      setExportNote({ tone: 'error', text: errorMessage(err, 'We could not prepare your data. Please try again.') });
+      setExportNote({
+        tone: 'error',
+        text: errorMessage(err, 'We could not prepare your data. Please try again.'),
+      });
     } finally {
       setExporting(false);
     }
@@ -66,17 +72,28 @@ export default function DataAndClosingCard({ days }: { days: number }) {
 
   return (
     <section className={CARD} aria-labelledby="data-title">
-      <h2 id="data-title" className="font-display text-xl text-ink">
+      <h2 id="data-title" className="text-title">
         Your data
       </h2>
 
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
           <p className="font-semibold text-ink">Download my data</p>
-          <p className="text-sm text-ink-muted">A file with your details, addresses, orders, returns, reviews and messages.</p>
+          <p className="text-note text-ink-muted">
+            A file with your details, addresses, orders, returns, reviews and messages.
+          </p>
         </div>
-        <button type="button" onClick={() => void download()} disabled={exporting} className={BTN_SECONDARY}>
-          {exporting ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Download className="h-4 w-4" aria-hidden="true" />}
+        <button
+          type="button"
+          onClick={() => void download()}
+          disabled={exporting}
+          className={BTN_SECONDARY}
+        >
+          {exporting ? (
+            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+          ) : (
+            <Download className="h-4 w-4" aria-hidden="true" />
+          )}
           Download
         </button>
       </div>
@@ -88,9 +105,10 @@ export default function DataAndClosingCard({ days }: { days: number }) {
 
       <div className="mt-6 border-t border-line pt-5">
         <p className="font-semibold text-ink">Close my account</p>
-        <p className="mt-1 text-sm leading-relaxed text-ink-muted">
-          Sign-in is switched off straight away, and we erase your personal details within {days} days. Your orders and GST invoices
-          are kept as long as tax law requires, with the name and address printed on them. See our{' '}
+        <p className="mt-1 text-copy text-ink-muted">
+          Sign-in is switched off straight away, and we erase your personal details within {days}{' '}
+          days. Your orders and GST invoices are kept as long as tax law requires, with the name and
+          address printed on them. See our{' '}
           <Link href="/policies/privacy/" className="font-semibold text-yellow-ink hover:text-ink">
             privacy policy
           </Link>
@@ -102,7 +120,7 @@ export default function DataAndClosingCard({ days }: { days: number }) {
             setClosing(true);
             setCloseError(null);
           }}
-          className="mt-3 rounded-full border border-red-700/30 px-5 py-2.5 text-sm font-semibold text-red-700 transition hover:bg-red-50"
+          className="mt-4 inline-flex min-h-10 items-center rounded-full border border-red-700/30 px-5 py-1.5 text-note font-semibold text-red-700 transition hover:bg-red-50"
         >
           Close my account
         </button>
@@ -126,21 +144,37 @@ export default function DataAndClosingCard({ days }: { days: number }) {
         }}
       >
         <p>
-          You will be signed out everywhere and cannot sign in again. We erase your profile, saved addresses and messages. Orders and GST invoices are kept as
-          long as tax law requires. This cannot be undone.
+          You will be signed out everywhere and cannot sign in again. We erase your profile, saved
+          addresses and messages. Orders and GST invoices are kept as long as tax law requires. This
+          cannot be undone.
         </p>
-        <p>We cannot close it while a paid order is still on its way, an order is waiting for payment, or a refund or return is open.</p>
+        <p>
+          We cannot close it while a paid order is still on its way, an order is waiting for
+          payment, or a refund or return is open.
+        </p>
         <div>
-          <label htmlFor="close-word" className="mb-1.5 block font-medium text-ink">
+          <label htmlFor="close-word" className="mb-2 block text-note font-semibold text-ink">
             Type {CLOSE_WORD} to confirm
           </label>
-          <input id="close-word" value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" className={FIELD} />
+          <input
+            id="close-word"
+            value={typed}
+            onChange={(e) => setTyped(e.target.value)}
+            autoComplete="off"
+            className={FIELD}
+          />
         </div>
         <div>
-          <label htmlFor="close-pw" className="mb-1.5 block font-medium text-ink">
+          <label htmlFor="close-pw" className="mb-2 block text-note font-semibold text-ink">
             Your password
           </label>
-          <input id="close-pw" type="password" autoComplete="current-password" maxLength={LIMITS.password} value={password} onChange={(e) => setPassword(e.target.value)} className={FIELD} />
+          <PasswordInput
+            id="close-pw"
+            autoComplete="current-password"
+            maxLength={LIMITS.password}
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
         </div>
       </ConfirmDialog>
     </section>

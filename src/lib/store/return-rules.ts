@@ -59,7 +59,7 @@ export const TICKET_CATEGORIES: { value: TicketCategory; label: string }[] = [
 
 export const TICKET_STATUS: Record<TicketStatus, { label: string; tone: 'good' | 'wait' | 'bad' | 'neutral' }> = {
   open: { label: 'Open', tone: 'wait' },
-  awaiting_customer: { label: 'Waiting for you', tone: 'bad' },
+  awaiting_customer: { label: 'Waiting for you', tone: 'wait' },
   resolved: { label: 'Resolved', tone: 'good' },
   closed: { label: 'Closed', tone: 'neutral' },
 };

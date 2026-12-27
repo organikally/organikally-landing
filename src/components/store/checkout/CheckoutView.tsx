@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Loader2, Lock, CheckCircle2, AlertCircle, ArrowLeft } from 'lucide-react';
@@ -21,7 +21,6 @@ import {
 } from '@/lib/store/checkout-attempt';
 import { isNewOrderNeededMessage, isTooManyUnpaidMessage } from '@/lib/store/errors';
 import { LIMITS } from '@/lib/store/limits';
-import { INDIAN_STATES } from '@/lib/store/states';
 import { ours } from '@/components/market/data';
 import { rupees } from '@/components/market/money';
 import { useCheckoutPreview } from '@/lib/store/use-checkout-preview';
@@ -29,13 +28,17 @@ import { clampCoins, coinsAdjustedMessage } from '@/lib/store/coins';
 import { refundSummary, type PolicyNumbers } from '@/lib/store/policy-values';
 import ConsentLine from '@/components/store/ConsentLine';
 import VerifyEmailNotice from '@/components/store/VerifyEmailNotice';
+import AddressFields, {
+  addressGaps,
+  goToGap,
+  type AddressTextField,
+} from '@/components/store/AddressFields';
 import CouponField from '@/components/store/CouponField';
 import StoreImage from '@/components/store/StoreImage';
 import { SummaryRow } from '@/components/store/SummaryRows';
 import { LoadingBlock, Notice } from '@/components/store/ui/Notice';
+import { choice } from '@/components/store/ui/styles';
 import type { Address, RazorpayBlock, ShippingQuote } from '@/lib/store/types';
-
-type AddressTextField = 'name' | 'phone' | 'line1' | 'line2' | 'city' | 'state' | 'pincode';
 
 const EMPTY_ADDRESS: Address = {
   name: '',
@@ -49,50 +52,7 @@ const EMPTY_ADDRESS: Address = {
 
 const PAY =
   'inline-flex h-14 items-center justify-center gap-2 rounded-full bg-yellow px-8 text-copy font-semibold text-ink transition hover:bg-yellow-deep active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50';
-const INPUT =
-  'h-12 w-full rounded-xl border bg-white px-4 text-copy text-ink outline-none transition focus:border-forest';
 const TEXT_LINK = 'font-semibold text-yellow-ink underline underline-offset-2 hover:text-ink';
-
-/** What is still wrong with a typed address, in the order the form asks for it. */
-function addressGaps(a: Address): Partial<Record<AddressTextField, string>> {
-  const gaps: Partial<Record<AddressTextField, string>> = {};
-  if (a.pincode.trim().length !== 6) gaps.pincode = 'Enter the 6 digit pincode.';
-  if (!a.name.trim()) gaps.name = 'Enter the name for the parcel.';
-  if (a.phone.replace(/\D/g, '').length < 10) gaps.phone = 'Enter a 10 digit mobile number.';
-  if (!a.line1.trim()) gaps.line1 = 'Enter the flat or house number and street.';
-  if (!a.city.trim()) gaps.city = 'Enter the city or town.';
-  if (!a.state.trim()) gaps.state = 'Choose the state.';
-  return gaps;
-}
-
-/** A labelled box. The label stays put while typing, and the problem shows under the box. */
-function Field({
-  id,
-  label,
-  problem,
-  className = '',
-  children,
-}: {
-  id: string;
-  label: string;
-  problem?: string;
-  className?: string;
-  children: ReactNode;
-}) {
-  return (
-    <div className={className}>
-      <label htmlFor={id} className="mb-2 block text-note font-semibold text-ink">
-        {label}
-      </label>
-      {children}
-      {problem && (
-        <p id={`${id}-problem`} className="mt-2 text-note text-red-700">
-          {problem}
-        </p>
-      )}
-    </div>
-  );
-}
 
 function attemptStorage(): KeyValueStorage | null {
   try {
@@ -117,7 +77,8 @@ function UnpaidOrdersLink({ message }: { message: string | null }) {
 
 const sameAddress = (a: Address, b: Address) =>
   (['name', 'phone', 'line1', 'line2', 'city', 'state', 'pincode'] as const).every(
-    (k) => (a[k] ?? '').toString().trim().toLowerCase() === (b[k] ?? '').toString().trim().toLowerCase(),
+    (k) =>
+      (a[k] ?? '').toString().trim().toLowerCase() === (b[k] ?? '').toString().trim().toLowerCase(),
   );
 
 // An order this visit has already created and that is still waiting for payment.
@@ -173,9 +134,14 @@ export default function CheckoutView({ policy }: { policy: PolicyNumbers }) {
   const [needTick, setNeedTick] = useState(false);
   const [forceTick, setForceTick] = useState(false);
 
-  const cartKey = useMemo(() => items.map((l) => `${l.store_product_id}x${l.qty}`).join(','), [items]);
+  const cartKey = useMemo(
+    () => items.map((l) => `${l.store_product_id}x${l.qty}`).join(','),
+    [items],
+  );
   const knownMax = useRef(0);
-  const requestedCoins = coinsOn ? clampCoins(coinsText, knownMax.current || Number.MAX_SAFE_INTEGER) : 0;
+  const requestedCoins = coinsOn
+    ? clampCoins(coinsText, knownMax.current || Number.MAX_SAFE_INTEGER)
+    : 0;
   const preview = useCheckoutPreview({
     enabled: isAuthed && items.length > 0,
     coins: requestedCoins,
@@ -184,14 +150,16 @@ export default function CheckoutView({ policy }: { policy: PolicyNumbers }) {
     retry: previewTry,
   });
   const ready = preview.kind === 'ready' ? preview.preview : null;
-  const shown = ready ?? (preview.kind === 'loading' || preview.kind === 'error' ? preview.last : null);
+  const shown =
+    ready ?? (preview.kind === 'loading' || preview.kind === 'error' ? preview.last : null);
   if (shown) knownMax.current = shown.max_redeemable_coins;
   const previewStale = preview.kind === 'loading';
 
   // The server may use fewer coins than were asked (balance or per-order cap): follow it, so
   // the box always shows the real number.
   useEffect(() => {
-    if (!ready || !coinsOn || !ready.coins_adjusted || ready.coins_requested !== requestedCoins) return;
+    if (!ready || !coinsOn || !ready.coins_adjusted || ready.coins_requested !== requestedCoins)
+      return;
     if (ready.effective_coins <= 0) {
       setCoinsOn(false);
       setCoinsText('');
@@ -272,21 +240,12 @@ export default function CheckoutView({ policy }: { policy: PolicyNumbers }) {
   const serviceable = quote ? quote.serviceable : null;
   const hasOOS = items.some((l) => !l.in_stock);
 
-
   const setField = (k: AddressTextField, v: string) => setForm((f) => ({ ...f, [k]: v }));
 
   const gaps = usingNew ? addressGaps(form) : {};
   const validNewAddress = Object.keys(gaps).length === 0;
   // Gaps are pointed out only after Pay is pressed, not while the shopper is still typing.
   const [tried, setTried] = useState(false);
-  const problem = (k: AddressTextField) => (tried ? gaps[k] : undefined);
-  const box = (k: AddressTextField) => ({
-    id: `ship-${k}`,
-    value: form[k] ?? '',
-    'aria-invalid': problem(k) ? true : undefined,
-    'aria-describedby': problem(k) ? `ship-${k}-problem` : undefined,
-    className: `${INPUT} ${problem(k) ? 'border-red-600' : 'border-ink/20'}`,
-  });
 
   const canPay =
     items.length > 0 &&
@@ -299,14 +258,12 @@ export default function CheckoutView({ policy }: { policy: PolicyNumbers }) {
   const onPay = () => {
     if (!canPay) {
       setTried(true);
-      const first = Object.keys(gaps)[0];
-      const target = first
-        ? document.getElementById(`ship-${first}`)
-        : serviceable !== true
-          ? document.getElementById('delivery-check')
-          : null;
-      target?.scrollIntoView({ block: 'center', behavior: 'smooth' });
-      if (first) target?.focus({ preventScroll: true });
+      if (!validNewAddress) goToGap('ship', gaps);
+      else if (serviceable !== true) {
+        document
+          .getElementById('delivery-check')
+          ?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      }
       return;
     }
     void placeOrder();
@@ -386,7 +343,10 @@ export default function CheckoutView({ policy }: { policy: PolicyNumbers }) {
         ...(requestedCoins > 0 ? { redeem_coins: requestedCoins } : {}),
         // The tick is sent only when the shopper gave it now (not when it is already on file).
         ...(!alreadyAccepted
-          ? { terms_accepted: true, ...(policy.termsVersion ? { terms_version: policy.termsVersion } : {}) }
+          ? {
+              terms_accepted: true,
+              ...(policy.termsVersion ? { terms_version: policy.termsVersion } : {}),
+            }
           : {}),
       };
       const fingerprint = checkoutFingerprint({
@@ -430,7 +390,11 @@ export default function CheckoutView({ policy }: { policy: PolicyNumbers }) {
       };
       // The server used a different number of coins than the shopper chose (the balance
       // moved): the amount is not the one they saw. Say so and let them pay it knowingly.
-      const adjusted = coinsAdjustedMessage(res.coins_requested, res.coins_applied, order.total_paise);
+      const adjusted = coinsAdjustedMessage(
+        res.coins_requested,
+        res.coins_applied,
+        order.total_paise,
+      );
       if (adjusted) {
         setPending(pend);
         setNotice({ tone: 'warn', text: adjusted });
@@ -477,7 +441,8 @@ export default function CheckoutView({ policy }: { policy: PolicyNumbers }) {
         return;
       }
       const result = await payExisting(pending.code);
-      if (result) afterPayment({ ...pending, totalPaise: result.order.total_paise }, result.outcome);
+      if (result)
+        afterPayment({ ...pending, totalPaise: result.order.total_paise }, result.outcome);
     } catch (err) {
       if (err instanceof ApiError && err.status === 409) {
         setError(
@@ -486,7 +451,11 @@ export default function CheckoutView({ policy }: { policy: PolicyNumbers }) {
             : `${err.message} Open the order to see where it stands.`,
         );
       } else {
-        setError(err instanceof ApiError ? err.message : 'We could not start the payment. Please try again.');
+        setError(
+          err instanceof ApiError
+            ? err.message
+            : 'We could not start the payment. Please try again.',
+        );
       }
     } finally {
       placingRef.current = false;
@@ -552,7 +521,12 @@ export default function CheckoutView({ policy }: { policy: PolicyNumbers }) {
             </Notice>
           )}
           <div className="mt-8 flex flex-col gap-4 sm:flex-row">
-            <button type="button" onClick={payPending} disabled={working} className={`flex-1 ${PAY}`}>
+            <button
+              type="button"
+              onClick={payPending}
+              disabled={working}
+              className={`flex-1 ${PAY}`}
+            >
               {working && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
               Pay now
             </button>
@@ -584,7 +558,13 @@ export default function CheckoutView({ policy }: { policy: PolicyNumbers }) {
     return (
       <div className="mx-auto flex max-w-container flex-col items-center px-5 pb-24 pt-8 text-center md:px-10">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/media/home2/basket.webp" alt="" width={300} height={147} className="h-auto w-72" />
+        <img
+          src="/media/home2/basket.webp"
+          alt=""
+          width={300}
+          height={147}
+          className="h-auto w-72"
+        />
         <h1 className="mt-6 text-head">Your cart is empty</h1>
         <p className="mt-4 text-lead text-ink-muted">Add something before checking out.</p>
         <Link href="/store/" className={`mt-8 ${PAY}`}>
@@ -603,17 +583,13 @@ export default function CheckoutView({ policy }: { policy: PolicyNumbers }) {
     );
   }
 
-  const choice = (on: boolean) =>
-    `flex cursor-pointer gap-4 rounded-2xl border-2 p-4 transition ${
-      on ? 'border-forest bg-market-pista/50' : 'border-line hover:border-ink/30'
-    }`;
-
   // Said right where the pincode is, so nobody fills a whole form for a place we cannot reach.
   const deliveryCheck = pincode.length === 6 && (
     <div id="delivery-check" className="text-copy" aria-live="polite">
       {quoting ? (
         <span className="inline-flex items-center gap-2 text-ink-muted">
-          <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> Checking delivery to {pincode}
+          <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> Checking delivery to{' '}
+          {pincode}
         </span>
       ) : serviceable === true ? (
         <span className="inline-flex items-center gap-2 font-semibold text-forest">
@@ -621,14 +597,20 @@ export default function CheckoutView({ policy }: { policy: PolicyNumbers }) {
         </span>
       ) : quoteError ? (
         <span className="inline-flex flex-wrap items-center gap-2 text-red-700" role="alert">
-          <AlertCircle className="h-5 w-5 shrink-0" aria-hidden="true" /> We could not check delivery to {pincode}.
-          <button type="button" onClick={() => setQuoteTry((n) => n + 1)} className="font-semibold underline">
+          <AlertCircle className="h-5 w-5 shrink-0" aria-hidden="true" /> We could not check
+          delivery to {pincode}.
+          <button
+            type="button"
+            onClick={() => setQuoteTry((n) => n + 1)}
+            className="font-semibold underline"
+          >
             Try again
           </button>
         </span>
       ) : serviceable === false ? (
         <span className="inline-flex items-center gap-2 font-semibold text-red-700">
-          <AlertCircle className="h-5 w-5 shrink-0" aria-hidden="true" /> We do not deliver to {pincode} yet
+          <AlertCircle className="h-5 w-5 shrink-0" aria-hidden="true" /> We do not deliver to{' '}
+          {pincode} yet
         </span>
       ) : null}
     </div>
@@ -639,7 +621,10 @@ export default function CheckoutView({ policy }: { policy: PolicyNumbers }) {
 
   return (
     <div className="mx-auto max-w-container px-5 pb-24 pt-8 md:px-10">
-      <Link href="/store/cart/" className="inline-flex items-center gap-2 text-note font-semibold text-yellow-ink hover:text-ink">
+      <Link
+        href="/store/cart/"
+        className="inline-flex items-center gap-2 text-note font-semibold text-yellow-ink hover:text-ink"
+      >
         <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Back to cart
       </Link>
       <h1 className="mt-4 text-head">Checkout</h1>
@@ -688,67 +673,19 @@ export default function CheckoutView({ policy }: { policy: PolicyNumbers }) {
 
           {usingNew && (
             <div className="mt-6 grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-2">
-              <Field id="ship-pincode" label="Pincode" problem={problem('pincode')}>
-                <input
-                  {...box('pincode')}
-                  inputMode="numeric"
-                  autoComplete="postal-code"
-                  maxLength={LIMITS.pincode}
-                  onChange={(e) => setField('pincode', e.target.value.replace(/\D/g, '').slice(0, 6))}
-                />
-              </Field>
-              <div className={`flex items-center sm:pt-7 ${deliveryCheck ? '' : 'hidden sm:flex'}`}>
-                {deliveryCheck || <p className="text-note text-ink-muted">We check delivery as soon as you type it.</p>}
-              </div>
-              <Field id="ship-name" label="Full name" problem={problem('name')}>
-                <input
-                  {...box('name')}
-                  autoComplete="name"
-                  maxLength={LIMITS.name}
-                  onChange={(e) => setField('name', e.target.value)}
-                />
-              </Field>
-              <Field id="ship-phone" label="Mobile number" problem={problem('phone')}>
-                <input
-                  {...box('phone')}
-                  type="tel"
-                  autoComplete="tel"
-                  maxLength={LIMITS.phone}
-                  onChange={(e) => setField('phone', e.target.value)}
-                />
-              </Field>
-              <Field id="ship-line1" label="Flat or house number, street" problem={problem('line1')} className="sm:col-span-2">
-                <input
-                  {...box('line1')}
-                  autoComplete="address-line1"
-                  maxLength={LIMITS.addressLine}
-                  onChange={(e) => setField('line1', e.target.value)}
-                />
-              </Field>
-              <Field id="ship-line2" label="Area or landmark (optional)" className="sm:col-span-2">
-                <input
-                  {...box('line2')}
-                  autoComplete="address-line2"
-                  maxLength={LIMITS.addressLine}
-                  onChange={(e) => setField('line2', e.target.value)}
-                />
-              </Field>
-              <Field id="ship-city" label="City or town" problem={problem('city')}>
-                <input
-                  {...box('city')}
-                  autoComplete="address-level2"
-                  maxLength={LIMITS.city}
-                  onChange={(e) => setField('city', e.target.value)}
-                />
-              </Field>
-              <Field id="ship-state" label="State" problem={problem('state')}>
-                <select {...box('state')} autoComplete="address-level1" onChange={(e) => setField('state', e.target.value)}>
-                  <option value="">Choose</option>
-                  {INDIAN_STATES.map((name) => (
-                    <option key={name}>{name}</option>
-                  ))}
-                </select>
-              </Field>
+              <AddressFields
+                prefix="ship"
+                value={form}
+                onField={setField}
+                problems={tried ? gaps : {}}
+                besidePincode={
+                  deliveryCheck || (
+                    <p className="hidden text-note text-ink-muted sm:block">
+                      We check delivery as soon as you type it.
+                    </p>
+                  )
+                }
+              />
               <label className="flex items-start gap-3 text-copy text-ink sm:col-span-2">
                 <input
                   type="checkbox"
@@ -775,14 +712,24 @@ export default function CheckoutView({ policy }: { policy: PolicyNumbers }) {
           <ul className="mt-6 space-y-4">
             {items.map((l) => (
               <li key={l.store_product_id} className="flex items-center gap-4">
-                <StoreImage src={ours(l.image)} alt="" width={128} height={128} className="h-16 w-16 shrink-0 rounded-xl" />
+                <StoreImage
+                  src={ours(l.image)}
+                  alt=""
+                  width={128}
+                  height={128}
+                  className="h-16 w-16 shrink-0 rounded-xl"
+                />
                 <span className="min-w-0 flex-1 text-note text-ink">
                   <span className="font-semibold">{l.name}</span>
-                  <span className={`block ${l.in_stock ? 'text-ink-muted' : 'font-semibold text-red-700'}`}>
+                  <span
+                    className={`block ${l.in_stock ? 'text-ink-muted' : 'font-semibold text-red-700'}`}
+                  >
                     {l.in_stock ? `Quantity ${l.qty}` : 'Sold out'}
                   </span>
                 </span>
-                <span className="tnum shrink-0 text-copy text-ink">{rupees(l.line_total_paise)}</span>
+                <span className="tnum shrink-0 text-copy text-ink">
+                  {rupees(l.line_total_paise)}
+                </span>
               </li>
             ))}
           </ul>
@@ -833,7 +780,9 @@ export default function CheckoutView({ policy }: { policy: PolicyNumbers }) {
                     disabled={working}
                     onChange={(e) => {
                       setCoinsNote(null);
-                      setCoinsText(String(clampCoins(e.target.value, shown.max_redeemable_coins) || ''));
+                      setCoinsText(
+                        String(clampCoins(e.target.value, shown.max_redeemable_coins) || ''),
+                      );
                     }}
                     className="h-10 w-20 rounded-xl border border-ink/20 bg-white px-3 text-copy text-ink outline-none focus:border-forest"
                   />
@@ -851,7 +800,10 @@ export default function CheckoutView({ policy }: { policy: PolicyNumbers }) {
             </div>
           )}
 
-          <div className={`mt-6 space-y-3 transition-opacity ${previewStale ? 'opacity-60' : ''}`} aria-busy={previewStale}>
+          <div
+            className={`mt-6 space-y-3 transition-opacity ${previewStale ? 'opacity-60' : ''}`}
+            aria-busy={previewStale}
+          >
             <SummaryRow label={`Subtotal (${itemCount} ${itemCount === 1 ? 'item' : 'items'})`}>
               {rupees(shown ? shown.subtotal_paise : subtotalPaise)}
             </SummaryRow>
@@ -890,19 +842,25 @@ export default function CheckoutView({ policy }: { policy: PolicyNumbers }) {
           {preview.kind === 'error' && (
             <Notice tone="error" className="mt-4">
               <p>{preview.message} We cannot take payment until we have checked the amount.</p>
-              <button type="button" onClick={() => setPreviewTry((n) => n + 1)} className="mt-2 font-semibold underline">
+              <button
+                type="button"
+                onClick={() => setPreviewTry((n) => n + 1)}
+                className="mt-2 font-semibold underline"
+              >
                 Try again
               </button>
             </Notice>
           )}
           {ready?.test_order && (
             <Notice tone="warn" className="mt-4">
-              Test order: you pay ₹1 for each item and no delivery charge. The list above shows normal prices.
+              Test order: you pay ₹1 for each item and no delivery charge. The list above shows
+              normal prices.
             </Notice>
           )}
           {ready?.below_minimum_charge && (
             <Notice tone="warn" className="mt-4">
-              The smallest amount we can charge is ₹1. Use fewer coins, or add something to your cart.
+              The smallest amount we can charge is ₹1. Use fewer coins, or add something to your
+              cart.
             </Notice>
           )}
           {hasOOS && (

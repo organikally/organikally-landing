@@ -3,16 +3,17 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Loader2, Check } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { useAuth } from '@/lib/store/auth-context';
 import { ApiError } from '@/lib/store/client';
 import { safeNext } from '@/lib/store/safe-next';
 import { LIMITS } from '@/lib/store/limits';
 import { passwordOk, PASSWORD_HELP } from '@/lib/store/account-rules';
 import ConsentLine from '@/components/store/ConsentLine';
-
-const FIELD =
-  'w-full rounded-chip border border-line bg-paper px-4 py-2.5 text-ink outline-none transition focus:border-yellow-deep';
+import { BTN_PRIMARY, FIELD, LABEL, LINK } from '@/components/store/ui/styles';
+import { Notice } from '@/components/store/ui/Notice';
+import PasswordInput from '@/components/store/ui/PasswordInput';
+import AuthShell, { AuthResult } from './AuthShell';
 
 export default function SignupForm() {
   const { signup, isAuthed, ready } = useAuth();
@@ -64,7 +65,11 @@ export default function SignupForm() {
         setInfo(res.detail || 'Please check your email to continue.');
       }
     } catch (err) {
-      if (err instanceof ApiError && err.status === 409 && /already has an account/i.test(err.message)) {
+      if (
+        err instanceof ApiError &&
+        err.status === 409 &&
+        /already has an account/i.test(err.message)
+      ) {
         setAccountExists(true);
       }
       setError(err instanceof ApiError ? err.message : 'Could not create your account.');
@@ -75,32 +80,23 @@ export default function SignupForm() {
 
   if (info) {
     return (
-      <div className="mx-auto max-w-md px-5 py-20 text-center">
-        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-yellow/15 text-yellow-ink">
-          <Check className="h-6 w-6" />
-        </div>
-        <h1 className="t-title mt-5 font-semibold text-ink">Check your email</h1>
-        <p className="mt-3 text-ink-muted">{info}</p>
-        <Link
-          href={`/store/login/?next=${encodeURIComponent(next)}`}
-          className="mt-6 inline-block font-semibold text-yellow-ink hover:text-ink"
-        >
-          Go to sign in
-        </Link>
-      </div>
+      <AuthResult
+        title="Check your email"
+        next={{ href: `/store/login/?next=${encodeURIComponent(next)}`, label: 'Go to sign in' }}
+      >
+        <p>{info}</p>
+      </AuthResult>
     );
   }
 
   return (
-    <div className="mx-auto max-w-md px-5 py-16 md:py-24">
-      <h1 className="t-title font-semibold text-ink">Create your account</h1>
-      <p className="mt-2 text-ink-muted">
-        It only takes a moment, and you carry straight on to where you were. You can verify your email later.
-      </p>
-
-      <form onSubmit={submit} className="mt-8 flex flex-col gap-4">
+    <AuthShell
+      title="Create your account"
+      intro="You carry straight on to where you were. You can verify your email later."
+    >
+      <form onSubmit={submit} className="flex flex-col gap-6">
         <div>
-          <label htmlFor="name" className="mb-1.5 block text-sm font-medium text-ink">
+          <label htmlFor="name" className={LABEL}>
             Full name
           </label>
           <input
@@ -115,7 +111,7 @@ export default function SignupForm() {
           />
         </div>
         <div>
-          <label htmlFor="email" className="mb-1.5 block text-sm font-medium text-ink">
+          <label htmlFor="email" className={LABEL}>
             Email
           </label>
           <input
@@ -129,8 +125,8 @@ export default function SignupForm() {
           />
         </div>
         <div>
-          <label htmlFor="phone" className="mb-1.5 block text-sm font-medium text-ink">
-            Phone <span className="text-ink-faint">(optional)</span>
+          <label htmlFor="phone" className={LABEL}>
+            Phone <span className="font-normal text-ink-muted">(optional)</span>
           </label>
           <input
             id="phone"
@@ -143,22 +139,18 @@ export default function SignupForm() {
           />
         </div>
         <div>
-          <label htmlFor="password" className="mb-1.5 block text-sm font-medium text-ink">
+          <label htmlFor="password" className={LABEL}>
             Password
           </label>
-          <input
+          <PasswordInput
             id="password"
-            type="password"
             autoComplete="new-password"
             required
             maxLength={LIMITS.password}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className={FIELD}
           />
-          <p className="mt-1.5 text-xs text-ink-faint">
-            {PASSWORD_HELP}
-          </p>
+          <p className="mt-2 text-note text-ink-muted">{PASSWORD_HELP}</p>
         </div>
 
         <ConsentLine
@@ -172,7 +164,7 @@ export default function SignupForm() {
         />
 
         {error && (
-          <div className="rounded-chip bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">
+          <Notice tone="error">
             <p>{error}</p>
             {accountExists && (
               <p className="mt-1.5">
@@ -189,28 +181,20 @@ export default function SignupForm() {
                 .
               </p>
             )}
-          </div>
+          </Notice>
         )}
 
-        <button
-          type="submit"
-          disabled={busy}
-          className="mt-2 inline-flex items-center justify-center gap-2 rounded-full bg-yellow px-6 py-3.5 font-semibold text-ink transition hover:bg-yellow-deep disabled:opacity-60"
-        >
+        <button type="submit" disabled={busy} className={`mt-2 w-full ${BTN_PRIMARY}`}>
           {busy && <Loader2 className="h-4 w-4 animate-spin" />}
           Create account
         </button>
       </form>
-
-      <p className="mt-6 text-center text-sm text-ink-muted">
+      <p className="mt-6 border-t border-line pt-6 text-center text-copy text-ink">
         Already have an account?{' '}
-        <Link
-          href={`/store/login/?next=${encodeURIComponent(next)}`}
-          className="font-semibold text-yellow-ink hover:text-ink"
-        >
+        <Link href={`/store/login/?next=${encodeURIComponent(next)}`} className={LINK}>
           Sign in
         </Link>
       </p>
-    </div>
+    </AuthShell>
   );
 }

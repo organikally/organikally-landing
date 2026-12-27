@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, Loader2, Minus, Plus } from 'lucide-react';
+import { Loader2, Minus, Plus } from 'lucide-react';
 import { ApiError, errorMessage, storeApi } from '@/lib/store/client';
 import {
   KIND_LABELS,
@@ -16,7 +16,8 @@ import {
 } from '@/lib/store/return-rules';
 import { formatDateTime } from '@/lib/format';
 import { ErrorPanel, LoadingBlock, Notice } from '@/components/store/ui/Notice';
-import { BTN_PRIMARY, FIELD, PAGE } from '@/components/store/ui/styles';
+import BackLink from '@/components/store/ui/BackLink';
+import { BTN_PRIMARY, CARD, FIELD, PAGE, choice } from '@/components/store/ui/styles';
 import type { ReturnKind, ReturnOptions, ReturnReason } from '@/lib/store/types';
 import PhotoPicker from './PhotoPicker';
 import { usePhotoUploads } from './usePhotoUploads';
@@ -87,7 +88,14 @@ export default function ReturnRequestView({ code }: { code: string }) {
     e.preventDefault();
     if (sending.current || !options) return;
     setError(null);
-    const draft = { kind, reason, note, qty, photoKeys: photos.keys, photosPending: photos.pending };
+    const draft = {
+      kind,
+      reason,
+      note,
+      qty,
+      photoKeys: photos.keys,
+      photosPending: photos.pending,
+    };
     const problem = validateReturn(draft, options);
     if (problem) {
       setError(problem);
@@ -108,12 +116,7 @@ export default function ReturnRequestView({ code }: { code: string }) {
   };
 
   const back = (
-    <Link
-      href={`/store/orders/${encodeURIComponent(code)}/`}
-      className="inline-flex items-center gap-1.5 text-sm font-semibold text-yellow-ink hover:text-ink"
-    >
-      <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Order {code}
-    </Link>
+    <BackLink href={`/store/orders/${encodeURIComponent(code)}/`}>Order {code}</BackLink>
   );
 
   if (loading && !options) return <LoadingBlock label="Loading return options" />;
@@ -134,17 +137,20 @@ export default function ReturnRequestView({ code }: { code: string }) {
     return (
       <div className={PAGE}>
         {back}
-        <h1 className="t-headline mt-4 font-semibold text-ink">Return or replace</h1>
+        <h1 className="mt-4 text-head">Return or replace</h1>
         <Notice tone="warn" className="mt-6 max-w-xl">
           {!options.eligible
             ? (options.reason ?? 'Returns are not open for this order.')
             : 'Every item on this order already has a return or replacement request.'}
         </Notice>
-        <div className="mt-6 flex flex-wrap gap-4 text-sm">
+        <div className="mt-6 flex flex-wrap gap-4 text-note">
           <Link href="/store/returns/" className="font-semibold text-yellow-ink hover:text-ink">
             See your requests
           </Link>
-          <Link href={`/store/support/new/?order=${encodeURIComponent(code)}`} className="font-semibold text-yellow-ink hover:text-ink">
+          <Link
+            href={`/store/support/new/?order=${encodeURIComponent(code)}`}
+            className="font-semibold text-yellow-ink hover:text-ink"
+          >
             Contact support
           </Link>
         </div>
@@ -157,30 +163,25 @@ export default function ReturnRequestView({ code }: { code: string }) {
   return (
     <div className={PAGE}>
       {back}
-      <h1 className="t-headline mt-4 font-semibold text-ink">Return or replace</h1>
-      <p className="mt-2 max-w-xl text-ink-muted">
+      <h1 className="mt-4 text-head">Return or replace</h1>
+      <p className="mt-4 max-w-xl text-lead text-ink">
         Tell us what went wrong and show us with photos.
         {options.closes_at ? <> This is open until {formatDateTime(options.closes_at)}.</> : null}
       </p>
 
-      <form onSubmit={submit} className="mt-8 max-w-2xl space-y-9" noValidate>
+      <form onSubmit={submit} className={`mt-8 max-w-3xl space-y-12 ${CARD}`} noValidate>
         <fieldset disabled={locked} className="space-y-3">
-          <legend className="font-semibold text-ink">What would you like?</legend>
+          <legend className="mb-4 text-lead font-semibold text-ink">What would you like?</legend>
           {(['return', 'replacement'] as ReturnKind[]).map((k) => (
-            <label
-              key={k}
-              className={`flex cursor-pointer gap-3 rounded-card border p-4 transition ${
-                kind === k ? 'border-ink bg-surface' : 'border-line hover:border-ink/30'
-              }`}
-            >
+            <label key={k} className={choice(kind === k)}>
               <input
                 type="radio"
                 name="kind"
                 checked={kind === k}
                 onChange={() => setKind(k)}
-                className="mt-1 h-4 w-4 accent-[#1B5E20]"
+                className="mt-1 h-4 w-4 accent-forest"
               />
-              <span className="text-sm">
+              <span className="text-copy">
                 <span className="font-semibold text-ink">{KIND_LABELS[k]}</span>
                 <span className="block text-ink-muted">{KIND_HELP[k]}</span>
               </span>
@@ -189,20 +190,15 @@ export default function ReturnRequestView({ code }: { code: string }) {
         </fieldset>
 
         <fieldset disabled={locked} className="space-y-2">
-          <legend className="font-semibold text-ink">What went wrong?</legend>
+          <legend className="mb-4 text-lead font-semibold text-ink">What went wrong?</legend>
           {options.reasons.map((r) => (
-            <label
-              key={r}
-              className={`flex cursor-pointer items-center gap-3 rounded-card border px-4 py-3 text-sm transition ${
-                reason === r ? 'border-ink bg-surface' : 'border-line hover:border-ink/30'
-              }`}
-            >
+            <label key={r} className={choice(reason === r)}>
               <input
                 type="radio"
                 name="reason"
                 checked={reason === r}
                 onChange={() => setReason(r)}
-                className="h-4 w-4 accent-[#1B5E20]"
+                className="mt-1 h-4 w-4 accent-forest"
               />
               <span className="text-ink">{REASON_LABELS[r] ?? r}</span>
             </label>
@@ -210,39 +206,50 @@ export default function ReturnRequestView({ code }: { code: string }) {
         </fieldset>
 
         <fieldset disabled={locked}>
-          <legend className="font-semibold text-ink">Which items?</legend>
-          <ul className="mt-3 divide-y divide-line rounded-card border border-line">
+          <legend className="mb-4 text-lead font-semibold text-ink">Which items?</legend>
+          <ul className="divide-y divide-line rounded-2xl border border-line">
             {options.lines.map((l) => {
               const value = qty[l.sku_id] ?? 0;
               const none = l.returnable_qty <= 0;
               return (
                 <li key={l.sku_id} className="flex items-center justify-between gap-3 p-4">
                   <div className="min-w-0">
-                    <p className="break-words text-sm font-semibold text-ink">{l.name}</p>
-                    <p className="text-xs text-ink-faint">
+                    <p className="break-words text-copy font-semibold text-ink">{l.name}</p>
+                    <p className="text-note text-ink-muted">
                       {none
                         ? 'Already requested'
                         : `You bought ${l.qty}${l.returnable_qty < l.qty ? `, ${l.returnable_qty} can still be returned` : ''}`}
                     </p>
                   </div>
-                  <div className="flex shrink-0 items-center gap-1" role="group" aria-label={`Quantity for ${l.name}`}>
+                  <div
+                    className="flex shrink-0 items-center gap-1"
+                    role="group"
+                    aria-label={`Quantity for ${l.name}`}
+                  >
                     <button
                       type="button"
                       aria-label={`One fewer ${l.name}`}
                       disabled={none || value <= 0}
-                      onClick={() => setQty((q) => ({ ...q, [l.sku_id]: clampQty(value - 1, l.returnable_qty) }))}
+                      onClick={() =>
+                        setQty((q) => ({ ...q, [l.sku_id]: clampQty(value - 1, l.returnable_qty) }))
+                      }
                       className="flex h-10 w-10 items-center justify-center rounded-full border border-line text-ink transition hover:bg-surface disabled:opacity-40"
                     >
                       <Minus className="h-4 w-4" aria-hidden="true" />
                     </button>
-                    <span className="tnum w-8 text-center font-semibold text-ink" aria-live="polite">
+                    <span
+                      className="tnum w-8 text-center font-semibold text-ink"
+                      aria-live="polite"
+                    >
                       {value}
                     </span>
                     <button
                       type="button"
                       aria-label={`One more ${l.name}`}
                       disabled={none || value >= l.returnable_qty}
-                      onClick={() => setQty((q) => ({ ...q, [l.sku_id]: clampQty(value + 1, l.returnable_qty) }))}
+                      onClick={() =>
+                        setQty((q) => ({ ...q, [l.sku_id]: clampQty(value + 1, l.returnable_qty) }))
+                      }
                       className="flex h-10 w-10 items-center justify-center rounded-full border border-line text-ink transition hover:bg-surface disabled:opacity-40"
                     >
                       <Plus className="h-4 w-4" aria-hidden="true" />
@@ -255,8 +262,8 @@ export default function ReturnRequestView({ code }: { code: string }) {
         </fieldset>
 
         <div>
-          <label htmlFor="return-note" className="font-semibold text-ink">
-            Tell us more <span className="font-normal text-ink-faint">(optional)</span>
+          <label htmlFor="return-note" className="text-lead font-semibold text-ink">
+            Tell us more <span className="font-normal text-ink-muted">(optional)</span>
           </label>
           <textarea
             id="return-note"
@@ -265,19 +272,22 @@ export default function ReturnRequestView({ code }: { code: string }) {
             disabled={locked}
             value={note}
             onChange={(e) => setNote(e.target.value)}
-            className={`${FIELD} mt-2 resize-y`}
+            className={`${FIELD} mt-3 resize-y`}
             placeholder="For example: the bottle cap was cracked when it arrived."
           />
-          <p className="tnum mt-1 text-right text-xs text-ink-faint">
+          <p className="tnum mt-1 text-right text-note text-ink-muted">
             {note.length}/{MAX_NOTE}
           </p>
         </div>
 
         <div>
-          <p className="font-semibold text-ink" id="photos-h">
-            Photos <span className="text-sm font-normal text-ink-faint">(1 to {MAX_PHOTOS}, required)</span>
+          <p className="text-lead font-semibold text-ink" id="photos-h">
+            Photos{' '}
+            <span className="text-note font-normal text-ink-muted">
+              (1 to {MAX_PHOTOS}, required)
+            </span>
           </p>
-          <p className="mb-3 mt-1 text-sm text-ink-muted">
+          <p className="mb-3 mt-1 text-note text-ink-muted">
             Show the product and its packaging. Only our team sees these photos.
           </p>
           <PhotoPicker
@@ -298,7 +308,9 @@ export default function ReturnRequestView({ code }: { code: string }) {
             {kind === 'replacement' ? 'Request replacement' : 'Request return'}
           </button>
           {photos.pending > 0 && (
-            <p className="mt-2 text-sm text-ink-faint">Waiting for your photos to finish uploading.</p>
+            <p className="mt-2 text-note text-ink-muted">
+              Waiting for your photos to finish uploading.
+            </p>
           )}
         </div>
       </form>

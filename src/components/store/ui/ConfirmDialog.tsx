@@ -86,19 +86,24 @@ export default function ConfirmDialog({
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-card bg-paper p-6 shadow-lg"
+        className="max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-card bg-white p-6 shadow-lg md:p-8"
       >
-        <h2 id={titleId} className="font-display text-xl text-ink">
+        <h2 id={titleId} className="text-title">
           {title}
         </h2>
-        <div className="mt-3 space-y-3 text-sm leading-relaxed text-ink-muted">{children}</div>
+        <div className="mt-4 space-y-4 text-copy text-ink">{children}</div>
         {error && (
-          <p className="mt-4 rounded-chip bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">
+          <p className="mt-4 rounded-2xl bg-red-50 px-4 py-3 text-note text-red-700" role="alert">
             {error}
           </p>
         )}
         <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-          <button type="button" onClick={onClose} disabled={busy} className={BTN_SECONDARY}>
+          <button
+            type="button"
+            onClick={onClose}
+            disabled={busy}
+            className={`${BTN_SECONDARY} min-h-12`}
+          >
             {cancelLabel}
           </button>
           <button
