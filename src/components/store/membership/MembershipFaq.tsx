@@ -16,7 +16,7 @@ export default function MembershipFaq({ items }: { items: MembershipFaqItem[] })
             <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-4 text-copy font-semibold text-ink [&::-webkit-details-marker]:hidden">
               {item.q}
               <Plus
-                className="h-5 w-5 shrink-0 text-forest transition-transform duration-300 group-open:rotate-45"
+                className="h-5 w-5 shrink-0 text-market-rajma transition-transform duration-300 group-open:rotate-45"
                 aria-hidden="true"
               />
             </summary>

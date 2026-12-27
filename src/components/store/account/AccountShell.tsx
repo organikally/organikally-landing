@@ -2,8 +2,9 @@
 
 import { useEffect, useRef, type ReactNode } from 'react';
 import Link from 'next/link';
+import ClubSeal from '@/components/club/ClubSeal';
 import { usePathname } from 'next/navigation';
-import { Bell, Crown, LifeBuoy, LogOut, Package, Undo2, User } from 'lucide-react';
+import { Bell, LifeBuoy, LogOut, Package, Undo2, User } from 'lucide-react';
 import { useAuth } from '@/lib/store/auth-context';
 import { PAGE } from '@/components/store/ui/styles';
 
@@ -13,7 +14,7 @@ const LINKS = [
   { href: '/store/returns/', Icon: Undo2, label: 'Returns' },
   { href: '/store/support/', Icon: LifeBuoy, label: 'Help' },
   { href: '/store/account/notifications/', Icon: Bell, label: 'Notifications' },
-  { href: '/store/membership/', Icon: Crown, label: 'Organikally Club' },
+  { href: '/store/membership/', Icon: ClubSeal, label: 'Organikally Club' },
 ];
 
 /** The account menu beside every list and settings page: a column on wide screens, a row on phones. */
@@ -69,7 +70,7 @@ export default function AccountShell({
                   href={href}
                   aria-current={here(href) ? 'page' : undefined}
                   className={`flex h-12 items-center gap-3 rounded-full px-4 text-copy font-semibold transition lg:rounded-2xl ${
-                    here(href) ? 'bg-forest text-paper' : 'bg-white text-ink hover:bg-surface'
+                    here(href) ? (href.includes('membership') ? 'bg-market-rajma text-paper' : 'bg-forest text-paper') : 'bg-white text-ink hover:bg-surface'
                   }`}
                 >
                   <Icon className="h-5 w-5 shrink-0" strokeWidth={1.8} aria-hidden="true" />

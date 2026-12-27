@@ -8,9 +8,9 @@ import SiteFooter from '@/components/layout/SiteFooter';
 export default function StoreLayout({ children }: { children: ReactNode }) {
   return (
     <StoreProviders>
-      <div className="bg-market-ground">
+      <div className="bg-market-ground has-[.club-ground]:bg-market-linen">
         <SiteHeader />
-        <main id="main" className="min-h-dvh bg-market-ground pt-4">
+        <main id="main" className="min-h-dvh pt-4">
           {children}
         </main>
         <SiteFooter />

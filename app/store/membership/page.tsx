@@ -1,8 +1,9 @@
 import type { Metadata } from 'next';
 import JsonLd from '@/components/seo/JsonLd';
 import { rupees } from '@/components/market/money';
+import ClubSeal from '@/components/club/ClubSeal';
 import ClubGate from '@/components/store/membership/ClubGate';
-import ClubTiles from '@/components/store/membership/ClubTiles';
+import ClubScene from '@/components/store/membership/ClubScene';
 import ClubYear from '@/components/store/membership/ClubYear';
 import CoinStory from '@/components/store/membership/CoinStory';
 import JoinCard, { ClubJoin, JoinBar } from '@/components/store/membership/JoinCard';
@@ -34,10 +35,6 @@ export function generateMetadata(): Metadata {
     },
   };
 }
-
-/** A paper tag laid on the photo. */
-const TAG =
-  'absolute rounded-full bg-white px-4 py-2 text-note font-semibold text-ink shadow-md md:px-5 md:py-3 md:text-lead md:!leading-6';
 
 /** The example basket: everyday packs, priced both ways. */
 const BASKET = [
@@ -109,69 +106,55 @@ export default async function MembershipPage() {
           { name: 'Organikally Club', path: '/store/membership/' },
         ])}
       />
-      <ClubGate questions={<MembershipFaq items={faqs} />}>
-        <div className="space-y-16 lg:space-y-24">
-          <section
-            id="club-top"
-            className="grid grid-cols-1 items-center gap-8 lg:grid-cols-[5fr_7fr] lg:gap-12"
-          >
-            <div>
-              <h1 className="text-head">Organikally Club</h1>
-              <p className="mt-4 text-pretty text-lead text-ink md:text-title md:!leading-9">
-                Pay {price} once. Shop for less for {months} months.
-              </p>
-              <div className="mt-8">
-                <ClubJoin plan={plan} />
-              </div>
-              <p className="mt-4 text-note text-ink-muted">Nothing renews by itself.</p>
-            </div>
-            <div className="relative mb-6 md:mb-8">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/media/home2/club-box.webp"
-                alt="A delivery box on a kitchen table with khapli atta, mustard oil, desi khaand and toor dal"
-                width={1536}
-                height={1024}
-                fetchPriority="high"
-                className="aspect-[3/2] w-full rounded-card object-cover lg:rounded-[40px]"
-              />
-              <p className={`${TAG} left-[3%] top-[5%]`}>
-                {plan.member_discount_pct}% off every pack
-              </p>
-              {plan.free_delivery_for_members && (
-                <p className={`${TAG} left-[3%] top-[74%] md:left-[30%] md:top-[76%]`}>
-                  Delivered free
+      <div className="club-ground -mt-4 pt-4">
+        <ClubGate questions={<MembershipFaq items={faqs} />}>
+          <div className="space-y-16 lg:space-y-24">
+            <section
+              id="club-top"
+              className="grid grid-cols-1 items-center overflow-hidden rounded-[32px] bg-market-rajma text-paper lg:grid-cols-[5fr_7fr] lg:rounded-[40px]"
+            >
+              <div className="p-6 pb-0 pt-8 md:p-12 md:pb-0 lg:py-16 lg:pl-16 lg:pr-0">
+                <ClubSeal className="h-16 w-16 lg:h-20 lg:w-20" />
+                <h1 className="mt-6 text-head !text-market-haldi lg:text-[5rem]">
+                  Organikally Club
+                </h1>
+                <p className="mt-4 max-w-md text-pretty text-lead lg:mt-6 lg:text-title lg:!leading-9">
+                  Pay {price} once. Shop for less for {months} months.
                 </p>
-              )}
+                <div className="mt-8">
+                  <ClubJoin plan={plan} gold />
+                </div>
+                <p className="mt-4 text-note">Nothing renews by itself.</p>
+              </div>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/media/home2/club/pouch.webp"
-                alt=""
-                width={465}
-                height={395}
-                className="absolute -bottom-8 right-2 h-auto w-28 md:-bottom-10 md:right-4 md:w-44"
+                src="/media/home2/club/hero.webp"
+                alt="The Club sparrow with an ear of wheat, beside a parcel, dal, atta and brass bowls"
+                width={1400}
+                height={1000}
+                fetchPriority="high"
+                className="h-auto w-full self-end p-4 md:px-12 lg:-ml-10 lg:w-[calc(100%+2.5rem)] lg:max-w-none lg:p-0 lg:pb-8 lg:pr-8 lg:pt-6"
               />
-              <p className={`${TAG} -bottom-6 right-28 md:right-48`}>Coins back</p>
-            </div>
-          </section>
+            </section>
 
-          <section aria-label="What you get">
-            <ClubTiles plan={plan} />
-          </section>
+            <section aria-label="What you get">
+              <ClubScene plan={plan} />
+            </section>
 
-          <SavingsCalculator plan={plan} delivery={delivery} />
+            {basket.length > 1 && (
+              <SameBasket products={basket} feePaise={plan.free_delivery_for_members ? fee : 0} />
+            )}
 
-          {basket.length > 1 && (
-            <SameBasket products={basket} feePaise={plan.free_delivery_for_members ? fee : 0} />
-          )}
+            <SavingsCalculator plan={plan} delivery={delivery} />
 
-          <CoinStory plan={plan} />
-          <ClubYear plan={plan} />
-          <JoinCard plan={plan} months={months} />
-          <MembershipFaq items={faqs} />
-        </div>
-        <JoinBar plan={plan} months={months} />
-      </ClubGate>
+            <CoinStory plan={plan} />
+            <ClubYear plan={plan} />
+            <JoinCard plan={plan} months={months} />
+            <MembershipFaq items={faqs} />
+          </div>
+          <JoinBar plan={plan} months={months} />
+        </ClubGate>
+      </div>
     </>
   );
 }

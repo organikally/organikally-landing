@@ -9,7 +9,7 @@ function Arrow() {
     <svg
       viewBox="0 0 96 48"
       aria-hidden="true"
-      className="mx-auto h-10 w-20 rotate-90 text-forest md:h-12 md:w-24 md:rotate-0"
+      className="mx-auto h-10 w-20 rotate-90 text-market-haldi md:h-12 md:w-24 md:rotate-0"
       fill="none"
       stroke="currentColor"
       strokeWidth="3"
@@ -40,10 +40,10 @@ export default function CoinStory({ plan }: { plan: MembershipPlan }) {
       small: 'You buy your staples',
     },
     {
-      img: '/media/home2/club-coins.webp',
+      img: '/media/home2/club/dabba.webp',
       w: 640,
       h: 640,
-      cls: 'w-40',
+      cls: 'w-48',
       big: `${coins} coins`,
       small: 'We fill your dabba',
     },
@@ -60,9 +60,9 @@ export default function CoinStory({ plan }: { plan: MembershipPlan }) {
   return (
     <section
       aria-labelledby="coin-story"
-      className="rounded-card bg-white p-6 md:p-10 lg:rounded-[40px] lg:p-12"
+      className="rounded-[32px] bg-market-rajma p-6 text-paper md:p-10 lg:rounded-[40px] lg:p-12"
     >
-      <h2 id="coin-story" className="text-head">
+      <h2 id="coin-story" className="text-head !text-market-haldi">
         How coins come back to you
       </h2>
       <ol className="tnum mt-8 grid grid-cols-1 items-center gap-4 text-center md:grid-cols-[1fr_auto_1fr_auto_1fr] lg:mt-12">
@@ -81,13 +81,15 @@ export default function CoinStory({ plan }: { plan: MembershipPlan }) {
                   className={`h-auto max-h-32 object-contain md:max-h-44 ${s.cls} ${styles.rise}`}
                 />
               </span>
-              <span className="mt-4 text-[2rem] font-semibold leading-10 text-forest">{s.big}</span>
-              <span className="text-copy text-ink">{s.small}</span>
+              <span className="mt-4 text-[2rem] font-semibold leading-10 text-market-haldi">
+                {s.big}
+              </span>
+              <span className="text-copy">{s.small}</span>
             </div>
           </li>
         ))}
       </ol>
-      <p className="tnum mt-8 rounded-2xl bg-market-ground p-4 text-center text-copy text-ink lg:mt-12">
+      <p className="tnum mt-8 rounded-2xl bg-paper/10 p-4 text-center text-copy lg:mt-12">
         Without the Club, the same order brings back {rupees(plainWorth)}. Coins can pay for up to{' '}
         {plan.max_redeem_pct_of_order}% of an order.
       </p>

@@ -1,3 +1,4 @@
+import { ClubLabel } from '@/components/club/ClubPrice';
 import { ExternalLink } from 'lucide-react';
 import { formatDateTime } from '@/lib/format';
 import { ours } from '@/components/market/data';
@@ -106,7 +107,7 @@ export function OrderTotals({ order }: { order: StoreOrderView }) {
       <div className="mt-6 space-y-3">
         <SummaryRow label="Subtotal">{rupees(order.subtotal_paise)}</SummaryRow>
         {member > 0 && (
-          <SummaryRow label="Club savings" saving>
+          <SummaryRow label={<ClubLabel>Club savings</ClubLabel>} saving>
             −{rupees(member)}
           </SummaryRow>
         )}

@@ -33,6 +33,8 @@ const config: Config = {
           maida: '#FBF4DC',
           geru: '#F3DED3',
           rajma: '#6E2B25',
+          // The Club's own page: warm where the shop is cool.
+          linen: '#FAEEE3',
         },
       },
       fontFamily: {

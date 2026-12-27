@@ -2,7 +2,8 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { ShoppingBag, Check, Lock } from 'lucide-react';
+import ClubSeal from '@/components/club/ClubSeal';
+import { ShoppingBag, Check } from 'lucide-react';
 import { useCart } from '@/lib/store/cart-context';
 import type { StorefrontProduct } from '@/lib/store/types';
 
@@ -42,9 +43,9 @@ export default function AddToCartButton({
     return (
       <Link
         href="/store/membership/"
-        className={`inline-flex items-center justify-center gap-2 rounded-full border border-forest bg-cream px-5 py-2.5 text-sm font-semibold text-forest ${className}`}
+        className={`inline-flex items-center justify-center gap-2 rounded-full bg-market-rajma px-5 py-2.5 text-sm font-semibold text-paper transition hover:bg-[#54201b] ${className}`}
       >
-        <Lock className="h-4 w-4" strokeWidth={1.9} aria-hidden="true" />
+        <ClubSeal className="h-7 w-7" />
         Join the Club to buy
       </Link>
     );

@@ -2,6 +2,7 @@ import Link from 'next/link';
 import type { StorefrontProduct } from '@/lib/store/types';
 import { nameOf, photoOf } from '@/components/market/data';
 import { rupees } from '@/components/market/money';
+import ClubPrice from '@/components/club/ClubPrice';
 import styles from './club.module.css';
 
 /** Real packs with both prices on them, then the two totals as bars of the right length. */
@@ -15,7 +16,9 @@ export default function SameBasket({
   const plain = products.reduce((n, p) => n + p.price_paise, 0) + feePaise;
   const club = products.reduce((n, p) => n + (p.member_price_paise ?? p.price_paise), 0);
   const share = Math.round((club / plain) * 100);
-  const tag = 'absolute bottom-3 left-3 rounded-2xl bg-white px-4 py-2 shadow-md';
+  const tag =
+    'absolute inset-x-2 bottom-2 flex flex-col items-start gap-1 md:inset-x-3 md:bottom-3';
+  const was = 'rounded-full bg-white px-3 py-0.5 text-note text-ink';
 
   return (
     <section aria-labelledby="same-basket">
@@ -37,14 +40,11 @@ export default function SameBasket({
                   className="aspect-square w-full object-cover transition-transform duration-500 ease-brand group-hover:scale-[1.04]"
                 />
                 <span className={tag}>
-                  <s className="block text-note text-ink-muted">
+                  <s className={was}>
                     <span className="sr-only">Without the Club </span>
                     {rupees(p.price_paise)}
                   </s>
-                  <span className="block text-lead font-semibold !leading-6 text-forest">
-                    <span className="sr-only">With the Club </span>
-                    {rupees(p.member_price_paise ?? p.price_paise)}
-                  </span>
+                  <ClubPrice paise={p.member_price_paise ?? p.price_paise} />
                 </span>
               </span>
               <span className="mt-3 block text-copy font-semibold text-ink underline-offset-4 group-hover:underline">
@@ -56,24 +56,22 @@ export default function SameBasket({
         ))}
         {feePaise > 0 && (
           <li>
-            <span className="relative flex aspect-square items-center justify-center rounded-card bg-market-pista p-6 pb-16">
+            <span className="relative flex aspect-square items-center justify-center rounded-card bg-market-geru p-4 pb-16">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/media/home2/club/door.webp"
+                src="/media/home2/club/flying.webp"
                 alt=""
-                width={416}
-                height={482}
+                width={520}
+                height={440}
                 loading="lazy"
-                className="h-full w-auto"
+                className="h-auto max-h-full w-full object-contain"
               />
               <span className={tag}>
-                <s className="block text-note text-ink-muted">
+                <s className={was}>
                   <span className="sr-only">Without the Club </span>
                   {rupees(feePaise)}
                 </s>
-                <span className="block text-lead font-semibold !leading-6 text-forest">
-                  <span className="sr-only">With the Club </span>₹0
-                </span>
+                <ClubPrice paise={0} />
               </span>
             </span>
             <span className="mt-3 block text-copy font-semibold text-ink">Delivery</span>
@@ -83,22 +81,22 @@ export default function SameBasket({
 
       <dl className="tnum mt-8 space-y-3 text-copy font-semibold">
         <div
-          className={`flex h-16 items-center justify-between rounded-2xl bg-market-wheat px-4 text-ink md:px-6 ${styles.fill}`}
+          className={`flex h-16 items-center justify-between rounded-2xl bg-white px-4 text-ink md:px-6 ${styles.fill}`}
         >
           <dt>Without</dt>
           <dd className="text-title">{rupees(plain)}</dd>
         </div>
         <div className="flex h-16 gap-2">
           <div
-            className={`flex items-center justify-between rounded-2xl bg-forest px-4 text-paper md:px-6 ${styles.fill}`}
+            className={`flex items-center justify-between rounded-2xl bg-market-rajma px-4 text-paper md:px-6 ${styles.fill}`}
             style={{ width: `${share}%` }}
           >
             <dt>With the Club</dt>
-            <dd className="text-title">{rupees(club)}</dd>
+            <dd className="text-title text-market-haldi">{rupees(club)}</dd>
           </div>
           <div
             aria-hidden="true"
-            className="flex flex-1 items-center justify-center rounded-2xl border-2 border-dashed border-forest/40 text-note text-forest md:text-copy"
+            className="flex flex-1 items-center justify-center rounded-2xl border-2 border-dashed border-market-rajma/40 text-note text-market-rajma md:text-copy"
           >
             <span className="hidden md:inline">You keep it</span>
             <span className="md:hidden">Yours</span>

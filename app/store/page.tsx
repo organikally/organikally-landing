@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { permanentRedirect } from 'next/navigation';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
+import ClubSeal from '@/components/club/ClubSeal';
 import JsonLd from '@/components/seo/JsonLd';
 import Aisle from '@/components/shop/Aisle';
 import DepartmentBar from '@/components/shop/DepartmentBar';
@@ -250,7 +251,8 @@ export default async function StoreListingPage({ searchParams }: { searchParams:
                   aria-labelledby="club-title"
                   className="relative overflow-hidden rounded-[32px] bg-market-rajma p-6 text-paper md:p-8 lg:col-span-6 lg:flex lg:flex-col lg:justify-center lg:p-12"
                 >
-                  <div className="w-3/5 md:w-1/2">
+                  <div className="md:w-1/2">
+                    <ClubSeal className="mb-4 h-12 w-12 md:h-16 md:w-16" />
                     <h2 id="club-title" className="text-title !text-market-haldi">
                       Join the Club, pay less.
                     </h2>
@@ -268,12 +270,12 @@ export default async function StoreListingPage({ searchParams }: { searchParams:
                   </div>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src="/media/home2/art-sparrow.webp"
+                    src="/media/home2/club/hero.webp"
                     alt=""
-                    width={723}
-                    height={800}
+                    width={1400}
+                    height={936}
                     loading="lazy"
-                    className="absolute -bottom-2 -right-6 h-48 w-auto md:right-6 md:h-[92%] lg:right-4 lg:h-80"
+                    className="mt-6 h-auto w-full md:absolute md:bottom-6 md:right-6 md:mt-0 md:w-[46%]"
                   />
                 </section>
               )}

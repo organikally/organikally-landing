@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import JsonLd from '@/components/seo/JsonLd';
+import ClubSeal from '@/components/club/ClubSeal';
+import ClubStrip from '@/components/club/ClubStrip';
 import SiteHeader from '@/components/layout/SiteHeader';
 import SiteFooter from '@/components/layout/SiteFooter';
 import StoreProviders from '@/components/store/StoreProviders';
@@ -77,19 +79,7 @@ export default async function Home() {
         <main id="main" className="pb-16 lg:pb-24">
           <div className="mx-auto max-w-[1296px] px-4 pt-4 lg:px-6">
             {clubOff > 0 && (
-              <Link
-                href="/store/membership/"
-                className="group mb-4 flex min-h-16 items-center justify-between gap-4 rounded-[20px] bg-forest px-4 py-2 text-paper md:px-8"
-              >
-                <span className="text-copy">
-                  <b className="font-semibold text-market-haldi">Organikally Club.</b> {clubOff}% off
-                  <span className="hidden md:inline"> everything</span>
-                  {plan.free_delivery_for_members ? ', delivered free' : ''}.
-                </span>
-                <span className="inline-flex h-10 shrink-0 items-center rounded-full bg-market-haldi px-4 text-copy font-semibold text-ink transition-colors group-hover:bg-paper md:px-6">
-                  Join
-                </span>
-              </Link>
+              <ClubStrip off={clubOff} delivered={!!plan.free_delivery_for_members} />
             )}
             <Banners />
 
@@ -249,7 +239,8 @@ export default async function Home() {
                 aria-labelledby="club"
                 className="relative mt-32 rounded-[32px] bg-market-rajma px-6 py-10 text-paper md:mt-28 lg:rounded-[40px] lg:px-20 lg:py-16"
               >
-                <div className="md:w-1/2 lg:w-3/5">
+                <div className="md:w-[44%] lg:w-[40%]">
+                  <ClubSeal className="mb-4 hidden h-16 w-16 md:block" />
                   <h2 id="club" className="text-head !text-market-haldi">
                     Join the Club, pay less.
                   </h2>
@@ -268,12 +259,12 @@ export default async function Home() {
                 </div>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src="/media/home2/art-sparrow.webp"
+                  src="/media/home2/club/hero.webp"
                   alt=""
-                  width={723}
-                  height={800}
+                  width={1400}
+                  height={936}
                   loading="lazy"
-                  className="absolute -top-[136px] right-4 h-36 w-auto md:-top-16 md:right-6 md:h-[calc(100%+64px)] lg:right-12"
+                  className="absolute -top-[136px] right-4 h-44 w-auto md:bottom-6 md:right-6 md:top-auto md:h-auto md:w-[50%] lg:bottom-8 lg:right-12 lg:w-[52%]"
                 />
               </section>
             )}

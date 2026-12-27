@@ -1,13 +1,14 @@
 'use client';
 
-import { Crown } from 'lucide-react';
+import ClubPrice from '@/components/club/ClubPrice';
+import ClubSeal from '@/components/club/ClubSeal';
 import { formatPaise } from '@/lib/format';
 import { useIsMember } from '@/lib/store/cart-context';
 
 // Displays the price from integer paise (STORE_CONTRACT §0.1). Display-only — never a
 // money source.
-//   Club member:     crown + member price, regular price struck through.
-//   Everyone else:   the price, with "₹X for members" underneath.
+//   Club member:     Club seal + member price, regular price struck through.
+//   Everyone else:   the price, with the Club price tag underneath.
 export default function Price({
   pricePaise,
   compareAtPaise,
@@ -32,7 +33,8 @@ export default function Price({
     return (
       <span className={row}>
         <span className={`tnum inline-flex items-center gap-1 font-semibold text-ink ${priceClass}`}>
-          <Crown className="h-4 w-4 text-yellow-ink" strokeWidth={2} aria-label="Club member price" />
+          <ClubSeal className="h-7 w-7" />
+          <span className="sr-only">Club price </span>
           {formatPaise(memberPaise)}
         </span>
         <span className="tnum text-sm text-ink-faint line-through">
@@ -57,9 +59,8 @@ export default function Price({
         </>
       )}
       {hasMember && (
-        <span className="tnum flex w-full items-center gap-1 text-xs font-semibold text-yellow-ink">
-          <Crown className="h-3 w-3" strokeWidth={2} aria-hidden="true" />
-          {formatPaise(memberPaise)} for members
+        <span className="mt-1 flex w-full">
+          <ClubPrice paise={memberPaise} size={size === 'lg' ? 'lg' : 'sm'} />
         </span>
       )}
     </span>

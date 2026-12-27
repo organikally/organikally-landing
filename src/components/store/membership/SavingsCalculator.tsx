@@ -23,7 +23,7 @@ export default function SavingsCalculator({
   return (
     <section
       aria-labelledby="worth-it"
-      className="grid grid-cols-1 gap-y-6 rounded-card bg-market-maida p-6 md:p-10 lg:grid-cols-[7fr_5fr] lg:gap-x-12 lg:rounded-[40px] lg:p-12"
+      className="grid grid-cols-1 gap-y-6 rounded-card bg-white p-6 md:p-10 lg:grid-cols-[7fr_5fr] lg:gap-x-12 lg:rounded-[40px] lg:p-12"
     >
       <h2 id="worth-it" className="text-head lg:col-start-2 lg:self-end">
         Is it worth it for you?
@@ -37,7 +37,7 @@ export default function SavingsCalculator({
           </div>
           <div>
             <dt className="text-copy">You save</dt>
-            <dd className="text-title font-semibold text-forest">{whole(year.totalPaise)}</dd>
+            <dd className="text-title font-semibold text-market-rajma">{whole(year.totalPaise)}</dd>
             {year.deliveryPaise > 0 && (
               <dd className="text-note text-ink-muted">
                 {whole(year.deliveryPaise)} of it on delivery
@@ -64,12 +64,12 @@ export default function SavingsCalculator({
           value={order}
           onChange={(e) => setOrder(Number(e.target.value))}
           aria-valuetext={`${rupees(order * 100)} a month`}
-          className="mt-2 h-10 w-full cursor-pointer accent-forest"
+          className="mt-2 h-10 w-full cursor-pointer accent-market-rajma"
         />
         <p
           aria-live="polite"
           className={`tnum mt-6 rounded-2xl p-4 text-lead font-semibold !leading-7 md:p-6 md:text-title ${
-            ahead ? 'bg-forest text-paper' : 'bg-white text-ink'
+            ahead ? 'bg-market-rajma text-market-haldi' : 'bg-market-geru text-ink'
           }`}
         >
           {ahead

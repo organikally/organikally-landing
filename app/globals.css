@@ -199,6 +199,11 @@
   .market-ground {
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360' fill='none' stroke='%231E472B' stroke-opacity='.06' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M60 170C62 120 74 80 96 44M70 118c-14-4-22-14-22-28 14 4 21 13 22 28Zm3-6c12-6 24-4 34 5-13 6-25 4-34-5Zm7-32c-13-5-20-15-19-29 13 5 20 15 19 29Zm4-6c12-5 23-3 33 6-12 5-24 4-33-6ZM250 330c4-52 20-92 48-124M262 278c-14-5-21-15-20-29 13 5 20 15 20 29Zm4-6c13-5 24-3 33 7-12 5-24 3-33-7Zm10-32c-12-6-18-16-16-30 12 6 18 16 16 30Zm5-5c13-4 24-1 32 9-13 4-24 1-32-9Z'/%3E%3Ccircle cx='230' cy='70' r='26'/%3E%3Cpath d='M204 70a26 9 0 0 0 52 0M110 270h70a35 32 0 0 1-70 0ZM122 262c4-10 12-10 16 0 4-14 14-14 18 0 3-8 9-8 12 0'/%3E%3C/svg%3E");
   }
+  /* The Club's page: warm linen with wheat drawn in its maroon. */
+  .club-ground {
+    background-color: #faeee3;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360' fill='none' stroke='%236E2B25' stroke-opacity='.07' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M60 170C62 120 74 80 96 44M70 118c-14-4-22-14-22-28 14 4 21 13 22 28Zm3-6c12-6 24-4 34 5-13 6-25 4-34-5Zm7-32c-13-5-20-15-19-29 13 5 20 15 19 29Zm4-6c12-5 23-3 33 6-12 5-24 4-33-6ZM250 330c4-52 20-92 48-124M262 278c-14-5-21-15-20-29 13 5 20 15 20 29Zm4-6c13-5 24-3 33 7-12 5-24 3-33-7Zm10-32c-12-6-18-16-16-30 12 6 18 16 16 30Zm5-5c13-4 24-1 32 9-13 4-24 1-32-9Z'/%3E%3C/svg%3E");
+  }
   /* The painted chai stall. --u is one pixel of the painting, so everything on it scales
      together. The tall stall first, then the wide one for computers. */
   .stall {

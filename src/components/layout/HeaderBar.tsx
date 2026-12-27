@@ -2,6 +2,7 @@
 
 import { Suspense, useContext, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import ClubSeal from '@/components/club/ClubSeal';
 import { usePathname } from 'next/navigation';
 import { ChevronRight, Menu, Search, ShoppingBag, User, X } from 'lucide-react';
 import { nav } from '@/lib/site';
@@ -11,6 +12,8 @@ import StoreProviders from '@/components/store/StoreProviders';
 import StoreSearch from '@/components/store/StoreSearch';
 import Wordmark from '@/components/ui/Wordmark';
 import type { StoreCategory } from '@/lib/store/types';
+
+const CLUB = '/store/membership/';
 
 export type Department = { label: string; href: string; thumb: string; count?: number };
 type Props = {
@@ -89,7 +92,7 @@ function Bar({ departments, categories, notes }: Props) {
   return (
     <>
       {notes.length > 0 && (
-        <div className="overflow-hidden bg-forest text-paper">
+        <div className={`overflow-hidden text-paper ${inClub ? 'bg-market-rajma' : 'bg-forest'}`}>
           <div className="market-ticker flex w-max py-1.5">
             {[0, 1].map((copy) => (
               <ul key={copy} aria-hidden={copy === 1} className="flex shrink-0">
@@ -195,8 +198,13 @@ function Bar({ departments, categories, notes }: Props) {
                 key={item.href}
                 href={item.href}
                 aria-current={pathname.startsWith(item.href) ? 'page' : undefined}
-                className={pill(pathname.startsWith(item.href))}
+                className={
+                  item.href === CLUB
+                    ? `flex h-10 items-center gap-2 rounded-full pl-1.5 pr-5 text-copy font-semibold transition-colors ${inClub ? 'bg-market-rajma text-paper' : 'bg-market-geru text-market-rajma hover:bg-market-rajma hover:text-paper'}`
+                    : pill(pathname.startsWith(item.href))
+                }
               >
+                {item.href === CLUB && <ClubSeal className="h-7 w-7" />}
                 {item.label}
               </Link>
             ))}
@@ -308,8 +316,9 @@ function PhoneMenu({
           <Link
             key={item.href}
             href={item.href}
-            className="flex h-14 items-center text-title text-ink"
+            className={`flex h-14 items-center gap-3 text-title ${item.href === CLUB ? 'text-market-rajma' : 'text-ink'}`}
           >
+            {item.href === CLUB && <ClubSeal className="h-9 w-9" />}
             {item.label}
           </Link>
         ))}

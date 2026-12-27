@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { Coins } from 'lucide-react';
+import ClubSeal from '@/components/club/ClubSeal';
 import { useCart, useIsMember } from '@/lib/store/cart-context';
 import AddToCartButton from './AddToCartButton';
 import QuantityStepper from './QuantityStepper';
@@ -83,14 +83,12 @@ export default function PdpBuyBox({ product }: { product: StorefrontProductDetai
       {/* Organikally Club member-benefit nudge (MEMBERSHIP_CONTRACT §7). */}
       <Link
         href="/store/membership/"
-        className="flex items-start gap-3 rounded-card border border-forest/15 bg-cream px-4 py-3 transition hover:border-forest/30"
+        className="flex items-start gap-3 items-center rounded-card bg-market-rajma p-4 text-paper transition hover:bg-[#54201b]"
       >
-        <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-yellow/20">
-          <Coins className="h-4 w-4 text-forest" strokeWidth={1.9} aria-hidden="true" />
-        </span>
+        <ClubSeal className="h-12 w-12 shrink-0" />
         <span className="text-sm">
-          <span className="font-semibold text-forest">Organikally Club</span>
-          <span className="text-ink-muted">
+          <span className="font-semibold text-market-haldi">Organikally Club</span>
+          <span>
             {' '}
             {isMember
               ? 'benefits are on: your member price applies, delivery is free and you earn coins faster.'

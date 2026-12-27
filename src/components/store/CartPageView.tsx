@@ -2,8 +2,10 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import ClubSeal from '@/components/club/ClubSeal';
+import { ClubLabel } from '@/components/club/ClubPrice';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, Crown, Trash2 } from 'lucide-react';
+import { ArrowLeft, Trash2 } from 'lucide-react';
 import { useCart } from '@/lib/store/cart-context';
 import { useAuth } from '@/lib/store/auth-context';
 import { expectedFee, useDeliveryTerms } from '@/lib/store/use-delivery';
@@ -201,7 +203,7 @@ export default function CartPageView({ picks }: { picks: StorefrontProduct[] }) 
               {rupees(subtotalPaise)}
             </SummaryRow>
             {saved > 0 && (
-              <SummaryRow label="Club savings" saving>
+              <SummaryRow label={<ClubLabel>Club savings</ClubLabel>} saving>
                 −{rupees(saved)}
               </SummaryRow>
             )}
@@ -236,12 +238,12 @@ export default function CartPageView({ picks }: { picks: StorefrontProduct[] }) 
           {!isMember && (
             <Link
               href="/store/membership/"
-              className="group mt-6 flex items-start gap-3 rounded-2xl bg-white p-4 text-note text-ink transition hover:bg-market-maida"
+              className="group mt-6 flex items-center gap-3 rounded-2xl bg-market-rajma p-4 text-note text-paper transition hover:bg-[#54201b]"
             >
-              <Crown className="mt-0.5 h-5 w-5 shrink-0 text-yellow-ink" strokeWidth={1.8} aria-hidden="true" />
+              <ClubSeal className="h-12 w-12 shrink-0" />
               <span>
                 {memberSavingsPaise > 0 ? `Club members save ${rupees(memberSavingsPaise)} on this cart and get free delivery. ` : 'Club members get free delivery on every order. '}
-                <span className="font-semibold text-yellow-ink underline underline-offset-2">See the Club</span>
+                <span className="font-semibold text-market-haldi underline underline-offset-2">See the Club</span>
               </span>
             </Link>
           )}

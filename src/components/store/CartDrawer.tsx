@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import Link from 'next/link';
+import ClubSeal from '@/components/club/ClubSeal';
 import { useRouter } from 'next/navigation';
 import { X, Trash2 } from 'lucide-react';
 import { useCart } from '@/lib/store/cart-context';
@@ -168,7 +169,8 @@ export default function CartDrawer() {
                 </span>
               </div>
               {memberSavingsPaise > 0 && (
-                <p className="tnum mt-1 text-note text-yellow-ink">
+                <p className="tnum mt-3 flex items-center gap-2 rounded-full bg-market-rajma p-1 pr-4 text-note text-paper">
+                  <ClubSeal className="h-7 w-7 shrink-0" />
                   {isMember
                     ? `You save ${rupees(memberSavingsPaise)} as a Club member.`
                     : `Club members save ${rupees(memberSavingsPaise)} on this cart.`}

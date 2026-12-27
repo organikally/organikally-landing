@@ -5,34 +5,34 @@ import styles from './club.module.css';
 export default function ClubYear({ plan }: { plan: MembershipPlan }) {
   const stops = [
     {
-      img: 'club/door.webp',
-      w: 416,
-      h: 482,
+      img: 'club/bell.webp',
+      w: 440,
+      h: 440,
       when: 'Day 1',
       what: `${plan.welcome_coins} coins, just for joining`,
     },
     {
-      img: 'art-basket.webp',
-      w: 480,
-      h: 720,
+      img: 'club/flying.webp',
+      w: 440,
+      h: 440,
       when: 'All year',
       what: 'Lower prices and free delivery on every order',
     },
     ...(plan.birthday_coins
       ? [
           {
-            img: 'club/mithai.webp',
+            img: 'club/laddoo.webp',
             w: 440,
-            h: 405,
+            h: 440,
             when: 'Your birthday',
             what: `${plan.birthday_coins} coins from us`,
           },
         ]
       : []),
     {
-      img: 'club/calendar.webp',
-      w: 358,
-      h: 458,
+      img: 'club/wave.webp',
+      w: 440,
+      h: 440,
       when: `Day ${plan.duration_days}`,
       what: 'It ends by itself. Nothing more is charged',
     },
@@ -64,9 +64,9 @@ export default function ClubYear({ plan }: { plan: MembershipPlan }) {
               className="relative flex h-full items-center justify-center md:my-6 md:h-6"
             >
               {i < stops.length - 1 && (
-                <span className="absolute left-1/2 top-1/2 h-[calc(100%+2rem)] -translate-x-1/2 border-l-[3px] border-dotted border-forest/50 md:h-auto md:w-[calc(100%+1.5rem)] md:translate-x-0 md:border-l-0 md:border-t-[3px]" />
+                <span className="absolute left-1/2 top-1/2 h-[calc(100%+2rem)] -translate-x-1/2 border-l-[3px] border-dotted border-market-rajma/40 md:h-auto md:w-[calc(100%+1.5rem)] md:translate-x-0 md:border-l-0 md:border-t-[3px]" />
               )}
-              <span className="relative h-6 w-6 rounded-full border-[6px] border-forest bg-yellow" />
+              <span className="relative h-6 w-6 rounded-full border-[6px] border-market-rajma bg-market-haldi" />
             </span>
             <span>
               <span className="tnum block text-title font-semibold text-ink">{s.when}</span>

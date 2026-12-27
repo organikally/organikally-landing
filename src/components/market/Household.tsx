@@ -16,6 +16,7 @@ import {
   type People,
 } from './bag';
 import { rupees } from './money';
+import ClubPrice from '@/components/club/ClubPrice';
 
 /** Say how many eat at home: the table is laid for them, and the bag beside it fills to match. */
 export default function Household({ products }: { products: Record<string, StorefrontProduct> }) {
@@ -151,7 +152,9 @@ export default function Household({ products }: { products: Record<string, Store
               {rupees(total)}
             </span>
             {club < total && (
-              <span className="tnum block text-note text-ink">{rupees(club)} with the Club</span>
+              <span className="mt-1 block">
+                <ClubPrice paise={club} />
+              </span>
             )}
           </p>
           <button

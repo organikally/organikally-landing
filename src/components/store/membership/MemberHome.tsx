@@ -7,9 +7,11 @@ import { storeApi } from '@/lib/store/client';
 import type { CoinReason, MembershipView, WalletView } from '@/lib/store/types';
 import { formatDate } from '@/lib/format';
 import { rupees } from '@/components/market/money';
+import ClubCard from '@/components/club/ClubCard';
+import { useAuth } from '@/lib/store/auth-context';
 import AccountShell from '@/components/store/account/AccountShell';
-import { BTN_PRIMARY, BTN_SECONDARY, CARD } from '@/components/store/ui/styles';
-import ClubTiles from './ClubTiles';
+import { BTN_CLUB, BTN_SECONDARY, CARD } from '@/components/store/ui/styles';
+import ClubScene from './ClubScene';
 import JoinClubButton from './JoinClubButton';
 
 const REASONS: Record<CoinReason, string> = {
@@ -25,14 +27,14 @@ const REASONS: Record<CoinReason, string> = {
 
 /** A small picture for each kind of coin, so the list can be read at a glance. */
 const PICTURES: Record<CoinReason, string> = {
-  earn: 'club/bag.webp',
+  earn: 'club/coin.webp',
   redeem: 'art-crate.webp',
-  redeem_release: 'club/pouch.webp',
-  welcome_bonus: 'club/door.webp',
-  admin_adjust: 'club/pouch.webp',
-  refund_reversal: 'club/pouch.webp',
-  renewal_bonus: 'club/calendar.webp',
-  birthday_bonus: 'club/mithai.webp',
+  redeem_release: 'club/coin.webp',
+  welcome_bonus: 'club/bell.webp',
+  admin_adjust: 'club/dabba.webp',
+  refund_reversal: 'club/dabba.webp',
+  renewal_bonus: 'club/wave.webp',
+  birthday_bonus: 'club/laddoo.webp',
 };
 
 /** What a member comes here for: is it still running, how many coins, and where they came from. */
@@ -46,6 +48,7 @@ export default function MemberHome({
   questions: ReactNode;
 }) {
   const { plan, membership: m } = view;
+  const { customer } = useAuth();
   const [wallet, setWallet] = useState<WalletView | null>(null);
   const coins = wallet?.balance_coins ?? view.wallet?.balance_coins ?? 0;
   const saved = view.savings?.member_discount_paise ?? 0;
@@ -72,7 +75,7 @@ export default function MemberHome({
     <AccountShell
       title="Organikally Club"
       action={
-        <Link href="/store/" className={BTN_PRIMARY}>
+        <Link href="/store/" className={BTN_CLUB}>
           Shop at Club prices
         </Link>
       }
@@ -80,59 +83,57 @@ export default function MemberHome({
       <div className="space-y-6">
         <section
           aria-labelledby="your-year"
-          className="relative rounded-card bg-forest p-6 text-paper md:p-8 xl:pr-72"
+          className="grid grid-cols-1 gap-8 rounded-[32px] bg-white p-6 xl:grid-cols-2 xl:p-8"
         >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/media/home2/club-coins.webp"
-            alt=""
-            width={640}
-            height={640}
-            className="mb-4 h-auto w-32 xl:absolute xl:bottom-6 xl:right-8 xl:mb-0 xl:w-56"
-          />
-          <h2 id="your-year" className="text-title !text-paper">
-            You are a member
+          <h2 id="your-year" className="sr-only">
+            Your membership
           </h2>
-          <p className="mt-2 text-copy">
-            {m?.expires_at ? `Until ${formatDate(m.expires_at)}` : 'Your benefits are on'}
-            {m?.days_remaining != null &&
-              `, ${m.days_remaining} ${m.days_remaining === 1 ? 'day' : 'days'} left`}
-            .
-          </p>
-          {used != null && (
-            <div className="mt-6" aria-hidden="true">
-              <div className="h-3 overflow-hidden rounded-full bg-paper/20">
-                <div className="h-full rounded-full bg-yellow" style={{ width: `${used}%` }} />
+          <ClubCard
+            name={customer?.name || 'You are a member'}
+            note={m?.expires_at ? `Until ${formatDate(m.expires_at)}` : 'Your benefits are on'}
+          />
+          <div>
+            {used != null && (
+              <div>
+                <p className="tnum mb-3 text-title font-semibold text-ink">
+                  {m?.days_remaining} {m?.days_remaining === 1 ? 'day' : 'days'} left
+                </p>
+                <div className="h-3 overflow-hidden rounded-full bg-market-geru" aria-hidden="true">
+                  <div
+                    className="h-full rounded-full bg-market-rajma"
+                    style={{ width: `${used}%` }}
+                  />
+                </div>
+                <div className="mt-2 flex justify-between text-note" aria-hidden="true">
+                  <span>Joined</span>
+                  <span>{m?.expires_at && formatDate(m.expires_at)}</span>
+                </div>
               </div>
-              <div className="mt-2 flex justify-between text-note">
-                <span>Joined</span>
-                <span>{m?.expires_at && formatDate(m.expires_at)}</span>
+            )}
+            <dl className="tnum mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2">
+              <div>
+                <dt className="text-copy">Coins to spend</dt>
+                <dd className="mt-1 text-[2.5rem] font-semibold leading-[3rem] text-market-rajma">
+                  {coins.toLocaleString('en-IN')}
+                </dd>
+                <dd className="text-note">
+                  Worth {rupees(coins * plan.coin_redeem_value_paise)}. Up to{' '}
+                  {plan.max_redeem_pct_of_order}% of an order can be paid with coins.
+                </dd>
               </div>
-            </div>
-          )}
-          <dl className="tnum mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2">
-            <div>
-              <dt className="text-copy">Coins to spend</dt>
-              <dd className="mt-1 text-[2.5rem] font-semibold leading-[3rem] text-yellow">
-                {coins.toLocaleString('en-IN')}
-              </dd>
-              <dd className="text-note">
-                Worth {rupees(coins * plan.coin_redeem_value_paise)}. Up to{' '}
-                {plan.max_redeem_pct_of_order}% of an order can be paid with coins.
-              </dd>
-            </div>
-            <div>
-              <dt className="text-copy">Saved on prices so far</dt>
-              <dd className="mt-1 text-[2.5rem] font-semibold leading-[3rem] text-yellow">
-                {rupees(saved)}
-              </dd>
-              <dd className="text-note">
-                {orders > 0
-                  ? `On ${orders} ${orders === 1 ? 'order' : 'orders'} with the Club.`
-                  : 'It starts with your next order.'}
-              </dd>
-            </div>
-          </dl>
+              <div>
+                <dt className="text-copy">Saved on prices so far</dt>
+                <dd className="mt-1 text-[2.5rem] font-semibold leading-[3rem] text-market-rajma">
+                  {rupees(saved)}
+                </dd>
+                <dd className="text-note">
+                  {orders > 0
+                    ? `On ${orders} ${orders === 1 ? 'order' : 'orders'} with the Club.`
+                    : 'It starts with your next order.'}
+                </dd>
+              </div>
+            </dl>
+          </div>
         </section>
 
         {wallet && wallet.ledger.length > 0 && (
@@ -148,12 +149,12 @@ export default function MemberHome({
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src={`/media/home2/${PICTURES[e.reason] ?? 'club/pouch.webp'}`}
+                    src={`/media/home2/${PICTURES[e.reason] ?? 'club/dabba.webp'}`}
                     alt=""
                     width={112}
                     height={112}
                     loading="lazy"
-                    className="h-14 w-14 shrink-0 object-contain"
+                    className="h-16 w-16 shrink-0 object-contain"
                   />
                   <span className="min-w-0 flex-1">
                     <span className="block text-copy font-semibold text-ink">
@@ -162,7 +163,7 @@ export default function MemberHome({
                     <span className="block text-note text-ink-muted">{formatDate(e.at)}</span>
                   </span>
                   <span
-                    className={`shrink-0 text-lead font-semibold ${e.delta_coins > 0 ? 'text-forest' : 'text-ink'}`}
+                    className={`shrink-0 text-lead font-semibold ${e.delta_coins > 0 ? 'text-market-rajma' : 'text-ink'}`}
                   >
                     {e.delta_coins > 0 ? '+' : '−'}
                     {Math.abs(e.delta_coins).toLocaleString('en-IN')}
@@ -174,7 +175,7 @@ export default function MemberHome({
         )}
 
         <section aria-label="Your benefits">
-          <ClubTiles plan={plan} compact />
+          <ClubScene plan={plan} compact />
         </section>
 
         <section aria-labelledby="club-includes" className={CARD}>
@@ -185,7 +186,7 @@ export default function MemberHome({
             {plan.benefits.map((b) => (
               <li key={b} className="flex gap-3 text-copy text-ink">
                 <Check
-                  className="mt-0.5 h-5 w-5 shrink-0 text-forest"
+                  className="mt-0.5 h-5 w-5 shrink-0 text-market-rajma"
                   strokeWidth={2.2}
                   aria-hidden="true"
                 />

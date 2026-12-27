@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { ClubLabel } from '@/components/club/ClubPrice';
 import { Loader2, Lock, CheckCircle2, AlertCircle, ArrowLeft } from 'lucide-react';
 import { useCart } from '@/lib/store/cart-context';
 import { useAuth } from '@/lib/store/auth-context';
@@ -808,7 +809,7 @@ export default function CheckoutView({ policy }: { policy: PolicyNumbers }) {
               {rupees(shown ? shown.subtotal_paise : subtotalPaise)}
             </SummaryRow>
             {shown && shown.member_discount_paise > 0 && (
-              <SummaryRow label="Club savings" saving>
+              <SummaryRow label={<ClubLabel>Club savings</ClubLabel>} saving>
                 −{rupees(shown.member_discount_paise)}
               </SummaryRow>
             )}

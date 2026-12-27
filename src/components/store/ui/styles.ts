@@ -5,6 +5,11 @@ export const FIELD =
 export const LABEL = 'mb-2 block text-note font-semibold text-ink';
 export const BTN_PRIMARY =
   'inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-yellow px-8 py-2.5 text-center text-copy font-semibold text-ink transition hover:bg-yellow-deep active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50';
+/** The Club's button on a light ground, and on its maroon. */
+export const BTN_CLUB =
+  'inline-flex min-h-14 items-center justify-center gap-2 rounded-full bg-market-rajma px-8 py-2.5 text-center text-copy font-semibold text-paper transition hover:bg-[#54201b] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50';
+export const BTN_CLUB_GOLD =
+  'inline-flex min-h-14 items-center justify-center gap-2 rounded-full bg-market-haldi px-8 py-2.5 text-center text-copy font-semibold text-ink transition hover:bg-paper active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50';
 export const BTN_SECONDARY =
   'inline-flex min-h-10 items-center justify-center gap-2 rounded-full border border-ink/20 px-5 py-1.5 text-center text-note font-semibold text-ink transition hover:bg-surface disabled:cursor-not-allowed disabled:opacity-50';
 export const BTN_DANGER =

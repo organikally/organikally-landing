@@ -7,6 +7,7 @@ import { useCart } from '@/lib/store/cart-context';
 import type { StorefrontProduct } from '@/lib/store/types';
 import { nameOf, photoOf } from './data';
 import { rupees } from './money';
+import ClubPrice from '@/components/club/ClubPrice';
 
 /** One product: big kitchen photo, the Add button on its corner, then size, name and price. */
 export default function Tile({
@@ -107,7 +108,9 @@ export default function Tile({
           )}
         </p>
         {p.member_price_paise != null && p.member_price_paise < p.price_paise && (
-          <p className="tnum text-note">{rupees(p.member_price_paise)} with the Club</p>
+          <p className="mt-1">
+            <ClubPrice paise={p.member_price_paise} />
+          </p>
         )}
         {refusal && (
           <p role="alert" className="mt-1 text-note font-medium text-red-800">
