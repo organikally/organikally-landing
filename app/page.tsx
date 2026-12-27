@@ -1,12 +1,12 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { BadgeCheck, IndianRupee, Truck } from 'lucide-react';
 import JsonLd from '@/components/seo/JsonLd';
 import SiteHeader from '@/components/layout/SiteHeader';
 import SiteFooter from '@/components/layout/SiteFooter';
 import StoreProviders from '@/components/store/StoreProviders';
 import Banners from '@/components/market/Banners';
 import MealTabs from '@/components/market/MealTabs';
+import Household from '@/components/market/Household';
 import KhudDekho from '@/components/market/KhudDekho';
 import SnackStall from '@/components/market/SnackStall';
 import SeeAll from '@/components/market/SeeAll';
@@ -30,7 +30,7 @@ import { categoryHref, categorySlug } from '@/lib/store/categories';
 import type { StorefrontProduct } from '@/lib/store/types';
 
 // The homepage is the front of the shop. Products come first: departments, four packs, what to
-// cook, then the snack jars. The khud dekho stories, recipes and the Club follow. ISR: tagged fetches revalidate on catalog publish.
+// cook, the snack jars, then a bag for the household. The khud dekho stories, recipes and the Club follow. ISR: tagged fetches revalidate on catalog publish.
 export const revalidate = 300;
 
 // Home inherits the root layout's default title/OG; it only needs its own
@@ -150,6 +150,7 @@ export default async function Home() {
           <div className="mx-auto mt-16 grid max-w-[1296px] grid-cols-1 gap-16 px-4 lg:mt-24 lg:gap-24 lg:px-6">
             <MealTabs products={products} />
             <SnackStall products={products} />
+            <Household products={products} />
           </div>
 
           <div className="mt-20 lg:mt-28">
@@ -167,76 +168,75 @@ export default async function Home() {
               </div>
             )}
 
-            <section aria-labelledby="facts" className="pt-16 lg:pt-24">
-              <h2 id="facts" className="text-center text-title">
-                Before you order
-              </h2>
-              <ul className="mt-6 grid gap-4 md:mt-8 md:grid-cols-3 md:gap-6 lg:px-24">
-                {[
-                  {
-                    Icon: BadgeCheck,
-                    name: 'Licensed food seller',
-                    text: licenceLine(legal, site.fssaiLicence),
-                  },
-                  {
-                    Icon: Truck,
-                    name: 'Simple delivery',
-                    text:
-                      free && flat
-                        ? `Free over ${free}. Flat ${flat} below that.`
-                        : 'Delivery cost is shown before you pay.',
-                  },
-                  {
-                    Icon: IndianRupee,
-                    name: 'Safe payment',
-                    text: 'Paid through Razorpay checkout.',
-                  },
-                ].map(({ Icon, name, text }) => (
-                  <li key={name} className="market-pennant">
-                    <Icon
-                      className="h-10 w-10 shrink-0 text-forest md:mx-auto"
-                      strokeWidth={1.5}
-                      aria-hidden="true"
-                    />
-                    <div className="md:mt-3">
-                      <p className="text-copy font-semibold text-ink">{name}</p>
-                      <p className="text-copy text-ink">{text}</p>
+            <section
+              aria-labelledby="facts"
+              className="relative mt-16 overflow-hidden rounded-[32px] bg-[#F6DDB9] lg:mt-24 lg:rounded-[40px]"
+            >
+              {/* The wall on the photo's left is plain, so the words sit on it. */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/media/home2/doorstep.webp"
+                alt="A delivery box on the doormat of a home, beside a green door and a tulsi plant"
+                width={1536}
+                height={1024}
+                loading="lazy"
+                className="aspect-[4/3] w-full object-cover object-right md:aspect-[2/1] md:object-[100%_80%] lg:aspect-[9/4] lg:object-[100%_84%]"
+              />
+              <div className="p-6 md:absolute md:inset-y-0 md:left-0 md:flex md:w-1/2 md:flex-col md:justify-center md:p-8 lg:pl-16">
+                <h2 id="facts" className="text-title lg:text-head">
+                  Before you order
+                </h2>
+                <dl className="mt-6 grid gap-4 lg:mt-8 lg:gap-6">
+                  {[
+                    free && flat
+                      ? [`Free delivery over ${free}`, `Below that it is ${flat}, wherever we deliver.`]
+                      : ['Delivery', 'The cost is shown before you pay.'],
+                    ['Pay your way', 'UPI, card or netbanking, through Razorpay.'],
+                    ['Licensed food seller', licenceLine(legal, site.fssaiLicence)],
+                  ].map(([name, text]) => (
+                    <div key={name}>
+                      <dt className="text-lead font-semibold text-ink">{name}</dt>
+                      <dd className="tnum text-copy text-ink">{text}</dd>
                     </div>
-                  </li>
-                ))}
-              </ul>
+                  ))}
+                </dl>
+              </div>
             </section>
 
-            <section aria-labelledby="journal" className="py-16 lg:py-24">
-              <div className="flex items-center justify-between">
-                <h2 id="journal" className="text-title">
+            <section aria-labelledby="journal" className="py-16 lg:px-12 lg:py-24">
+              <div className="flex items-end justify-between gap-4">
+                <h2 id="journal" className="text-title lg:text-head">
                   From the journal
                 </h2>
                 <SeeAll href="/journal/" />
               </div>
-              <ul className="mt-6 grid gap-6 md:grid-cols-3">
-                {articles.map((a) => (
-                  <li key={a.slug}>
+              <ul className="mt-8 grid gap-x-8 gap-y-8 lg:mt-12 lg:grid-cols-[7fr_5fr]">
+                {articles.map((a, i) => (
+                  <li key={a.slug} className={i === 0 ? 'lg:row-span-2' : ''}>
                     <Link
                       href={`/journal/${a.slug}/`}
-                      className="group flex h-full gap-4 rounded-[24px] bg-white p-4 md:block"
+                      className={`group ${i === 0 ? 'block' : 'flex items-center gap-4 lg:gap-6'}`}
                     >
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={`/media/${a.cover}.webp`}
-                        alt=""
-                        width={720}
-                        height={400}
-                        loading="lazy"
-                        className="h-24 w-24 shrink-0 rounded-2xl object-cover md:aspect-[2/1] md:h-auto md:w-full"
-                      />
-                      <span className="block md:mt-4">
-                        <span className="block text-copy font-semibold text-forest underline-offset-4 group-hover:underline">
+                      <span
+                        className={`block shrink-0 overflow-hidden rounded-[20px] ${i === 0 ? '' : 'w-32 md:w-60 lg:w-56'}`}
+                      >
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={`/media/home2/journal/${a.slug}.webp`}
+                          alt=""
+                          width={1448}
+                          height={1086}
+                          loading="lazy"
+                          className={`w-full object-cover transition-transform duration-500 ease-brand group-hover:scale-[1.04] ${i === 0 ? 'aspect-[3/2]' : 'aspect-square'}`}
+                        />
+                      </span>
+                      <span className={`block ${i === 0 ? 'mt-4' : ''}`}>
+                        <span
+                          className={`block font-semibold text-ink underline-offset-4 group-hover:underline ${i === 0 ? 'text-lead' : 'text-copy lg:text-lead'}`}
+                        >
                           {a.title}
                         </span>
-                        <span className="mt-1 hidden text-note text-ink-muted md:line-clamp-2">
-                          {a.excerpt}
-                        </span>
+                        <span className="mt-1 block text-copy text-ink-muted">{a.readingMinutes} minute read</span>
                       </span>
                     </Link>
                   </li>

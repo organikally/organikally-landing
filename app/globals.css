@@ -512,26 +512,6 @@
     left: 100%;
     background: radial-gradient(circle at 100% 0, transparent 24px, #e3bc62 24.5px);
   }
-  .market-pennant {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    border-left: 8px solid rgb(var(--forest));
-    border-radius: 0 20px 20px 0;
-    background: #fff;
-    padding: 16px;
-  }
-  @media (min-width: 768px) {
-    .market-pennant {
-      display: block;
-      border-left: 0;
-      border-top: 8px solid rgb(var(--forest));
-      border-radius: 0;
-      padding: 24px 24px 56px;
-      text-align: center;
-      clip-path: polygon(0 0, 100% 0, 100% calc(100% - 32px), 50% 100%, 0 calc(100% - 32px));
-    }
-  }
   @media (min-width: 1024px) {
     /* Spiral binding between the notebook's cover and its page. */
     .market-page::before {
