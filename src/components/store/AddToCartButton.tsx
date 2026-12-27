@@ -42,7 +42,7 @@ export default function AddToCartButton({
     return (
       <Link
         href="/store/membership/"
-        className={`inline-flex items-center justify-center gap-2 min-h-12 rounded-full bg-forest px-6 text-copy font-semibold text-paper ${className}`}
+        className={`inline-flex items-center justify-center gap-2 rounded-full border border-forest bg-cream px-5 py-2.5 text-sm font-semibold text-forest ${className}`}
       >
         <Lock className="h-4 w-4" strokeWidth={1.9} aria-hidden="true" />
         Join the Club to buy
@@ -80,7 +80,7 @@ export default function AddToCartButton({
   const styles =
     variant === 'compact'
       ? 'border border-ink/15 bg-paper px-4 py-2 text-sm text-ink hover:border-ink/35 hover:bg-surface'
-      : 'h-14 whitespace-nowrap bg-forest px-6 text-copy text-paper hover:bg-forest-deep';
+      : 'bg-yellow px-6 py-3 text-[0.95rem] text-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.5),0_10px_24px_-14px_rgba(206,150,10,0.7)] hover:-translate-y-[2px] hover:bg-yellow-deep';
 
   return (
     <>

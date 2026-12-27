@@ -160,9 +160,6 @@ const photos = new Set([
 export const photoOf = (slug: string, fallback: string) =>
   photos.has(slug) ? `/media/home2/cards/${slug}.webp` : ours(fallback);
 
-/** True when the pictures show the real printed pack, not a plain stand-in. */
-export const hasRealPack = (slug: string) => photos.has(slug);
-
 /** Our own product pictures arrive with the live address in front. Read them from this site. */
 export const ours = (src: string) => src.replace(/^https:\/\/(www\.)?organikaly\.com(?=\/media\/)/, '');
 

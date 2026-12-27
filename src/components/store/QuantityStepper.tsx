@@ -17,7 +17,7 @@ export default function QuantityStepper({
   min?: number;
   max?: number | null;
   disabled?: boolean;
-  size?: 'sm' | 'md' | 'lg';
+  size?: 'sm' | 'md';
 }) {
   const cap = max ?? Infinity;
   const dec = () => onChange(Math.max(min, value - 1));
@@ -25,9 +25,7 @@ export default function QuantityStepper({
   const btn =
     size === 'sm'
       ? 'h-8 w-8'
-      : size === 'lg'
-        ? 'h-14 w-12'
-        : 'h-10 w-10';
+      : 'h-10 w-10';
   const iconCls = size === 'sm' ? 'h-3.5 w-3.5' : 'h-4 w-4';
 
   return (

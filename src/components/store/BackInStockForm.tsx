@@ -31,7 +31,7 @@ export default function BackInStockForm({
 
   if (state === 'done') {
     return (
-      <p className="flex items-center gap-2 text-copy text-ink">
+      <p className="flex items-center gap-2 rounded-chip bg-surface px-3 py-2 text-sm text-ink-muted">
         <Check className="h-4 w-4 text-yellow-deep" /> We&apos;ll email you when it&apos;s back.
       </p>
     );
@@ -42,7 +42,7 @@ export default function BackInStockForm({
       <label htmlFor={`bis-${productId}`} className="sr-only">
         Email for back-in-stock alert
       </label>
-      <div className={compact ? 'flex gap-2' : 'flex flex-wrap gap-2'}>
+      <div className="flex gap-2">
         <input
           id={`bis-${productId}`}
           type="email"
@@ -50,12 +50,12 @@ export default function BackInStockForm({
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           placeholder="Email me when back"
-          className={`min-w-0 flex-1 rounded-full bg-white px-4 text-ink placeholder:text-ink-muted ${compact ? 'border border-line py-2 text-sm' : 'h-12 basis-52 text-copy'}`}
+          className="min-w-0 flex-1 rounded-full border border-line bg-paper px-4 py-2 text-sm text-ink outline-none transition focus:border-yellow-deep"
         />
         <button
           type="submit"
           disabled={state === 'sending'}
-          className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-4 font-semibold text-paper transition disabled:opacity-60 ${compact ? 'bg-ink py-2 text-sm hover:bg-ink/90' : 'h-12 grow justify-center bg-forest text-copy hover:bg-forest-deep'}`}
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-ink px-4 py-2 text-sm font-semibold text-paper transition hover:bg-ink/90 disabled:opacity-60"
         >
           <BellRing className="h-4 w-4" />
           {compact ? 'Notify' : 'Notify me'}

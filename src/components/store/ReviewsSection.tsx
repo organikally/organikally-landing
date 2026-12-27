@@ -12,7 +12,13 @@ import type { ReviewsPage, ReviewItem } from '@/lib/store/types';
 // PDP reviews — summary, histogram, the list (load-more), and a write-a-review
 // form for signed-in customers. New reviews go to moderation; the section is
 // honest about that instead of pretending they appear instantly.
-export default function ReviewsSection({ slug, initial }: { slug: string; initial: ReviewsPage }) {
+export default function ReviewsSection({
+  slug,
+  initial,
+}: {
+  slug: string;
+  initial: ReviewsPage;
+}) {
   const { isAuthed, ready } = useAuth();
   const [items, setItems] = useState<ReviewItem[]>(initial.items);
   const [page, setPage] = useState(initial.page || 1);
@@ -50,7 +56,7 @@ export default function ReviewsSection({ slug, initial }: { slug: string; initia
       return;
     }
     if (body.trim().length < 10) {
-      setError('Tell us a little more, at least 10 characters.');
+      setError('Tell us a little more — at least 10 characters.');
       return;
     }
     setSubmitting(true);
@@ -75,26 +81,14 @@ export default function ReviewsSection({ slug, initial }: { slug: string; initia
   });
 
   return (
-    <section
-      id="reviews"
-      className="mt-8 scroll-mt-28 rounded-[24px] bg-white p-6 lg:mt-10 lg:rounded-[32px] lg:p-12"
-      aria-label="Customer reviews"
-    >
-      <h2 className="text-title">
-        {summary.count > 0 ? 'What other kitchens say' : 'No reviews yet'}
-      </h2>
+    <section id="reviews" className="mt-16 scroll-mt-28 border-t border-line pt-10" aria-label="Customer reviews">
+      <h2 className="t-subtitle font-semibold text-ink">Ratings &amp; reviews</h2>
 
-      <div
-        className={
-          summary.count > 0
-            ? 'mt-6 grid gap-8 md:grid-cols-[minmax(0,20rem)_1fr] md:gap-12'
-            : 'mt-2'
-        }
-      >
+      <div className="mt-6 grid gap-10 md:grid-cols-[minmax(0,20rem)_1fr] md:gap-14">
         {/* Summary + form */}
         <div>
           {summary.count > 0 ? (
-            <div className="rounded-[20px] bg-market-maida p-6">
+            <div className="rounded-card border border-line bg-surface p-6">
               <div className="flex items-end gap-3">
                 <span className="tnum font-display text-5xl leading-none text-ink">
                   {(summary.average ?? 0).toFixed(1)}
@@ -112,10 +106,7 @@ export default function ReviewsSection({ slug, initial }: { slug: string; initia
                     <span className="tnum w-3 text-ink-muted">{star}</span>
                     <Star className="h-3.5 w-3.5 fill-yellow text-yellow" />
                     <span className="h-2 flex-1 overflow-hidden rounded-full bg-line">
-                      <span
-                        className="block h-full rounded-full bg-yellow"
-                        style={{ width: `${pct}%` }}
-                      />
+                      <span className="block h-full rounded-full bg-yellow" style={{ width: `${pct}%` }} />
                     </span>
                     <span className="tnum w-6 text-right text-xs text-ink-faint">{n}</span>
                   </li>
@@ -123,10 +114,12 @@ export default function ReviewsSection({ slug, initial }: { slug: string; initia
               </ul>
             </div>
           ) : (
-            <p className="max-w-[560px] text-copy text-ink">
-              Cooked with this? Tell other kitchens how it went. Every review is from a customer and
-              is shown unedited.
-            </p>
+            <div className="rounded-card border border-line bg-surface p-6">
+              <p className="font-display text-xl text-ink">No reviews yet.</p>
+              <p className="mt-1.5 text-sm leading-relaxed text-ink-muted">
+                Cooked with this? Be the first to tell other kitchens how it went.
+              </p>
+            </div>
           )}
 
           {/* Write a review */}
@@ -134,28 +127,21 @@ export default function ReviewsSection({ slug, initial }: { slug: string; initia
             {!ready ? null : !isAuthed ? (
               <Link
                 href={`/store/login/?next=/store/${slug}/`}
-                className="inline-flex h-12 items-center rounded-full bg-market-pista px-6 text-copy font-semibold text-forest transition hover:bg-market-haldi hover:text-ink"
+                className="inline-flex items-center gap-2 rounded-full border border-ink/15 bg-paper px-5 py-2.5 text-sm font-semibold text-ink transition hover:border-ink/35 hover:bg-surface"
               >
                 Sign in to write a review
               </Link>
             ) : submitted ? (
-              <div className="rounded-[20px] bg-market-pista p-6">
-                <p className="font-semibold text-ink">Thanks, review received.</p>
+              <div className="rounded-card border-l-4 border-yellow bg-surface p-5">
+                <p className="font-semibold text-ink">Thanks — review received.</p>
                 <p className="mt-1 text-sm text-ink-muted">
                   It will appear here once it clears a quick moderation check.
                 </p>
               </div>
             ) : (
-              <form
-                onSubmit={onSubmit}
-                className="max-w-[560px] rounded-[20px] bg-market-ground p-6"
-              >
+              <form onSubmit={onSubmit} className="rounded-card border border-line bg-paper p-5">
                 <p className="font-semibold text-ink">Write a review</p>
-                <div
-                  className="mt-3 flex items-center gap-1"
-                  role="radiogroup"
-                  aria-label="Your rating"
-                >
+                <div className="mt-3 flex items-center gap-1" role="radiogroup" aria-label="Your rating">
                   {[1, 2, 3, 4, 5].map((star) => (
                     <button
                       key={star}
@@ -179,7 +165,7 @@ export default function ReviewsSection({ slug, initial }: { slug: string; initia
                     </button>
                   ))}
                 </div>
-                <label htmlFor="rv-title" className="mt-4 block text-note font-medium text-ink">
+                <label htmlFor="rv-title" className="mt-4 block text-xs font-medium text-ink-faint">
                   Title (optional)
                 </label>
                 <input
@@ -187,10 +173,10 @@ export default function ReviewsSection({ slug, initial }: { slug: string; initia
                   value={title}
                   maxLength={120}
                   onChange={(e) => setTitle(e.target.value)}
-                  className="mt-1 h-12 w-full rounded-xl bg-white px-4 text-copy text-ink"
+                  className="mt-1 w-full rounded-chip border border-line bg-paper px-3 py-2 text-sm text-ink outline-none focus:border-yellow-deep"
                   placeholder="Sums it up in a line"
                 />
-                <label htmlFor="rv-body" className="mt-3 block text-note font-medium text-ink">
+                <label htmlFor="rv-body" className="mt-3 block text-xs font-medium text-ink-faint">
                   Your review
                 </label>
                 <textarea
@@ -199,14 +185,14 @@ export default function ReviewsSection({ slug, initial }: { slug: string; initia
                   onChange={(e) => setBody(e.target.value)}
                   rows={4}
                   maxLength={2000}
-                  className="mt-1 w-full rounded-xl bg-white px-4 py-3 text-copy text-ink"
+                  className="mt-1 w-full rounded-chip border border-line bg-paper px-3 py-2 text-sm leading-relaxed text-ink outline-none focus:border-yellow-deep"
                   placeholder="How did you use it? How was the aroma, taste, packaging?"
                 />
                 {error && <p className="mt-2 text-sm font-medium text-red-700">{error}</p>}
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="mt-4 inline-flex h-12 items-center rounded-full bg-forest px-6 text-copy font-semibold text-paper transition hover:bg-forest-deep disabled:opacity-60"
+                  className="mt-4 inline-flex items-center gap-2 rounded-full bg-yellow px-6 py-2.5 text-sm font-semibold text-ink transition duration-300 ease-brand hover:bg-yellow-deep disabled:opacity-60"
                 >
                   {submitting ? 'Sending…' : 'Submit review'}
                 </button>
@@ -217,7 +203,11 @@ export default function ReviewsSection({ slug, initial }: { slug: string; initia
 
         {/* Review list */}
         <div>
-          {items.length > 0 && (
+          {items.length === 0 ? (
+            <p className="text-ink-muted">
+              Once customers review this product, their words appear here — unedited.
+            </p>
+          ) : (
             <ul className="space-y-7">
               {items.map((r) => (
                 <li key={r.id} className="border-b border-line pb-7 last:border-b-0">
