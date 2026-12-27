@@ -1,12 +1,15 @@
+import Link from 'next/link';
+import { madeHref, type Tool } from '@/lib/story/made';
+
 /** Where each tool stands in the courtyard drawing, in percent of the picture. */
-const TOOLS = [
+const TOOLS: { id: Tool; name: string; makes: string; x: number; y: number }[] = [
   { id: 'ghani', name: 'Ghani', makes: 'oil', x: 14, y: 82 },
   { id: 'chakki', name: 'Chakki', makes: 'atta', x: 38, y: 82 },
   { id: 'kadhai', name: 'Kadhai', makes: 'gur', x: 61, y: 82 },
   { id: 'soop', name: 'Soop', makes: 'dal', x: 85, y: 82 },
 ];
 
-/** One courtyard with the four tools. Each name goes to its part of the page. */
+/** One courtyard with the four tools. Each name goes to its own page. */
 export default function Yard() {
   return (
     <div className="relative">
@@ -28,12 +31,12 @@ export default function Yard() {
             className="md:absolute md:-translate-x-1/2 md:-translate-y-1/2"
             style={{ left: `${t.x}%`, top: `${t.y}%` }}
           >
-            <a
-              href={`#${t.id}`}
+            <Link
+              href={madeHref(t.id)}
               className="flex min-h-12 items-center justify-center gap-1 rounded-full bg-white px-6 text-copy text-ink shadow-md transition hover:bg-yellow"
             >
               <b className="font-semibold">{t.name}</b> for {t.makes}
-            </a>
+            </Link>
           </li>
         ))}
       </ul>

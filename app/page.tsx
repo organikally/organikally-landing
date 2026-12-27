@@ -9,6 +9,7 @@ import Banners from '@/components/market/Banners';
 import MealTabs from '@/components/market/MealTabs';
 import KhudDekho from '@/components/market/KhudDekho';
 import TwoDoors from '@/components/market/TwoDoors';
+import SnackShelf from '@/components/market/SnackShelf';
 import SeeAll from '@/components/market/SeeAll';
 import RecipeNotebook from '@/components/market/RecipeNotebook';
 import Tile from '@/components/market/Tile';
@@ -30,7 +31,7 @@ import { categoryHref, categorySlug } from '@/lib/store/categories';
 import type { StorefrontProduct } from '@/lib/store/types';
 
 // The homepage is the front of the shop. Products come first: departments, four packs, what to
-// cook, then oil and dals. The khud dekho stories, recipes and the Club follow. ISR: tagged fetches revalidate on catalog publish.
+// cook, oil and dals, then the snack jars. The khud dekho stories, recipes and the Club follow. ISR: tagged fetches revalidate on catalog publish.
 export const revalidate = 300;
 
 // Home inherits the root layout's default title/OG; it only needs its own
@@ -100,7 +101,7 @@ export default async function Home() {
               <h2 id="departments" className="text-center text-title">
                 Shop by department
               </h2>
-              <ul className="no-scrollbar -mx-4 mt-6 flex snap-x gap-2 overflow-x-auto px-4 lg:mx-0 lg:grid lg:grid-cols-7 lg:px-0">
+              <ul className="no-scrollbar -mx-4 mt-6 flex snap-x gap-2 overflow-x-auto px-4 lg:mx-0 lg:grid lg:auto-cols-fr lg:grid-flow-col lg:px-0">
                 {departments.map((d) => {
                   const row = categories.find((c) => c.key === d.key);
                   if (!row && categories.length > 0) return null;
@@ -150,9 +151,10 @@ export default async function Home() {
             </section>
           )}
 
-          <div className="mx-auto mt-16 grid max-w-[1296px] gap-16 px-4 lg:mt-24 lg:gap-24 lg:px-6">
+          <div className="mx-auto mt-16 grid max-w-[1296px] grid-cols-1 gap-16 px-4 lg:mt-24 lg:gap-24 lg:px-6">
             <MealTabs products={products} />
             <TwoDoors oils={pick(oils)} beans={beans} />
+            <SnackShelf products={products} />
           </div>
 
           <div className="mt-20 lg:mt-28">

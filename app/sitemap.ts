@@ -7,6 +7,7 @@ import { pagePath, releasedPages } from '@/lib/library';
 import { coverMedia, pageFigures } from '@/lib/library/media';
 import { releaseDate } from '@/lib/library/release';
 import { topics } from '@/lib/library/topics';
+import { made, madeHref } from '@/lib/story/made';
 
 // ISR with a 1h floor; the fetches below are tagged (`store-products`, `recipes`)
 // so a catalog or recipe publish revalidates this sitemap on-demand
@@ -19,7 +20,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Indexable, self-canonical, footer-linked marketing routes. Cart/checkout/account
   // and other transactional pages are intentionally excluded (they carry noindex).
   const marketing = [
-    '/about/', '/vision/', '/farmers/', '/process/', '/faqs/', '/wholesale/',
+    '/about/', '/vision/', '/farmers/', '/process/', ...made.map((m) => madeHref(m.id)), '/faqs/', '/wholesale/',
     '/careers/', '/contact/', '/product-authentication/', '/download/', '/news/',
     '/pricing-calculator/',
     '/policies/privacy/', '/policies/refunds/', '/policies/shipping/', '/policies/terms/',

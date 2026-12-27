@@ -46,6 +46,7 @@ export const departments = [
   { key: 'Ghee & Honey', label: 'Ghee & honey', thumb: 'a2-desi-cow-ghee-bilona-500ml' },
   { key: 'Spices & Masala', label: 'Spices', thumb: 'organic-turmeric-haldi-powder-200g' },
   { key: 'Pickles & Preserves', label: 'Pickles', thumb: 'mango-pickle-aam-ka-achaar-500g' },
+  { key: 'Snacks', label: 'Snacks', thumb: 'roasted-makhana-mint-70g' },
 ] as const;
 
 // Footer link columns. Trailing slashes match `trailingSlash: true`. The Shop column is

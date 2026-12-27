@@ -8,7 +8,8 @@ import { entityLine, gstin, licenceLine, supportEmail, supportPhone } from '@/li
 const year = 2026;
 
 const columns = [
-  { heading: 'Shop', items: departments.map((d) => ({ label: d.label, href: categoryHref(d.key) })) },
+  { heading: 'Shop', // Snacks joins this list when its first jar is published.
+    items: departments.filter((d) => d.key !== 'Snacks').map((d) => ({ label: d.label, href: categoryHref(d.key) })) },
   { heading: 'Help', items: footerNav.help },
   { heading: 'About', items: footerNav.about },
   { heading: 'More', items: footerNav.more },

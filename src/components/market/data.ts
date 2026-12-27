@@ -196,6 +196,9 @@ const shortNames: Record<string, string> = {
   'cold-pressed-virgin-coconut-oil-500ml': 'Coconut oil',
   'cold-pressed-sesame-til-oil-1l': 'Til oil',
   'cold-pressed-groundnut-mungfali-oil-1l': 'Groundnut oil',
+  'roasted-makhana-mint-70g': 'Mint makhana',
+  'roasted-makhana-peri-peri-70g': 'Peri peri makhana',
+  'roasted-makhana-cream-onion-70g': 'Cream & onion makhana',
 };
 
 /** Short name when we have one, else the store's name without the pack size at its end. */
@@ -219,6 +222,7 @@ const looks: Record<string, Look> = {
   'Ghee & Honey': { art: '/media/home2/cat/cat-ghee-honey.webp', panel: 'bg-market-maida' },
   'Spices & Masala': { art: '/media/home2/cat/cat-spices-masala.webp', panel: 'bg-market-geru' },
   'Pickles & Preserves': { art: '/media/home2/cat/cat-pickles-preserves.webp', panel: 'bg-market-pista' },
+  Snacks: { art: '/media/home2/cat/cat-snacks.webp', panel: 'bg-market-maida' },
 };
 
 export const lookOf = (key: string): Look => looks[key] ?? { art: '/media/home2/cat/cat-pulses.webp', panel: 'bg-market-wheat' };

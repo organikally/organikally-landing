@@ -1,49 +1,168 @@
+'use client';
+
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
+import { made, madeHref, type Tool } from '@/lib/story/made';
 
-/** Where a board's cream face is on the painting, in percent: left, top, width, height. */
-type Face = readonly [number, number, number, number];
+/** Left, top, right and bottom, in pixels of the painting. */
+type Box = readonly [number, number, number, number];
+type Place = { zone: Box; board: Box; worker: Box };
 
-const signs: { name: string; line: string; short: string; href: string; wide: Face; tall: Face }[] = [
-  {
-    name: 'Patthar',
+// The wide painting is for tablets and computers, the tall one for phones.
+const WIDE = [1536, 992] as const;
+const TALL = [1024, 2636] as const;
+
+const signs: Record<Tool, { line: string; short: string; wide: Place; tall: Place }> = {
+  chakki: {
     line: 'Khapli atta, ground whole between two stones.',
     short: 'Stone-ground atta',
-    href: '/process/#chakki',
-    wide: [5.2, 39, 17.3, 11.6],
-    tall: [48.3, 21.7, 44.6, 6.1],
+    wide: { zone: [0, 366, 368, 992], board: [80, 387, 346, 502], worker: [0, 510, 400, 933] },
+    tall: { zone: [0, 490, 1024, 946], board: [495, 572, 951, 733], worker: [0, 480, 480, 960] },
   },
-  {
-    name: 'No heat',
-    line: 'Mustard oil, pressed slowly in a wooden ghani.',
+  ghani: {
+    line: 'Oil pressed slowly in a wooden ghani.',
     short: 'Slow-pressed oil',
-    href: '/process/#ghani',
-    wide: [29.5, 39, 17.3, 11.6],
-    tall: [3.3, 37.4, 41.6, 6],
+    wide: { zone: [368, 366, 760, 992], board: [500, 387, 719, 502], worker: [318, 420, 740, 843] },
+    tall: { zone: [0, 946, 1024, 1340], board: [34, 986, 460, 1144], worker: [470, 850, 1024, 1330] },
   },
-  {
-    name: 'No sulphur',
+  kadhai: {
     line: 'Gur from cane juice, boiled in an open pan.',
     short: 'Gur from an open pan',
-    href: '/process/#kadhai',
-    wide: [52.4, 39, 17.4, 11.6],
-    tall: [51.2, 61.4, 42.8, 6.1],
+    wide: { zone: [760, 366, 1130, 992], board: [805, 387, 1072, 502], worker: [780, 480, 1165, 903] },
+    tall: { zone: [0, 1440, 1024, 1960], board: [524, 1618, 963, 1779], worker: [0, 1500, 515, 2076] },
   },
-  {
-    name: 'Unpolished',
+  soop: {
     line: 'Dal that is cleaned and split, never shined.',
     short: 'Dal with no shine',
-    href: '/process/#soop',
-    wide: [76.5, 39, 17.5, 11.6],
-    tall: [2.9, 79.9, 44.2, 6.2],
+    wide: { zone: [1130, 366, 1536, 992], board: [1175, 387, 1444, 502], worker: [1085, 540, 1536, 963] },
+    tall: { zone: [0, 1960, 1024, 2636], board: [30, 2106, 482, 2270], worker: [495, 1893, 1024, 2469] },
   },
-];
+};
+
+/** A box as percentages of the box around it, for both paintings. */
+function place(wide: [Box, Box], tall: [Box, Box]): CSSProperties {
+  const side = (name: string, [[l, t, r, b], [L, T, R, B]]: [Box, Box]) => ({
+    [`--${name}l`]: `${((l - L) / (R - L)) * 100}%`,
+    [`--${name}t`]: `${((t - T) / (B - T)) * 100}%`,
+    [`--${name}w`]: `${((r - l) / (R - L)) * 100}%`,
+    [`--${name}h`]: `${((b - t) / (B - T)) * 100}%`,
+  });
+  return { ...side('w', wide), ...side('t', tall) } as CSSProperties;
+}
+
+/**
+ * One person in the courtyard. Everything around them is one link. Point at it and they start
+ * working; look away and they finish the turn and stop. A phone has no pointer, so there the
+ * person in the middle of the screen works.
+ */
+function Worker({ id, near }: { id: Tool; near: boolean }) {
+  const { line, short, wide, tall } = signs[id];
+  const { sign } = made.find((m) => m.id === id)!;
+  const link = useRef<HTMLAnchorElement>(null);
+  const video = useRef<HTMLVideoElement>(null);
+  const [src, setSrc] = useState<string>();
+  const [moving, setMoving] = useState(false);
+
+  useEffect(() => {
+    if (!near || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const phone = window.matchMedia('(max-width: 639px)');
+    const choose = () => setSrc(`/media/home2/khud/${id}${phone.matches ? '-tall' : ''}.mp4`);
+    choose();
+    phone.addEventListener('change', choose);
+    return () => phone.removeEventListener('change', choose);
+  }, [near, id]);
+
+  const start = () => {
+    const v = video.current;
+    if (!v?.src) return;
+    v.loop = true;
+    v.play().catch(() => {});
+  };
+  const finish = () => {
+    if (video.current) video.current.loop = false;
+  };
+
+  useEffect(() => {
+    if (!src || window.matchMedia('(hover: hover)').matches) return;
+    const watch = new IntersectionObserver(([e]) => (e?.isIntersecting ? start() : finish()), {
+      rootMargin: '-50% 0px -50% 0px',
+    });
+    if (link.current) watch.observe(link.current);
+    return () => watch.disconnect();
+  }, [src]);
+
+  return (
+    <li>
+      <Link
+        ref={link}
+        href={madeHref(id)}
+        className="khud-at khud-zone group"
+        style={place([wide.zone, [0, 0, ...WIDE]], [tall.zone, [0, 0, ...TALL]])}
+        onPointerEnter={(e) => e.pointerType === 'mouse' && start()}
+        onPointerLeave={(e) => e.pointerType === 'mouse' && finish()}
+        onFocus={start}
+        onBlur={finish}
+      >
+        <video
+          ref={video}
+          src={src}
+          preload="auto"
+          muted
+          playsInline
+          disablePictureInPicture
+          tabIndex={-1}
+          aria-hidden="true"
+          onPlaying={() => setMoving(true)}
+          onEnded={() => setMoving(false)}
+          className={`khud-at khud-worker ${moving ? 'opacity-100' : 'opacity-0'}`}
+          style={place([wide.worker, wide.zone], [tall.worker, tall.zone])}
+        />
+        <span
+          className="khud-at khud-board"
+          style={place([wide.board, wide.zone], [tall.board, tall.zone])}
+        >
+          <span role="heading" aria-level={3} className="khud-name">
+            <span className="underline-offset-4 group-hover:underline group-focus-visible:underline">
+              {sign}
+            </span>
+            <ArrowRight
+              className="transition-transform duration-300 ease-brand group-hover:translate-x-1"
+              aria-hidden="true"
+            />
+          </span>
+          <span className="khud-line hidden lg:block">{line}</span>
+          <span className="khud-line block sm:hidden md:block lg:hidden">{short}</span>
+        </span>
+      </Link>
+    </li>
+  );
+}
 
 /** A painted village courtyard where the food is made. The words are real text on its blank boards. */
 export default function KhudDekho() {
+  const yard = useRef<HTMLDivElement>(null);
+  const [near, setNear] = useState(false);
+
+  useEffect(() => {
+    const watch = new IntersectionObserver(
+      ([e]) => {
+        if (!e?.isIntersecting) return;
+        setNear(true);
+        watch.disconnect();
+      },
+      { rootMargin: '200px' },
+    );
+    if (yard.current) watch.observe(yard.current);
+    return () => watch.disconnect();
+  }, []);
+
   return (
     <section aria-labelledby="khud" className="mx-auto max-w-[1296px] sm:px-4 lg:px-6">
-      <div className="khud-yard relative overflow-hidden sm:rounded-[32px] lg:rounded-[40px]">
+      <div
+        ref={yard}
+        className="khud-yard relative overflow-hidden sm:rounded-[32px] lg:rounded-[40px]"
+      >
         <picture>
           <source
             media="(min-width: 640px)"
@@ -68,35 +187,8 @@ export default function KhudDekho() {
           <span>Bolna kya,</span> <span>khud dekho!</span>
         </h2>
         <ul>
-          {signs.map((s) => (
-            <li
-              key={s.name}
-              className="khud-board"
-              style={
-                {
-                  '--wl': `${s.wide[0]}%`,
-                  '--wt': `${s.wide[1]}%`,
-                  '--ww': `${s.wide[2]}%`,
-                  '--wh': `${s.wide[3]}%`,
-                  '--tl': `${s.tall[0]}%`,
-                  '--tt': `${s.tall[1]}%`,
-                  '--tw': `${s.tall[2]}%`,
-                  '--th': `${s.tall[3]}%`,
-                } as React.CSSProperties
-              }
-            >
-              <Link href={s.href} className="group">
-                <h3>
-                  <span className="underline-offset-4 group-hover:underline">{s.name}</span>
-                  <ArrowRight
-                    className="transition-transform duration-300 ease-brand group-hover:translate-x-1"
-                    aria-hidden="true"
-                  />
-                </h3>
-                <p className="hidden lg:block">{s.line}</p>
-                <p className="sm:hidden md:block lg:hidden">{s.short}</p>
-              </Link>
-            </li>
+          {made.map((m) => (
+            <Worker key={m.id} id={m.id} near={near} />
           ))}
         </ul>
       </div>
