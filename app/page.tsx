@@ -12,7 +12,8 @@ import Household from '@/components/market/Household';
 import KhudDekho from '@/components/market/KhudDekho';
 import SnackStall from '@/components/market/SnackStall';
 import SeeAll from '@/components/market/SeeAll';
-import RecipeNotebook from '@/components/market/RecipeNotebook';
+import KitchenNotebook from '@/components/market/KitchenNotebook';
+import OrderLine from '@/components/market/OrderLine';
 import Tile from '@/components/market/Tile';
 import { lookOf, starters } from '@/components/market/data';
 import { rupees } from '@/components/market/money';
@@ -32,7 +33,7 @@ import { categoryHref, categorySlug } from '@/lib/store/categories';
 import type { StorefrontProduct } from '@/lib/store/types';
 
 // The homepage is the front of the shop. Products come first: departments, four packs, what to
-// cook, the snack jars, then a bag for the household. The khud dekho stories, recipes and the Club follow. ISR: tagged fetches revalidate on catalog publish.
+// cook, the snack jars, then a bag for the household. The khud dekho stories, the kitchen notebook and the Club follow. ISR: tagged fetches revalidate on catalog publish.
 export const revalidate = 300;
 
 // Home inherits the root layout's default title/OG; it only needs its own
@@ -148,92 +149,40 @@ export default async function Home() {
           </div>
 
           <div className="mx-auto max-w-[1296px] px-4 lg:px-6">
-            {recipes && (
-              <div className="mt-16 lg:mt-24">
-                <RecipeNotebook
-                  title="Recipe notebook"
-                  text="Home recipes, written out step by step."
-                  recipes={recipes.items}
-                />
-              </div>
-            )}
-
-            <section
-              aria-labelledby="facts"
-              className="relative mt-16 overflow-hidden rounded-[32px] bg-[#F6DDB9] lg:mt-24 lg:rounded-[40px]"
-            >
-              {/* The wall on the photo's left is plain, so the words sit on it. */}
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/media/home2/doorstep.webp"
-                alt="A delivery box on the doormat of a home, beside a green door and a tulsi plant"
-                width={1536}
-                height={1024}
-                loading="lazy"
-                className="aspect-[4/3] w-full object-cover object-right md:aspect-[2/1] md:object-[100%_80%] lg:aspect-[9/4] lg:object-[100%_84%]"
+            <div className="mt-20 lg:mt-28">
+              <KitchenNotebook
+                title="From our kitchen"
+                pages={[
+                  {
+                    key: 'recipes',
+                    label: 'Recipes',
+                    all: { label: 'All recipes', href: '/recipes/' },
+                    cards: (recipes?.items ?? []).map((r) => ({
+                      href: `/recipes/${r.slug}/`,
+                      image: r.hero_image,
+                      title: r.title,
+                      note: `${r.total_min} minutes, serves ${r.servings}`,
+                    })),
+                  },
+                  {
+                    key: 'journal',
+                    label: 'Journal',
+                    all: { label: 'All stories', href: '/journal/' },
+                    cards: articles.map((a) => ({
+                      href: `/journal/${a.slug}/`,
+                      image: `/media/home2/journal/${a.slug}.webp`,
+                      title: a.title,
+                      note: `${a.readingMinutes} minute read`,
+                    })),
+                  },
+                ]}
               />
-              <div className="p-6 md:absolute md:inset-y-0 md:left-0 md:flex md:w-1/2 md:flex-col md:justify-center md:p-8 lg:pl-16">
-                <h2 id="facts" className="text-title lg:text-head">
-                  Before you order
-                </h2>
-                <dl className="mt-6 grid gap-4 lg:mt-8 lg:gap-6">
-                  {[
-                    free && flat
-                      ? [`Free delivery over ${free}`, `Below that it is ${flat}, wherever we deliver.`]
-                      : ['Delivery', 'The cost is shown before you pay.'],
-                    ['Pay your way', 'UPI, card or netbanking, through Razorpay.'],
-                    ['Licensed food seller', licenceLine(legal, site.fssaiLicence)],
-                  ].map(([name, text]) => (
-                    <div key={name}>
-                      <dt className="text-lead font-semibold text-ink">{name}</dt>
-                      <dd className="tnum text-copy text-ink">{text}</dd>
-                    </div>
-                  ))}
-                </dl>
-              </div>
-            </section>
+            </div>
+          </div>
 
-            <section aria-labelledby="journal" className="py-16 lg:px-12 lg:py-24">
-              <div className="flex items-end justify-between gap-4">
-                <h2 id="journal" className="text-title lg:text-head">
-                  From the journal
-                </h2>
-                <SeeAll href="/journal/" />
-              </div>
-              <ul className="mt-8 grid gap-x-8 gap-y-8 lg:mt-12 lg:grid-cols-[7fr_5fr]">
-                {articles.map((a, i) => (
-                  <li key={a.slug} className={i === 0 ? 'lg:row-span-2' : ''}>
-                    <Link
-                      href={`/journal/${a.slug}/`}
-                      className={`group ${i === 0 ? 'block' : 'flex items-center gap-4 lg:gap-6'}`}
-                    >
-                      <span
-                        className={`block shrink-0 overflow-hidden rounded-[20px] ${i === 0 ? '' : 'w-32 md:w-60 lg:w-56'}`}
-                      >
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={`/media/home2/journal/${a.slug}.webp`}
-                          alt=""
-                          width={1448}
-                          height={1086}
-                          loading="lazy"
-                          className={`w-full object-cover transition-transform duration-500 ease-brand group-hover:scale-[1.04] ${i === 0 ? 'aspect-[3/2]' : 'aspect-square'}`}
-                        />
-                      </span>
-                      <span className={`block ${i === 0 ? 'mt-4' : ''}`}>
-                        <span
-                          className={`block font-semibold text-ink underline-offset-4 group-hover:underline ${i === 0 ? 'text-lead' : 'text-copy lg:text-lead'}`}
-                        >
-                          {a.title}
-                        </span>
-                        <span className="mt-1 block text-copy text-ink-muted">{a.readingMinutes} minute read</span>
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </section>
+          <OrderLine free={free} flat={flat} licence={licenceLine(legal, site.fssaiLicence)} />
 
+          <div className="mx-auto max-w-[1296px] px-4 lg:px-6">
             {clubOff > 0 && (
               <section
                 aria-labelledby="club"

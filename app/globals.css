@@ -517,16 +517,44 @@
     left: 100%;
     background: radial-gradient(circle at 100% 0, transparent 24px, #e3bc62 24.5px);
   }
+  /* The notebook's chosen tab: white, open towards its page, with the corners turned out. */
+  .note-tab-on {
+    border-radius: 24px 24px 0 0;
+    background: #fff;
+  }
+  .note-tab-on::before,
+  .note-tab-on::after {
+    content: '';
+    position: absolute;
+    width: 24px;
+    height: 24px;
+    pointer-events: none;
+  }
+  .note-tab-on::before {
+    bottom: 0;
+    right: 100%;
+    background: radial-gradient(circle at 0 0, transparent 24px, #fff 24.5px);
+  }
+  .note-tab-on::after {
+    bottom: 0;
+    left: 100%;
+    background: radial-gradient(circle at 100% 0, transparent 24px, #fff 24.5px);
+  }
   @media (min-width: 1024px) {
-    /* Spiral binding between the notebook's cover and its page. */
-    .market-page::before {
-      content: '';
-      position: absolute;
-      left: -14px;
-      top: 40px;
-      bottom: 40px;
-      width: 28px;
-background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='20'%3E%3Cg stroke='%231C1912' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M5 8h18M5 13h18' /%3E%3C/g%3E%3C/svg%3E") repeat-y;
+    .note-tab-on {
+      border-radius: 32px 0 0 32px;
+    }
+    .note-tab-on::before {
+      bottom: 100%;
+      right: 0;
+      background: radial-gradient(circle at 0 0, transparent 24px, #fff 24.5px);
+    }
+    .note-tab-on::after {
+      top: 100%;
+      bottom: auto;
+      left: auto;
+      right: 0;
+      background: radial-gradient(circle at 0 100%, transparent 24px, #fff 24.5px);
     }
   }
 
