@@ -1,0 +1,129 @@
+{
+  "slug": "sendha-namak-vrat-makhana",
+  "section": "recipes",
+  "topic": "makhana",
+  "title": "Sendha Namak Makhana for Vrat",
+  "seoTitle": "Sendha Namak Makhana Recipe for Vrat",
+  "description": "A simple vrat makhana made with ghee, sendha namak and black pepper, with no onion, garlic or regular salt. Fasting rules vary, so check what your home allows.",
+  "keyword": "makhana recipe for fast",
+  "keywords": [
+    "makhana for vrat",
+    "makhana for navratri fast"
+  ],
+  "intro": "Vrat makhana needs only three things: makhana, ghee and sendha namak (rock salt), with black pepper if your fast allows it. It uses no onion, garlic or regular table salt. Roast 4 cups in 2 teaspoons of ghee, then season with 1/2 teaspoon sendha namak. Households differ on what is allowed, so use this as a base and adjust.",
+  "body": [
+    {
+      "type": "h2",
+      "text": "What is usually avoided"
+    },
+    {
+      "type": "p",
+      "text": "In most vrat traditions, regular iodised salt, onion and garlic are left out, and sendha namak is used instead. Some households also avoid certain spices. Black pepper is accepted by many, and cumin by many others. Chilli powder is a grey area, so check the answer on lal mirch in vrat and follow your own family."
+    },
+    {
+      "type": "h2",
+      "text": "Measurements for one batch"
+    },
+    {
+      "type": "table",
+      "caption": "Seasoning for 4 cups of makhana",
+      "head": [
+        "Ingredient",
+        "Amount",
+        "Note"
+      ],
+      "rows": [
+        [
+          "Ghee",
+          "2 tsp",
+          "Use clean ghee, not oil, if your fast requires it"
+        ],
+        [
+          "Sendha namak",
+          "1/2 tsp",
+          "Fine powder, not large crystals"
+        ],
+        [
+          "Black pepper",
+          "1/4 tsp",
+          "Freshly crushed, optional"
+        ],
+        [
+          "Roasted cumin",
+          "1/4 tsp",
+          "Optional, only if your home allows it"
+        ]
+      ]
+    },
+    {
+      "type": "p",
+      "text": "Rock salt is less sharp than table salt and tastes milder, so you may want a touch more than you expect. Add it in two goes and taste after the first."
+    },
+    {
+      "type": "h2",
+      "text": "Method notes"
+    },
+    {
+      "type": "p",
+      "text": "Follow the standard [ghee-roasted makhana](/recipes/roasted-makhana-recipe-ghee/) method: low flame, 8 to 10 minutes, and the snap test. Add the sendha namak off the flame. Read the label on your sendha namak to check what is in the packet. Make a fresh batch for each day of a long fast, because makhana loses crunch quickly once the box is opened."
+    },
+    {
+      "type": "tip",
+      "text": "If the rock salt is coarse, powder it in a mortar first. Large crystals do not stick to makhana and fall to the bottom of the bowl."
+    },
+    {
+      "type": "h2",
+      "text": "More fasting dishes"
+    },
+    {
+      "type": "p",
+      "text": "For a fuller plate, see the makhana khichdi and the [vrat thali](/recipes/makhana-vrat-thali/). The wider fasting guide covers Navratri, Ekadashi and Shivratri. Rules differ between regions and families, so take this as a starting point rather than a ruling."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Is makhana allowed in vrat?",
+      "a": "Most families treat makhana as a fasting food, and it is a staple during Navratri and Ekadashi. That is custom, and not a universal rule. If your family or priest follows stricter norms, go by those."
+    },
+    {
+      "q": "Can I use oil instead of ghee for a vrat snack?",
+      "a": "Many fasts allow ghee, while some allow only specific oils such as groundnut or coconut. Check your own tradition. Ghee is the most commonly accepted choice and gives the best flavour."
+    },
+    {
+      "q": "Can I add jaggery or sugar?",
+      "a": "Sweet versions such as gur makhana are commonly eaten in a fast. Check whether your fast permits sugar. The makhana kheer with jaggery is a sweet option."
+    }
+  ],
+  "sources": [],
+  "related": [
+    "makhana-vrat-thali",
+    "makhana-khichdi-vrat",
+    "roasted-makhana-recipe-ghee",
+    "makhana-kheer-gur",
+    "makhana-kheer-recipe"
+  ],
+  "recipe": {
+    "prepMin": 2,
+    "cookMin": 10,
+    "servings": 3,
+    "cuisine": "Indian",
+    "course": "Snack",
+    "ingredients": [
+      {
+        "group": "For the snack",
+        "items": [
+          "4 cups makhana (about 75 g)",
+          "2 tsp ghee",
+          "1/2 tsp sendha namak (rock salt), fine",
+          "1/4 tsp freshly crushed black pepper (optional)"
+        ]
+      }
+    ],
+    "steps": [
+      "Melt the ghee in a wide kadhai on low heat.",
+      "Add the makhana and roast, stirring, for 8 to 10 minutes until a cooled piece snaps cleanly.",
+      "Switch off the flame. Add the sendha namak and pepper and toss for 20 seconds.",
+      "Spread on a plate for 10 minutes. Serve fresh or store airtight for up to 3 days."
+    ]
+  }
+}

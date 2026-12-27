@@ -1,0 +1,160 @@
+{
+  "slug": "litti-chokha-recipe",
+  "section": "recipes",
+  "topic": "atta",
+  "title": "Litti Chokha Recipe with Atta and Sattu",
+  "seoTitle": "Litti Chokha Recipe: Sattu Stuffing and Oven Method",
+  "description": "Litti chokha with a sattu filling bound with mustard oil, a dough ratio that does not crack, and an oven method with timings for kitchens with no open fire.",
+  "keyword": "litti chokha recipe",
+  "keywords": [
+    "bihari litti",
+    "litti recipe oven",
+    "litti chokha at home",
+    "sattu litti"
+  ],
+  "intro": "Litti is a ball of whole wheat dough stuffed with spiced roasted gram flour (sattu) and baked until the outside is firm and speckled. At home the easiest way is the oven: 200 C for 30 to 35 minutes, turning once. Serve each litti dipped in ghee with a roasted brinjal and tomato chokha.",
+  "body": [
+    {
+      "type": "h2",
+      "text": "The dough"
+    },
+    {
+      "type": "p",
+      "text": "Litti dough is stiffer than roti dough. For 12 littis use 300 g whole wheat atta, 1/2 tsp salt, 1 tbsp ghee or mustard oil and about 150 ml water. Rub the fat into the flour until it looks like breadcrumbs, then add water slowly and knead to a firm, smooth dough. Rest it for 20 minutes under a damp cloth. A stiff dough does not crack in the heat and gives the littis their dense, crumbly bite."
+    },
+    {
+      "type": "h2",
+      "text": "The sattu filling"
+    },
+    {
+      "type": "p",
+      "text": "Sattu is roasted chana flour, available in most grocery stores. Mix 150 g sattu with 1 tbsp mustard oil, 1 tsp ajwain, 1 tsp chopped ginger, 1 chopped green chilli, 1 tbsp chopped coriander, 1 tsp lemon juice, 1/2 tsp salt, 1/2 tsp kalonji and 1 finely chopped small onion. Sprinkle 2 to 3 tbsp water and mix with fingertips. It should hold together when squeezed in your fist but still crumble when pressed."
+    },
+    {
+      "type": "p",
+      "text": "Raw mustard oil gives the filling its sharp Bihari smell. If your oil is very pungent, as cold-pressed yellow mustard oil can be, 1 tbsp is plenty. Raw mustard oil is not for babies. See our note on whether [yellow mustard oil suits everyday cooking](/answers/yellow-mustard-oil-for-cooking-is-it-ok/) if you are new to using it raw."
+    },
+    {
+      "type": "h2",
+      "text": "Shaping"
+    },
+    {
+      "type": "ol",
+      "items": [
+        "Divide the dough into 12 equal balls, each about 40 g.",
+        "Flatten a ball into a small cup in your palm, thicker at the base than at the rim.",
+        "Put 1 heaped tablespoon of filling inside, about 20 g.",
+        "Pull the edges together, pinch and seal, then roll gently between your palms to make a smooth ball."
+      ]
+    },
+    {
+      "type": "h2",
+      "text": "Oven method"
+    },
+    {
+      "type": "p",
+      "text": "Preheat the oven to 200 C. Place the littis on a tray with a little space between them. Bake 15 minutes, turn them, and bake another 15 to 20 minutes. They are done when the surface is deep golden with a few dark brown spots and cracks, and a litti sounds hollow when tapped. Brush each with ghee while hot. Pressing a litti slightly with the back of a spoon so it cracks open lets the ghee soak in."
+    },
+    {
+      "type": "p",
+      "text": "If you have a gas flame, you can also cook littis on a tawa with the lid on, low heat, turning every 3 minutes, for about 25 minutes. Our tawa bati recipe shows the same technique."
+    },
+    {
+      "type": "tip",
+      "text": "A litti that is pale and soft inside the shell was removed too early. Return it to the oven for 8 more minutes at 180 C."
+    },
+    {
+      "type": "h2",
+      "text": "The chokha"
+    },
+    {
+      "type": "p",
+      "text": "For the chokha, roast 2 large brinjals and 2 tomatoes directly on a gas flame, turning often, for 10 to 15 minutes, or on a separate tray in the same 200 C oven alongside the littis for about 40 minutes, until the skin is charred and the flesh is soft. Take care with the hot skin when peeling. Peel, then mash with 1 chopped onion, 1 green chilli, 1 tbsp coriander, 1/2 tsp salt and 1 tbsp raw mustard oil."
+    },
+    {
+      "type": "p",
+      "text": "Litti is heavy and filling. Serve with a bowl of dal or curd, and a wedge of lemon."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Why do my littis crack open while baking?",
+      "a": "The dough is too soft or the seal is thin. Knead it stiff, keep the walls even, and pinch the seal well. A few small cracks on the surface are normal and traditional, but a split that spills the filling means the dough was too dry."
+    },
+    {
+      "q": "Can I make litti without sattu?",
+      "a": "Sattu is what makes it litti. A close substitute is roasted chana dal ground fine, with the same spices. It will be a little coarser but the taste is similar."
+    },
+    {
+      "q": "Can I prepare littis ahead?",
+      "a": "Yes. Shape them and refrigerate on a tray for up to 1 day, then bake from cold, adding 5 minutes. Keep baked littis in the fridge, covered, for up to 2 days and reheat them in the oven until hot all the way through."
+    }
+  ],
+  "sources": [],
+  "related": [
+    "tawa-bati-recipe",
+    "rajasthani-bati-recipe",
+    "yellow-mustard-oil-for-cooking-is-it-ok",
+    "water-to-atta-ratio-roti"
+  ],
+  "recipe": {
+    "prepMin": 40,
+    "cookMin": 35,
+    "servings": 4,
+    "cuisine": "Bihari",
+    "course": "Main",
+    "ingredients": [
+      {
+        "group": "For the dough",
+        "items": [
+          "300 g whole wheat atta",
+          "1/2 tsp salt",
+          "1 tbsp ghee or mustard oil",
+          "About 150 ml water"
+        ]
+      },
+      {
+        "group": "For the sattu filling",
+        "items": [
+          "150 g sattu",
+          "1 small onion, finely chopped",
+          "1 tbsp raw mustard oil",
+          "1 tsp ajwain",
+          "1 tsp chopped ginger",
+          "1 green chilli, chopped",
+          "1 tbsp chopped coriander",
+          "1 tsp lemon juice",
+          "1/2 tsp kalonji",
+          "1/2 tsp salt",
+          "2 to 3 tbsp water"
+        ]
+      },
+      {
+        "group": "For the chokha",
+        "items": [
+          "2 large brinjals",
+          "2 tomatoes",
+          "1 onion, chopped",
+          "1 green chilli",
+          "1 tbsp coriander leaves",
+          "1 tbsp raw mustard oil",
+          "1/2 tsp salt"
+        ]
+      },
+      {
+        "group": "To finish",
+        "items": [
+          "About 4 tbsp melted ghee"
+        ]
+      }
+    ],
+    "steps": [
+      "Rub the fat into the atta and salt, add water slowly and knead to a stiff dough. Rest 20 minutes.",
+      "Mix all the filling ingredients with the water until the sattu holds when squeezed.",
+      "Divide the dough into 12 balls. Flatten each into a cup, add 1 heaped tablespoon of filling, seal and roll smooth.",
+      "Preheat the oven to 200 C. Bake the littis on a tray for 15 minutes, turn, and bake 15 to 20 minutes more until deep golden and cracked in places.",
+      "Meanwhile roast the brinjals and tomatoes over a flame for 10 to 15 minutes, or on a separate tray in the same oven for about 40 minutes, until charred and soft. Peel and mash with the onion, chilli, coriander, salt and mustard oil.",
+      "Brush the hot littis with ghee, crack open slightly and serve with the chokha."
+    ]
+  }
+}
