@@ -1,21 +1,20 @@
 import type { Metadata } from 'next';
-import { Check, X, Truck, BadgePercent, Coins, Sparkles } from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
+import Link from 'next/link';
 import JsonLd from '@/components/seo/JsonLd';
-import SectionTitle from '@/components/ui/SectionTitle';
-import Reveal from '@/components/ui/Reveal';
-import MembershipView from '@/components/store/membership/MembershipView';
+import { nameOf, photoOf } from '@/components/market/data';
+import { rupees } from '@/components/market/money';
+import ClubGate from '@/components/store/membership/ClubGate';
+import JoinCard from '@/components/store/membership/JoinCard';
 import MembershipFaq, { type MembershipFaqItem } from '@/components/store/membership/MembershipFaq';
-import { getMembershipPlan } from '@/lib/store/api';
+import SavingsCalculator from '@/components/store/membership/SavingsCalculator';
+import { BTN_PRIMARY, CARD, SPLIT } from '@/components/store/ui/styles';
+import { getMembershipPlan, getProducts, getStoreConfig } from '@/lib/store/api';
 import { storeBreadcrumbSchema } from '@/lib/schema';
 import { SITE_URL } from '@/lib/site';
 
-// Organikally Club membership (MEMBERSHIP_CONTRACT §7), rendered in the Ojasya
-// forest-green/cream language. Every number (price, member savings, coin multiplier,
-// welcome coins, validity) is read from the admin-driven plan via getMembershipPlan(),
-// which falls back to the seeded default only if the backend is unreachable. Copy is
-// membership-only — no health or nutrition claims (FSSAI-safe). This page ships behind
-// the landing-only lockdown (middleware.ts), same as the rest of /store.
+// Organikally Club (MEMBERSHIP_CONTRACT §7). Every number on this page is read from the live
+// plan, delivery terms and prices; the plan falls back to the seeded default only when the
+// server cannot be reached. Membership only: no health or nutrition claims.
 export const revalidate = 300;
 
 export function generateMetadata(): Metadata {
@@ -35,127 +34,93 @@ export function generateMetadata(): Metadata {
   };
 }
 
-/** "2x" from 200, "1.5x" from 150 — reads the multiplier as a clean label. */
-function multLabel(pct: number): string {
-  const x = pct / 100;
-  return `${x % 1 === 0 ? x.toString() : x.toFixed(1)}x`;
-}
-
-type BenefitCard = { icon: LucideIcon; title: string; body: string };
-type CompareRow = { label: string; free: string | boolean; member: string | boolean };
+/** The example basket: everyday packs, priced both ways. */
+const BASKET = [
+  'organic-toor-arhar-dal-1kg',
+  'cold-pressed-yellow-mustard-oil-1l',
+  'desi-khand-raw-cane-sugar-1kg',
+];
 
 export default async function MembershipPage() {
-  const plan = await getMembershipPlan();
+  const [plan, config, products] = await Promise.all([
+    getMembershipPlan(),
+    getStoreConfig(),
+    getProducts({ page_size: 100 }),
+  ]);
+  const delivery = config
+    ? {
+        flatPaise: config.flat_fee_paise,
+        freeFromPaise: config.free_shipping_threshold_paise ?? null,
+      }
+    : null;
 
-  const pct = plan.member_discount_pct;
-  const earn = multLabel(plan.member_earn_multiplier_pct);
-  const welcome = plan.welcome_coins;
-  const nonMemberRedeem = plan.non_member_redeem_pct;
+  const price = rupees(plan.price_paise);
   const months = Math.max(1, Math.round(plan.duration_days / 30));
-  const priceLabel = `₹${Math.round(plan.price_paise / 100).toLocaleString('en-IN')}`;
+  const coinValue = rupees(plan.coin_redeem_value_paise);
+  const plainCoinValue = rupees((plan.coin_redeem_value_paise * plan.non_member_redeem_pct) / 100);
+  const coinsPer100 =
+    plan.coin_earn_paise_per_coin > 0 ? Math.floor(10_000 / plan.coin_earn_paise_per_coin) : 0;
+  const clubCoinsPer100 = Math.floor((coinsPer100 * plan.member_earn_multiplier_pct) / 100);
 
-  const benefits: BenefitCard[] = [
+  const rows: { label: string; plain: string; club: string }[] = [
+    { label: 'Prices', plain: 'As marked', club: `${plan.member_discount_pct}% lower` },
     {
-      icon: Truck,
-      title: 'Free delivery',
-      body: 'Every order ships free, with no minimum basket. The delivery fee simply falls away.',
+      label: 'Delivery',
+      plain: delivery
+        ? delivery.freeFromPaise != null
+          ? `${rupees(delivery.flatPaise)}, free from ${rupees(delivery.freeFromPaise)}`
+          : rupees(delivery.flatPaise)
+        : 'Charged on small orders',
+      club: 'Always free',
     },
     {
-      icon: BadgePercent,
-      title: `${pct}% member savings`,
-      body: 'Every product shows your member price, and it is applied for you at checkout.',
+      label: 'Coins for every ₹100 you pay',
+      plain: String(coinsPer100),
+      club: String(clubCoinsPer100),
     },
-    {
-      icon: Coins,
-      title: 'Coins that go further',
-      body: `Earn Organikally Coins ${earn} faster as a member and redeem them at full value on future orders.`,
-    },
-    {
-      icon: Sparkles,
-      title: 'More, and first',
-      body: 'Early access to launches and sales, member-only pack sizes, plus seasonal gifts and a birthday treat.',
-    },
-  ];
-
-  const compareRows: CompareRow[] = [
-    { label: 'Delivery fee', free: 'Flat fee under threshold', member: 'Free, every order' },
-    { label: 'Everyday member savings', free: false, member: `${pct}% off` },
-    { label: 'Organikally Coins earn rate', free: '1x coins', member: `${earn} coins` },
-    { label: 'Coin redeem value', free: `${nonMemberRedeem}% of value`, member: 'Full value' },
-    { label: 'Welcome coins on joining', free: false, member: `${welcome} coins` },
-    { label: 'Early access to new launches', free: false, member: true },
-    { label: 'Early access to sales', free: false, member: true },
-    { label: 'Member-only pack sizes', free: false, member: true },
-    { label: 'Seasonal gifts', free: false, member: true },
-    { label: 'Birthday treat', free: false, member: true },
-    { label: 'Members-only offers', free: false, member: true },
-    { label: 'Price', free: 'Free to browse', member: `${priceLabel} / ${months} months` },
-  ];
-
-  const steps = [
-    {
-      n: '01',
-      title: 'Join and activate',
-      body: 'Become a member in about a minute. Pay securely with Razorpay and your benefits switch on right away.',
-    },
-    {
-      n: '02',
-      title: 'Shop and earn',
-      body: `Every order ships free and earns Organikally Coins ${earn} faster, with member savings already applied.`,
-    },
-    {
-      n: '03',
-      title: 'Unlock more',
-      body: 'Redeem coins at full value, get early access to launches and sales, and enjoy seasonal member gifts.',
-    },
+    { label: 'What a coin is worth', plain: plainCoinValue, club: coinValue },
+    { label: 'Coins when you join', plain: 'None', club: String(plan.welcome_coins) },
+    ...(plan.birthday_coins
+      ? [{ label: 'Coins on your birthday', plain: 'None', club: String(plan.birthday_coins) }]
+      : []),
   ];
 
   const faqs: MembershipFaqItem[] = [
     {
-      q: 'What is Organikally Club?',
-      a: `Organikally Club is our annual membership. For ${priceLabel} a year you get free delivery on every order, everyday member savings, and Organikally Coins that earn faster and redeem at full value.`,
+      q: 'When do my benefits start?',
+      a: 'As soon as your payment is confirmed. Club prices and free delivery are then applied for you at checkout.',
     },
     {
-      q: 'Why should I join Organikally Club?',
-      a: `If you shop with us regularly, the membership pays for itself. Free delivery on every order, up to ${pct}% member savings, ${earn} coins and member-only perks add up quickly across a year of pantry refills.`,
+      q: 'How long does it last?',
+      a: `${plan.duration_days} days from the day it starts. Your Club page shows the last day.`,
     },
     {
-      q: 'How do I get my member benefits?',
-      a: 'Once you join, your benefits switch on straight away. Free delivery and member pricing are applied automatically at checkout, and your coins are credited to your wallet as you shop.',
+      q: 'Will I be charged again next year?',
+      a: 'No. It never renews by itself and we do not keep your card. When it ends, you choose whether to join again.',
     },
     {
-      q: 'What are the benefits of Organikally Club?',
-      a: `Free delivery on every order, up to ${pct}% everyday savings, Organikally Coins earned ${earn} faster and redeemable at full value, ${welcome} welcome coins on joining, early access to launches and sales, member-only pack sizes, plus seasonal gifts and a birthday treat.`,
+      q: 'How do coins work?',
+      a: `You earn coins on what you pay for products, not on delivery. As a member each coin takes ${coinValue} off a later order, and up to ${plan.max_redeem_pct_of_order}% of an order can be paid with coins.`,
     },
     {
-      q: 'Can I upgrade my membership?',
-      a: 'There is a single Organikally Club plan at launch, so there is nothing to upgrade today. As we add new tiers we will let members know, and you will be able to move up from your account.',
+      q: 'What happens to my coins if I leave?',
+      a: `You keep them. Without the Club, each coin is worth ${plainCoinValue} instead of ${coinValue}.`,
     },
     {
-      q: 'How long is the membership valid?',
-      a: `Your membership is valid for ${plan.duration_days} days (about ${months} months) from the day it activates. The renewal date is shown in your membership card once you join.`,
-    },
-    {
-      q: 'Does the membership auto-renew?',
-      a: 'No. We do not store your card or set up auto-renew at launch, so you will never be charged again without choosing to renew yourself.',
-    },
-    {
-      q: 'What payment methods can I use?',
-      a: 'Payment is handled securely by Razorpay, so you can pay by UPI, cards, net banking and the usual wallets. We never see or store your card details.',
-    },
-    {
-      q: 'Which products are eligible for member benefits?',
-      a: 'Free delivery and coin earning apply to your whole order. Member savings apply across eligible products in the catalogue, and the member price is shown to you at checkout.',
-    },
-    {
-      q: 'What if I have an issue with my membership?',
-      a: 'Reach out to our support team from your account and we will sort it out. Members get priority support, so we aim to get back to you quickly.',
-    },
-    {
-      q: 'Can I cancel anytime?',
-      a: 'Yes. You can turn off renewal at any time, and your membership stays active with all its benefits until the end of the period you have already paid for.',
+      q: 'How can I pay?',
+      a: 'Through Razorpay, by UPI, card, net banking or a wallet. We never see your card details.',
     },
   ];
+
+  const basket = BASKET.map((slug) => products.items.find((p) => p.slug === slug)).filter(
+    (p) => p !== undefined,
+  );
+  const plainSum = basket.reduce((n, p) => n + p.price_paise, 0);
+  const clubSum = basket.reduce((n, p) => n + (p.member_price_paise ?? p.price_paise), 0);
+  const fee =
+    delivery && (delivery.freeFromPaise == null || plainSum < delivery.freeFromPaise)
+      ? delivery.flatPaise
+      : 0;
 
   return (
     <>
@@ -166,161 +131,141 @@ export default async function MembershipPage() {
           { name: 'Organikally Club', path: '/store/membership/' },
         ])}
       />
-
-      {/* Hero */}
-      <section className="relative overflow-hidden bg-cream">
-        <div className="mx-auto grid max-w-container items-center gap-10 px-5 py-14 md:px-10 md:py-20 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16">
+      <ClubGate questions={<MembershipFaq items={faqs} />}>
+        <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-[5fr_7fr] lg:gap-12">
           <div>
-            <Reveal>
-              <p className="text-xs font-bold uppercase tracking-[0.18em] text-rust">
-                Membership
-              </p>
-              <h1 className="mt-3 font-heading text-[clamp(2rem,5vw,3.6rem)] font-extrabold uppercase leading-[1.02] tracking-[-0.01em] text-forest">
-                Organikally Club
-              </h1>
-              <p className="mt-5 max-w-measure text-lg text-ink-muted">
-                One membership for the way you already shop. Free delivery on every order,
-                everyday member savings, and Organikally Coins that earn faster and redeem
-                at full value.
-              </p>
-            </Reveal>
-            <Reveal delay={90}>
-              <div className="mt-7 flex flex-wrap items-center gap-3">
-                <a
-                  href="#join"
-                  className="inline-flex items-center justify-center gap-2 rounded-full bg-yellow px-7 py-3.5 font-semibold text-ink transition hover:bg-yellow-deep"
-                >
-                  Join Organikally Club
-                </a>
-                <a
-                  href="#how"
-                  className="inline-flex items-center justify-center rounded-full border border-forest/25 px-7 py-3.5 font-semibold text-forest transition hover:bg-forest/5"
-                >
-                  How it works
-                </a>
-              </div>
-              <p className="mt-4 text-sm text-ink-faint">
-                {priceLabel} for {months} months. Nothing renews by itself.
-              </p>
-            </Reveal>
+            <h1 className="text-head">Organikally Club</h1>
+            <p className="mt-4 text-pretty text-lead text-ink">
+              Pay {price} once. For {months} months every price is {plan.member_discount_pct}% lower
+              and delivery is free.
+            </p>
+            <a href="#join" className={`mt-8 ${BTN_PRIMARY}`}>
+              Join the Club
+            </a>
           </div>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/media/home2/club-box.webp"
+            alt="A delivery box on a kitchen table with khapli atta, mustard oil, desi khaand and toor dal"
+            width={1536}
+            height={1024}
+            fetchPriority="high"
+            className="aspect-[3/2] w-full rounded-card object-cover"
+          />
+        </div>
 
-          {/* The one stateful card: pricing + join, or the active-member panel. */}
-          <div id="join" className="scroll-mt-28">
-            <Reveal direction="right">
-              <MembershipView plan={plan} />
-            </Reveal>
+        <div className={`mt-12 lg:grid-rows-[auto_1fr] ${SPLIT}`}>
+          <SavingsCalculator plan={plan} delivery={delivery} />
+          <JoinCard plan={plan} months={months} />
+
+          <div className="min-w-0 space-y-6 lg:space-y-8">
+            {basket.length > 1 && (
+              <section aria-labelledby="same-basket" className={CARD}>
+                <h2 id="same-basket" className="text-title">
+                  The same basket, both ways
+                </h2>
+                <table className="tnum mt-6 w-full text-left text-copy text-ink">
+                  <thead className="text-note text-ink-muted">
+                    <tr>
+                      <th scope="col" className="pb-3 font-semibold">
+                        One order
+                      </th>
+                      <th scope="col" className="pb-3 pl-3 text-right font-semibold">
+                        Without
+                      </th>
+                      <th scope="col" className="pb-3 pl-3 text-right font-semibold text-forest">
+                        Club
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {basket.map((p) => (
+                      <tr key={p.id}>
+                        <th scope="row" className="py-2 font-normal">
+                          <span className="flex items-center gap-4">
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                              src={photoOf(p.slug, p.primary_image)}
+                              alt=""
+                              width={128}
+                              height={128}
+                              loading="lazy"
+                              className="hidden h-16 w-16 rounded-xl object-cover sm:block"
+                            />
+                            <span>
+                              <Link
+                                href={`/store/${p.slug}/`}
+                                className="font-semibold underline-offset-4 hover:underline"
+                              >
+                                {nameOf(p)}
+                              </Link>
+                              {p.pack_size && `, ${p.pack_size}`}
+                            </span>
+                          </span>
+                        </th>
+                        <td className="pl-3 text-right">{rupees(p.price_paise)}</td>
+                        <td className="pl-3 text-right font-semibold text-forest">
+                          {rupees(p.member_price_paise ?? p.price_paise)}
+                        </td>
+                      </tr>
+                    ))}
+                    {delivery && (
+                      <tr>
+                        <th scope="row" className="py-3 font-normal">
+                          Delivery
+                        </th>
+                        <td className="pl-3 text-right">{fee > 0 ? rupees(fee) : 'Free'}</td>
+                        <td className="pl-3 text-right font-semibold text-forest">Free</td>
+                      </tr>
+                    )}
+                  </tbody>
+                  <tfoot className="border-t border-line text-lead font-semibold">
+                    <tr>
+                      <th scope="row" className="pt-4">
+                        Total
+                      </th>
+                      <td className="pl-3 pt-4 text-right">{rupees(plainSum + fee)}</td>
+                      <td className="pl-3 pt-4 text-right text-forest">{rupees(clubSum)}</td>
+                    </tr>
+                  </tfoot>
+                </table>
+              </section>
+            )}
+
+            <section aria-labelledby="club-compare" className={CARD}>
+              <h2 id="club-compare" className="text-title">
+                What changes when you join
+              </h2>
+              <table className="tnum mt-6 w-full text-left text-copy text-ink">
+                <thead className="text-note text-ink-muted">
+                  <tr>
+                    <td />
+                    <th scope="col" className="w-[30%] pb-2 pl-3 font-semibold">
+                      Without
+                    </th>
+                    <th scope="col" className="w-[26%] pb-2 pl-3 font-semibold text-forest">
+                      Club
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-line">
+                  {rows.map((r) => (
+                    <tr key={r.label}>
+                      <th scope="row" className="py-4 font-normal">
+                        {r.label}
+                      </th>
+                      <td className="py-4 pl-3">{r.plain}</td>
+                      <td className="py-4 pl-3 font-semibold text-forest">{r.club}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </section>
+
+            <MembershipFaq items={faqs} />
           </div>
         </div>
-      </section>
-
-      {/* Benefit cards */}
-      <section className="bg-paper py-16 md:py-24">
-        <div className="mx-auto max-w-container px-5 md:px-10">
-          <SectionTitle eyebrow="Member benefits">Everything that comes with it</SectionTitle>
-          <div className="mt-12 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {benefits.map((b, i) => {
-              const Icon = b.icon;
-              return (
-                <Reveal key={b.title} delay={i * 70}>
-                  <div className="flex h-full flex-col rounded-card border border-forest/12 bg-cream p-6">
-                    <span className="flex h-11 w-11 items-center justify-center rounded-full bg-yellow/20">
-                      <Icon className="h-5 w-5 text-forest" strokeWidth={1.9} aria-hidden="true" />
-                    </span>
-                    <h3 className="mt-5 font-heading text-base font-extrabold uppercase leading-tight tracking-[-0.01em] text-forest">
-                      {b.title}
-                    </h3>
-                    <p className="mt-2 text-sm leading-relaxed text-ink-muted">{b.body}</p>
-                  </div>
-                </Reveal>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* Comparison */}
-      <section className="bg-cream py-16 md:py-24">
-        <div className="mx-auto max-w-3xl px-5 md:px-10">
-          <SectionTitle eyebrow="The difference">Without membership vs Organikally Club</SectionTitle>
-          <Reveal>
-            <div className="mt-12 overflow-hidden rounded-card border border-forest/15 bg-paper shadow-sm">
-              <div className="grid grid-cols-[1.4fr_1fr_1fr] border-b border-forest/15 bg-forest text-cream">
-                <div className="px-4 py-4 text-xs font-bold uppercase tracking-[0.12em] md:px-6">
-                  Benefit
-                </div>
-                <div className="px-2 py-4 text-center text-xs font-bold uppercase tracking-[0.12em] text-cream/75 md:px-4">
-                  Without
-                </div>
-                <div className="px-2 py-4 text-center text-xs font-bold uppercase tracking-[0.12em] text-yellow md:px-4">
-                  The Club
-                </div>
-              </div>
-              <div className="divide-y divide-forest/10">
-                {compareRows.map((row) => (
-                  <div key={row.label} className="grid grid-cols-[1.4fr_1fr_1fr] items-center">
-                    <div className="px-4 py-4 text-sm font-medium text-ink md:px-6">{row.label}</div>
-                    <div className="px-2 py-4 text-center text-sm text-ink-muted md:px-4">
-                      <CompareCell value={row.free} tone="muted" />
-                    </div>
-                    <div className="bg-yellow/[0.06] px-2 py-4 text-center text-sm font-semibold text-forest md:px-4">
-                      <CompareCell value={row.member} tone="member" />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </Reveal>
-        </div>
-      </section>
-
-      {/* How it works */}
-      <section id="how" className="scroll-mt-28 bg-paper py-16 md:py-24">
-        <div className="mx-auto max-w-container px-5 md:px-10">
-          <SectionTitle eyebrow="How it works">Three steps to more</SectionTitle>
-          <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-3">
-            {steps.map((s, i) => (
-              <Reveal key={s.n} delay={i * 90}>
-                <div className="flex h-full flex-col rounded-card border border-forest/12 bg-cream p-7">
-                  <span className="font-display text-4xl font-semibold text-yellow-deep">{s.n}</span>
-                  <h3 className="mt-4 font-heading text-lg font-extrabold uppercase leading-tight tracking-[-0.01em] text-forest">
-                    {s.title}
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-ink-muted">{s.body}</p>
-                </div>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* FAQ */}
-      <section className="bg-cream py-16 md:py-24">
-        <div className="mx-auto max-w-3xl px-5 md:px-10">
-          <SectionTitle eyebrow="Good to know">Organikally Club questions</SectionTitle>
-          <MembershipFaq items={faqs} />
-        </div>
-      </section>
+      </ClubGate>
     </>
   );
-}
-
-function CompareCell({ value, tone }: { value: string | boolean; tone: 'muted' | 'member' }) {
-  if (value === true) {
-    return (
-      <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-yellow/25">
-        <Check className="h-4 w-4 text-yellow-deep" strokeWidth={2.6} aria-hidden="true" />
-        <span className="sr-only">Included</span>
-      </span>
-    );
-  }
-  if (value === false) {
-    return (
-      <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-ink/5">
-        <X className="h-4 w-4 text-ink-faint" strokeWidth={2} aria-hidden="true" />
-        <span className="sr-only">Not included</span>
-      </span>
-    );
-  }
-  return <span className={tone === 'member' ? 'text-forest' : 'text-ink-muted'}>{value}</span>;
 }

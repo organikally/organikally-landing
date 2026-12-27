@@ -9,6 +9,7 @@
 // Server-only by convention: reads the server-only `API_BASE` and is imported solely
 // from server components / route handlers (never from a `'use client'` module).
 
+import { named } from './named.ts';
 import type {
   Paginated,
   StorefrontProduct,
@@ -65,20 +66,16 @@ function assertBaseUsable(): void {
     API_BASE: process.env.API_BASE,
     NEXT_PUBLIC_API_BASE: process.env.NEXT_PUBLIC_API_BASE,
   });
-  if (problems.length > 0) throw new StoreUnavailableError(`Store server address is wrong. ${problems[0]}`);
-}
-
-/**
- * The store server still spells the brand with one L in some product and Club texts. Show
- * it as Organikally. Web and email addresses are lower case, so they are left alone. Remove
- * this once the server's own texts are corrected.
- */
-function named<T>(body: T): T {
-  return JSON.parse(JSON.stringify(body).replaceAll('Organikaly', 'Organikally')) as T;
+  if (problems.length > 0)
+    throw new StoreUnavailableError(`Store server address is wrong. ${problems[0]}`);
 }
 
 /** Like getJson, but a failure throws (a 404 can map to null when `notFoundIsNull`). */
-async function getJsonStrict<T>(path: string, opts: FetchOpts, notFoundIsNull = false): Promise<T | null> {
+async function getJsonStrict<T>(
+  path: string,
+  opts: FetchOpts,
+  notFoundIsNull = false,
+): Promise<T | null> {
   assertBaseUsable();
   let res: Response;
   try {
@@ -87,11 +84,15 @@ async function getJsonStrict<T>(path: string, opts: FetchOpts, notFoundIsNull = 
     throw new StoreUnavailableError('The store server could not be reached.');
   }
   if (res.status === 404 && notFoundIsNull) return null;
-  if (!res.ok) throw new StoreUnavailableError(`The store server answered ${res.status}.`, res.status);
+  if (!res.ok)
+    throw new StoreUnavailableError(`The store server answered ${res.status}.`, res.status);
   try {
     return named((await res.json()) as T);
   } catch {
-    throw new StoreUnavailableError('The store server sent an answer we could not read.', res.status);
+    throw new StoreUnavailableError(
+      'The store server sent an answer we could not read.',
+      res.status,
+    );
   }
 }
 
@@ -141,7 +142,8 @@ export async function getProducts(query: ProductQuery = {}): Promise<Paginated<S
     `/store/products${productSearchParams(query)}`,
     { next: { tags: [PRODUCTS_TAG], revalidate: 300 } },
   );
-  if (!page || !Array.isArray(page.items)) throw new StoreUnavailableError('The product list came back in an unexpected shape.');
+  if (!page || !Array.isArray(page.items))
+    throw new StoreUnavailableError('The product list came back in an unexpected shape.');
   return page;
 }
 
@@ -254,7 +256,13 @@ export function getProductReviews(slug: string, page = 1): Promise<ReviewsPage> 
   return getJson(
     `/store/products/${encodeURIComponent(slug)}/reviews?page=${page}&page_size=10`,
     { cache: 'no-store' },
-    { items: [], total: 0, page: 1, page_size: 0, summary: { average: null, count: 0, histogram: {} } },
+    {
+      items: [],
+      total: 0,
+      page: 1,
+      page_size: 0,
+      summary: { average: null, count: 0, histogram: {} },
+    },
   );
 }
 

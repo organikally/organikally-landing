@@ -621,6 +621,8 @@ export type MembershipPlan = {
   non_member_redeem_pct: number;
   max_redeem_pct_of_order: number;
   welcome_coins: number;
+  /** Given once a year on the member's birthday (newer server). */
+  birthday_coins?: number;
   benefits: string[];
   active: boolean;
 };

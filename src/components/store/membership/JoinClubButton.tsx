@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { Loader2 } from 'lucide-react';
 import { useAuth } from '@/lib/store/auth-context';
 import { storeApi, ApiError, newIdempotencyKey } from '@/lib/store/client';
+import { BTN_PRIMARY } from '@/components/store/ui/styles';
 import { loadRazorpay, openRazorpay, THEME_COLOR } from '@/lib/store/razorpay';
 
 // Join flow (MEMBERSHIP_CONTRACT §7). Guests are routed to sign in with a return to
@@ -96,20 +97,12 @@ export default function JoinClubButton({
 
   return (
     <div>
-      <button
-        type="button"
-        onClick={join}
-        disabled={busy}
-        className={
-          className ??
-          'inline-flex w-full items-center justify-center gap-2 rounded-full bg-yellow px-7 py-3.5 font-semibold text-ink transition hover:bg-yellow-deep disabled:cursor-not-allowed disabled:opacity-60'
-        }
-      >
+      <button type="button" onClick={join} disabled={busy} className={className ?? BTN_PRIMARY}>
         {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
         {busy ? 'Opening secure checkout' : label}
       </button>
       {error && (
-        <p className="mt-3 text-sm text-rust" role="alert">
+        <p className="mt-3 text-note text-red-700" role="alert">
           {error}
         </p>
       )}

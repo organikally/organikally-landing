@@ -5,6 +5,7 @@
 // NEVER computes money as a source of truth — the backend total is authoritative;
 // the client only displays the server's `*_paise`/INR values.
 
+import { named } from './named.ts';
 import type {
   CartView,
   CheckoutResponse,
@@ -151,7 +152,7 @@ async function request<T>(path: string, opts: ReqOpts = {}): Promise<T> {
     }
     if (text) {
       try {
-        data = JSON.parse(text);
+        data = named(JSON.parse(text));
       } catch {
         data = text;
       }
