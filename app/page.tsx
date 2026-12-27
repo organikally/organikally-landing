@@ -8,8 +8,7 @@ import StoreProviders from '@/components/store/StoreProviders';
 import Banners from '@/components/market/Banners';
 import MealTabs from '@/components/market/MealTabs';
 import KhudDekho from '@/components/market/KhudDekho';
-import TwoDoors from '@/components/market/TwoDoors';
-import SnackShelf from '@/components/market/SnackShelf';
+import SnackStall from '@/components/market/SnackStall';
 import SeeAll from '@/components/market/SeeAll';
 import RecipeNotebook from '@/components/market/RecipeNotebook';
 import Tile from '@/components/market/Tile';
@@ -31,7 +30,7 @@ import { categoryHref, categorySlug } from '@/lib/store/categories';
 import type { StorefrontProduct } from '@/lib/store/types';
 
 // The homepage is the front of the shop. Products come first: departments, four packs, what to
-// cook, oil and dals, then the snack jars. The khud dekho stories, recipes and the Club follow. ISR: tagged fetches revalidate on catalog publish.
+// cook, then the snack jars. The khud dekho stories, recipes and the Club follow. ISR: tagged fetches revalidate on catalog publish.
 export const revalidate = 300;
 
 // Home inherits the root layout's default title/OG; it only needs its own
@@ -41,8 +40,6 @@ export const metadata: Metadata = {
   // Business profile ownership check for ChatGPT. Keep it: removing it can drop the verification.
   other: { 'business-profile-verification': 'Up6X30Dvq-M8pLgov_MOJfDGzUEvG20UXEYnjwe2hUk' },
 };
-
-const oils = ['cold-pressed-yellow-mustard-oil-1l', 'cold-pressed-yellow-mustard-oil-5l'];
 
 const reads = [
   'unpolished-dals-what-polishing-removes',
@@ -69,7 +66,6 @@ export default async function Home() {
   const free = config ? rupees(config.free_shipping_threshold_paise) : null;
   const flat = config ? rupees(config.flat_fee_paise) : null;
   const clubOff = plan.active === false ? 0 : Math.round((plan.member_discount_bps ?? 0) / 100);
-  const beans = categories.find((c) => c.key === 'Pulses')?.count;
   const shelfOne = pick(starters).slice(0, 4);
   const articles = reads.flatMap((slug) => posts.find((p) => p.slug === slug) ?? []);
 
@@ -153,8 +149,7 @@ export default async function Home() {
 
           <div className="mx-auto mt-16 grid max-w-[1296px] grid-cols-1 gap-16 px-4 lg:mt-24 lg:gap-24 lg:px-6">
             <MealTabs products={products} />
-            <TwoDoors oils={pick(oils)} beans={beans} />
-            <SnackShelf products={products} />
+            <SnackStall products={products} />
           </div>
 
           <div className="mt-20 lg:mt-28">

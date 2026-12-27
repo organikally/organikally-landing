@@ -1,9 +1,10 @@
 'use client';
 
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import type { CSSProperties } from 'react';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { made, madeHref, type Tool } from '@/lib/story/made';
+import { useNear, usePaintedLoop } from './usePaintedLoop';
 
 /** Left, top, right and bottom, in pixels of the painting. */
 type Box = readonly [number, number, number, number];
@@ -51,71 +52,27 @@ function place(wide: [Box, Box], tall: [Box, Box]): CSSProperties {
   return { ...side('w', wide), ...side('t', tall) } as CSSProperties;
 }
 
-/**
- * One person in the courtyard. Everything around them is one link. Point at it and they start
- * working; look away and they finish the turn and stop. A phone has no pointer, so there the
- * person in the middle of the screen works.
- */
+/** One person in the courtyard. Everything around them is one link to their page. */
 function Worker({ id, near }: { id: Tool; near: boolean }) {
   const { line, short, wide, tall } = signs[id];
   const { sign } = made.find((m) => m.id === id)!;
-  const link = useRef<HTMLAnchorElement>(null);
-  const video = useRef<HTMLVideoElement>(null);
-  const [src, setSrc] = useState<string>();
-  const [moving, setMoving] = useState(false);
-
-  useEffect(() => {
-    if (!near || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const phone = window.matchMedia('(max-width: 639px)');
-    const choose = () => setSrc(`/media/home2/khud/${id}${phone.matches ? '-tall' : ''}.mp4`);
-    choose();
-    phone.addEventListener('change', choose);
-    return () => phone.removeEventListener('change', choose);
-  }, [near, id]);
-
-  const start = () => {
-    const v = video.current;
-    if (!v?.src) return;
-    v.loop = true;
-    v.play().catch(() => {});
-  };
-  const finish = () => {
-    if (video.current) video.current.loop = false;
-  };
-
-  useEffect(() => {
-    if (!src || window.matchMedia('(hover: hover)').matches) return;
-    const watch = new IntersectionObserver(([e]) => (e?.isIntersecting ? start() : finish()), {
-      rootMargin: '-50% 0px -50% 0px',
-    });
-    if (link.current) watch.observe(link.current);
-    return () => watch.disconnect();
-  }, [src]);
+  const loop = usePaintedLoop<HTMLAnchorElement>(
+    near,
+    { wide: `/media/home2/khud/${id}.mp4`, tall: `/media/home2/khud/${id}-tall.mp4` },
+    639,
+  );
 
   return (
     <li>
       <Link
-        ref={link}
+        {...loop.host}
         href={madeHref(id)}
         className="khud-at khud-zone group"
         style={place([wide.zone, [0, 0, ...WIDE]], [tall.zone, [0, 0, ...TALL]])}
-        onPointerEnter={(e) => e.pointerType === 'mouse' && start()}
-        onPointerLeave={(e) => e.pointerType === 'mouse' && finish()}
-        onFocus={start}
-        onBlur={finish}
       >
         <video
-          ref={video}
-          src={src}
-          preload="auto"
-          muted
-          playsInline
-          disablePictureInPicture
-          tabIndex={-1}
-          aria-hidden="true"
-          onPlaying={() => setMoving(true)}
-          onEnded={() => setMoving(false)}
-          className={`khud-at khud-worker ${moving ? 'opacity-100' : 'opacity-0'}`}
+          {...loop.video}
+          className={`khud-at khud-worker ${loop.moving ? 'opacity-100' : 'opacity-0'}`}
           style={place([wide.worker, wide.zone], [tall.worker, tall.zone])}
         />
         <span
@@ -141,21 +98,7 @@ function Worker({ id, near }: { id: Tool; near: boolean }) {
 
 /** A painted village courtyard where the food is made. The words are real text on its blank boards. */
 export default function KhudDekho() {
-  const yard = useRef<HTMLDivElement>(null);
-  const [near, setNear] = useState(false);
-
-  useEffect(() => {
-    const watch = new IntersectionObserver(
-      ([e]) => {
-        if (!e?.isIntersecting) return;
-        setNear(true);
-        watch.disconnect();
-      },
-      { rootMargin: '200px' },
-    );
-    if (yard.current) watch.observe(yard.current);
-    return () => watch.disconnect();
-  }, []);
+  const [yard, near] = useNear<HTMLDivElement>();
 
   return (
     <section aria-labelledby="khud" className="mx-auto max-w-[1296px] sm:px-4 lg:px-6">

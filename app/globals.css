@@ -199,9 +199,183 @@
   .market-ground {
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360' fill='none' stroke='%231E472B' stroke-opacity='.06' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M60 170C62 120 74 80 96 44M70 118c-14-4-22-14-22-28 14 4 21 13 22 28Zm3-6c12-6 24-4 34 5-13 6-25 4-34-5Zm7-32c-13-5-20-15-19-29 13 5 20 15 19 29Zm4-6c12-5 23-3 33 6-12 5-24 4-33-6ZM250 330c4-52 20-92 48-124M262 278c-14-5-21-15-20-29 13 5 20 15 20 29Zm4-6c13-5 24-3 33 7-12 5-24 3-33-7Zm10-32c-12-6-18-16-16-30 12 6 18 16 16 30Zm5-5c13-4 24-1 32 9-13 4-24 1-32-9Z'/%3E%3Ccircle cx='230' cy='70' r='26'/%3E%3Cpath d='M204 70a26 9 0 0 0 52 0M110 270h70a35 32 0 0 1-70 0ZM122 262c4-10 12-10 16 0 4-14 14-14 18 0 3-8 9-8 12 0'/%3E%3C/svg%3E");
   }
-  /* The carved shelf the snack jars stand on, with the names below it. */
-  .snack-plank {
-    background: url('/media/home2/snacks/plank.webp') 0 calc(100% - 4.75rem) / auto 2.5rem repeat-x;
+  /* The painted chai stall. --u is one pixel of the painting, so everything on it scales
+     together. The tall stall first, then the wide one for computers. */
+  .stall {
+    container-type: inline-size;
+    position: relative;
+    max-width: 520px;
+    margin-inline: auto;
+  }
+  .stall > * {
+    --u: calc(100cqw / 1024);
+    --row: calc(660 * var(--u));
+    --first: calc(510 * var(--u));
+    --jar: calc(372 * var(--u));
+    --tag: calc(322 * var(--u));
+    --rest: calc(54 * var(--u));
+    --hang: calc(-36 * var(--u));
+  }
+  .stall-paint {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    mix-blend-mode: multiply;
+  }
+  .stall-shelves {
+    flex: 1;
+    background: url('/media/home2/snacks/stall-row.webp') bottom / 100% var(--row) repeat-y;
+  }
+  .stall-sign {
+    position: absolute;
+    left: 18.7%;
+    top: calc(200 * var(--u));
+    display: flex;
+    width: 62.5%;
+    height: calc(130 * var(--u));
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    font-size: 5.3cqw;
+    line-height: 1;
+    color: rgb(var(--forest));
+  }
+  .stall-man {
+    position: absolute;
+    left: calc(160 * var(--u));
+    top: calc(325 * var(--u));
+    width: calc(330 * var(--u));
+    height: calc(420 * var(--u));
+  }
+  .stall-jars {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: var(--first);
+    grid-auto-rows: var(--row);
+    margin: 0 15.1% 0;
+    padding: calc(755 * var(--u)) 0 calc(255 * var(--u));
+  }
+  .stall-jar {
+    position: relative;
+    display: block;
+    height: 100%;
+  }
+  /* In each photo the jar is 560 of 640 tall, its base at 580 and its middle at 200 of 500. */
+  .stall-photo {
+    position: absolute;
+    bottom: calc(var(--rest) - var(--jar) * 0.107);
+    left: 50%;
+    width: auto;
+    max-width: none;
+    height: calc(var(--jar) * 1.1429);
+    transform: translateX(-40%);
+    transition: translate 0.3s var(--ease);
+  }
+  .stall-tag {
+    position: absolute;
+    top: calc(100% + var(--hang));
+    left: 50%;
+    z-index: 1;
+    display: flex;
+    width: var(--tag);
+    aspect-ratio: 951 / 713;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin-left: calc(var(--tag) / -2);
+    padding-top: calc(var(--tag) * 0.19);
+    text-align: center;
+    color: rgb(var(--ink));
+    background: url('/media/home2/snacks/tag.webp') center / 100% 100% no-repeat;
+    transform-origin: 50% 0;
+    transition: transform 0.3s var(--ease);
+  }
+  .stall-name {
+    font-size: max(0.75rem, 3.5cqw);
+    line-height: 1.15;
+  }
+  .stall-name span {
+    display: block;
+    white-space: nowrap;
+  }
+  .stall-price {
+    margin-top: 0.15em;
+    font-size: max(0.8125rem, 4cqw);
+    font-weight: 700;
+    line-height: 1.1;
+  }
+  @media (hover: hover) {
+    a.stall-jar:hover .stall-photo {
+      translate: 0 -2%;
+    }
+    a.stall-jar:hover .stall-tag {
+      transform: rotate(-3deg);
+    }
+  }
+  @media (min-width: 640px) and (max-width: 1023px) {
+    .stall-jars {
+      grid-template-columns: 1fr 1fr 1fr;
+    }
+    .stall > * {
+      --jar: calc(330 * var(--u));
+      --tag: calc(224 * var(--u));
+    }
+    /* A little to the left, so the loose chips stay on the shelf. */
+    .stall-photo {
+      transform: translateX(-46%);
+    }
+    .stall-tag {
+      margin-left: calc(var(--tag) / -2 - 16 * var(--u));
+    }
+    .stall-name {
+      font-size: max(0.75rem, 2.4cqw);
+    }
+    .stall-price {
+      font-size: max(0.8125rem, 2.8cqw);
+    }
+  }
+  @media (min-width: 1024px) {
+    .stall {
+      max-width: none;
+    }
+    .stall > * {
+      --u: calc(100cqw / 1536);
+      --pitch: calc(998 * var(--u) / var(--n));
+      --jar: min(calc(272 * var(--u)), calc(var(--pitch) * 1.64));
+      --tag: min(calc(152 * var(--u)), calc(var(--pitch) * 0.92));
+      --rest: 0px;
+      --hang: calc(37 * var(--u));
+    }
+    .stall-sign {
+      left: calc(412 * var(--u));
+      top: calc(124 * var(--u));
+      width: calc(736 * var(--u));
+      height: calc(136 * var(--u));
+      font-size: 4.3cqw;
+    }
+    .stall-man {
+      left: 0;
+      top: calc(225 * var(--u));
+      width: calc(350 * var(--u));
+      height: calc(407 * var(--u));
+    }
+    .stall-jars {
+      display: flex;
+      justify-content: space-evenly;
+      height: calc(855 * var(--u));
+      margin: 0;
+      padding: 0 calc(198 * var(--u)) calc(251 * var(--u)) calc(340 * var(--u));
+    }
+    .stall-jars li {
+      width: min(var(--pitch), calc(200 * var(--u)));
+    }
+    .stall-name {
+      font-size: max(0.75rem, 1.12cqw);
+    }
+    .stall-price {
+      font-size: max(0.8125rem, 1.32cqw);
+    }
   }
   /* The painted courtyard. Words sit on its blank boards and scale with the painting,
      so every size below is in cqw: one hundredth of the painting's width. */
