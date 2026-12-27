@@ -63,8 +63,7 @@ export default function RecentlyViewed({ excludeSlug }: { excludeSlug?: string }
   if (items.length === 0) return null;
   return (
     <section className="mt-14 md:mt-20" aria-label="Recently viewed">
-      <p className="eyebrow">Pick up where you left off</p>
-      <h2 className="mt-3 font-display text-2xl text-ink md:text-3xl">Recently viewed</h2>
+      <h2 className="text-title">Recently viewed</h2>
       <div className="no-scrollbar -mx-5 mt-6 flex snap-x gap-4 overflow-x-auto px-5 pb-2 md:mx-0 md:px-0">
         {items.map((r) => (
           <Link
@@ -72,7 +71,7 @@ export default function RecentlyViewed({ excludeSlug }: { excludeSlug?: string }
             href={`/store/${r.slug}/`}
             className="group w-40 shrink-0 snap-start sm:w-44"
           >
-            <span className="block overflow-hidden rounded-card border border-line bg-paper shadow-sm transition duration-300 ease-brand group-hover:-translate-y-1 group-hover:shadow-md">
+            <span className="block overflow-hidden rounded-[20px] bg-market-wheat transition duration-300 ease-brand group-hover:-translate-y-1">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={r.image}

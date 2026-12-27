@@ -3,11 +3,18 @@ import Link from 'next/link';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { ChevronRight } from 'lucide-react';
 import JsonLd from '@/components/seo/JsonLd';
-import Filters from '@/components/store/Filters';
-import Pagination from '@/components/store/Pagination';
-import ProductCard from '@/components/store/ProductCard';
+import DepartmentBar from '@/components/shop/DepartmentBar';
+import ListTools from '@/components/shop/ListTools';
+import ProductGrid, { PAGE_SIZE } from '@/components/shop/ProductGrid';
+import { shopDepartments } from '@/components/shop/departments';
 import { getCategoriesStrict, getProducts, type ProductQuery } from '@/lib/store/api';
-import { categoryHref, categoryIntro, categorySlug, findCategory, slugify } from '@/lib/store/categories';
+import {
+  categoryHref,
+  categoryIntro,
+  categorySlug,
+  findCategory,
+  slugify,
+} from '@/lib/store/categories';
 import { readListingFilters } from '@/lib/store/listing-query';
 import { storeBreadcrumbSchema, storeItemListSchema } from '@/lib/schema';
 import { SITE_URL } from '@/lib/site';
@@ -17,8 +24,6 @@ import { SITE_URL } from '@/lib/site';
 // refreshes it on demand. A read failure throws (see the shop's error screen) instead of
 // showing "no products", so a bad moment is never cached as an empty category.
 export const revalidate = 300;
-
-const PAGE_SIZE = 12;
 
 type Params = { slug: string };
 type SP = Record<string, string | string[] | undefined>;
@@ -41,7 +46,9 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
       title: `${cat.label} · Organikaly`,
       description: intro,
       url: `${SITE_URL}${path}`,
-      images: [{ url: '/hero/poster.jpg', width: 1280, height: 720, alt: `Organikaly ${cat.label}` }],
+      images: [
+        { url: '/hero/poster.jpg', width: 1280, height: 720, alt: `Organikaly ${cat.label}` },
+      ],
     },
   };
 }
@@ -76,10 +83,17 @@ export default async function CategoryPage({
     page_size: PAGE_SIZE,
   };
   const products = await getProducts(query);
-  const totalPages = Math.max(1, Math.ceil((products.total || 0) / (products.page_size || PAGE_SIZE)));
   const path = categoryHref(s);
   const narrowed =
-    f.min_price != null || f.max_price != null || f.availability === 'in_stock' || !!f.q || f.page > 1;
+    f.min_price != null ||
+    f.max_price != null ||
+    f.availability === 'in_stock' ||
+    !!f.q ||
+    f.page > 1;
+
+  const all = shopDepartments(categories);
+  const here = all.find((d) => d.id === s);
+  const name = here?.label ?? cat.label;
 
   return (
     <>
@@ -97,55 +111,58 @@ export default async function CategoryPage({
           ),
         ]}
       />
-      <div className="mx-auto max-w-container px-5 pb-24 md:px-10">
-        <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 pt-6 text-sm text-ink-faint">
-          <Link href="/store/" className="hover:text-ink">
-            Shop
-          </Link>
-          <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
-          <span className="text-ink-muted">{cat.label}</span>
-        </nav>
-
-        <header className="border-b border-line py-8 md:py-10">
-          <p className="eyebrow">The Organikaly store</p>
-          <h1 className="mt-4 font-display text-3xl font-semibold text-ink md:text-4xl">{cat.label}</h1>
-          <p className="mt-3 max-w-2xl text-ink-muted">{categoryIntro(cat.label, s, cat.count)}</p>
+      <div className="mx-auto max-w-[1296px] px-4 pb-16 lg:px-6 lg:pb-24">
+        <header
+          className={`relative rounded-[24px] px-6 py-6 md:px-12 md:py-10 lg:rounded-[32px] lg:px-16 ${here?.panel ?? 'bg-market-wheat'}`}
+        >
+          <nav aria-label="Breadcrumb" className="flex items-center gap-1 text-note text-ink">
+            <Link
+              href="/store/"
+              className="-ml-2 flex h-8 items-center rounded-full px-2 underline-offset-4 hover:underline"
+            >
+              Shop
+            </Link>
+            <ChevronRight className="h-4 w-4" aria-hidden="true" />
+            <span aria-current="page">{name}</span>
+          </nav>
+          <h1 className="mt-2 text-head">{name}</h1>
+          <p className="mt-2 max-w-[60%] text-copy text-ink md:mt-4 md:max-w-[480px] lg:text-lead">
+            {categoryIntro(cat.label, s, cat.count)}
+          </p>
+          {here && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={here.art}
+              alt=""
+              width={340}
+              height={320}
+              fetchPriority="high"
+              className="absolute bottom-4 right-4 h-28 w-auto md:bottom-8 md:right-16 md:h-48"
+            />
+          )}
         </header>
 
-        <div className="mt-6 rounded-card border border-line bg-surface/70 px-5 py-4 md:px-6">
-          <Filters categories={categories} activeSlug={s} />
-        </div>
+        <DepartmentBar
+          items={all.map(({ id, label, art, href }) => ({ id, label, art, href }))}
+          active={s}
+        />
 
-        {products.items.length === 0 ? (
-          <div className="mt-16 rounded-card border border-line bg-surface px-6 py-16 text-center">
-            <p className="font-display text-2xl text-ink">
-              {narrowed ? 'No products match your filters.' : `Nothing in ${cat.label} right now.`}
-            </p>
-            <p className="mt-2 text-ink-muted">
-              {narrowed
-                ? 'Try widening the price range or clearing filters to see everything in this category.'
-                : 'Please check back soon, or browse the rest of the shop.'}
-            </p>
-            <Link
-              href={narrowed ? path : '/store/'}
-              className="mt-6 inline-flex rounded-full bg-yellow px-6 py-3 font-semibold text-ink transition hover:bg-yellow-deep"
-            >
-              {narrowed ? `Show all ${cat.label}` : 'Browse the shop'}
-            </Link>
-          </div>
-        ) : (
-          <>
-            <p className="mt-8 text-sm text-ink-faint">
-              {products.total} {products.total === 1 ? 'product' : 'products'}
-            </p>
-            <div className="mt-5 grid grid-cols-2 gap-5 md:grid-cols-3 md:gap-6 lg:grid-cols-4">
-              {products.items.map((p) => (
-                <ProductCard key={p.id} product={p} />
-              ))}
-            </div>
-            <Pagination page={products.page || f.page} totalPages={totalPages} />
-          </>
-        )}
+        <div className="pt-6">
+          <ListTools count={products.total} />
+          <ProductGrid
+            products={products}
+            page={f.page}
+            sorted={Boolean(f.sort)}
+            empty={{
+              title: narrowed ? 'Nothing matches that.' : `Nothing in ${name} right now.`,
+              text: narrowed
+                ? 'Try a wider price range, or see the whole department.'
+                : 'Please check back soon.',
+              href: narrowed ? path : '/store/',
+              action: narrowed ? `Show all ${name}` : 'See the whole shop',
+            }}
+          />
+        </div>
       </div>
     </>
   );

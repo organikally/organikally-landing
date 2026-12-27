@@ -27,7 +27,7 @@ export default function JournalIndex() {
         ])}
       />
       <SiteHeader />
-      <main id="main" className="min-h-dvh bg-paper pt-32 md:pt-40">
+      <main id="main" className="min-h-dvh bg-paper pt-10 md:pt-14">
         <div className="mx-auto max-w-container px-5 pb-28 md:px-10">
           <p className="eyebrow">The journal</p>
           <h1 className="t-headline mt-6 max-w-2xl font-semibold text-ink">

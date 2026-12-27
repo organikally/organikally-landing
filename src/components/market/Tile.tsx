@@ -3,14 +3,19 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { Check, ShoppingCart, Star } from 'lucide-react';
-import { rupees } from '@/components/home/money';
-import { shortNames } from '@/components/home/scenes';
 import { useCart } from '@/lib/store/cart-context';
 import type { StorefrontProduct } from '@/lib/store/types';
-import { photoOf } from './data';
+import { nameOf, photoOf } from './data';
+import { rupees } from './money';
 
 /** One product: big kitchen photo, the Add button on its corner, then size, name and price. */
-export default function Tile({ product: p, onDark = false }: { product: StorefrontProduct; onDark?: boolean }) {
+export default function Tile({
+  product: p,
+  onDark = false,
+}: {
+  product: StorefrontProduct;
+  onDark?: boolean;
+}) {
   const { add, busy, isMember } = useCart();
   const [added, setAdded] = useState(false);
   const [refusal, setRefusal] = useState<string | null>(null);
@@ -41,7 +46,7 @@ export default function Tile({ product: p, onDark = false }: { product: Storefro
   };
 
   return (
-    <article className="group">
+    <article className="group relative">
       <div className="relative overflow-hidden rounded-[20px] bg-market-wheat">
         <Link href={href} aria-label={p.name} className="block">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -55,8 +60,18 @@ export default function Tile({ product: p, onDark = false }: { product: Storefro
           />
         </Link>
         {canAdd ? (
-          <button type="button" onClick={onAdd} disabled={busy} aria-label={`Add ${p.name} to cart`} className={`${button} hover:bg-yellow hover:text-ink`}>
-            {added ? <Check className="h-5 w-5" /> : <ShoppingCart className="h-5 w-5" strokeWidth={1.8} />}
+          <button
+            type="button"
+            onClick={onAdd}
+            disabled={busy}
+            aria-label={`Add ${p.name} to cart`}
+            className={`${button} hover:bg-yellow hover:text-ink`}
+          >
+            {added ? (
+              <Check className="h-5 w-5" />
+            ) : (
+              <ShoppingCart className="h-5 w-5" strokeWidth={1.8} />
+            )}
             {added ? 'Added' : 'Add'}
           </button>
         ) : (
@@ -72,13 +87,21 @@ export default function Tile({ product: p, onDark = false }: { product: Storefro
             {p.rating_avg.toFixed(1)} ({p.rating_count})
           </p>
         )}
-        <h3 className="!text-current font-sans text-copy font-semibold !leading-6">
+        <h3 className="font-sans text-copy font-semibold !leading-6 !text-current">
           <Link href={href} className="underline-offset-4 hover:underline">
-            {shortNames[p.slug] ?? p.name}
+            {nameOf(p)}
           </Link>
           {p.pack_size && <span className="font-normal">, {p.pack_size}</span>}
         </h3>
-        <p className="tnum mt-1 text-lead font-semibold !leading-7">{rupees(p.price_paise)}</p>
+        <p className="tnum mt-1 text-lead font-semibold !leading-7">
+          {rupees(p.price_paise)}
+          {p.compare_at_price_paise != null && p.compare_at_price_paise > p.price_paise && (
+            <s className="ml-2 text-note font-normal text-ink-muted">
+              <span className="sr-only">Usual price </span>
+              {rupees(p.compare_at_price_paise)}
+            </s>
+          )}
+        </p>
         {p.member_price_paise != null && p.member_price_paise < p.price_paise && (
           <p className="tnum text-note">{rupees(p.member_price_paise)} with the Club</p>
         )}

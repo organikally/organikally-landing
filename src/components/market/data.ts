@@ -1,4 +1,6 @@
-// Content for homepage version 2, the shop-style page.
+// Content and looks shared by the homepage and the shop.
+
+import type { StorefrontProduct } from '@/lib/store/types';
 
 export type Banner = {
   key: string;
@@ -143,7 +145,84 @@ const photos = new Set([
   'rajma-red-small-jammu-1kg',
   'kala-chana-whole-1kg',
   'lobiya-1kg',
+  'soyabean-whole-1kg',
+  'green-dry-peas-1kg',
+  'white-dry-peas-1kg',
+  'urad-gota-1kg',
+  'urad-mogar-1kg',
+  'urad-chilka-1kg',
+  'rajma-chitra-desi-small-1kg',
+  'moong-whole-1kg',
+  'moong-chilka-1kg',
+  'masoor-whole-1kg',
 ]);
 
 export const photoOf = (slug: string, fallback: string) =>
   photos.has(slug) ? `/media/home2/cards/${slug}.webp` : fallback;
+
+/** The short kitchen names used on cards. The product page keeps the full name. */
+const shortNames: Record<string, string> = {
+  'maharashtra-khapli-atta-2kg': 'Khapli atta',
+  'maharashtra-khapli-atta-5kg': 'Khapli atta',
+  'organic-toor-arhar-dal-1kg': 'Toor dal',
+  'organic-rajma-kidney-beans-1kg': 'Rajma red',
+  'organic-moong-dal-split-1kg': 'Moong dal',
+  'organic-chana-dal-1kg': 'Chana dal',
+  'organic-urad-dal-whole-black-1kg': 'Urad whole',
+  'masoor-malka-1kg': 'Masoor malka',
+  'rajma-chitra-1kg': 'Rajma chitra',
+  'moong-whole-1kg': 'Moong whole',
+  'kala-chana-whole-1kg': 'Kala chana',
+  'lobiya-1kg': 'Lobiya',
+  'rajma-red-small-jammu-1kg': 'Jammu rajma',
+  'green-dry-peas-1kg': 'Green peas',
+  'organic-jaggery-gur-1kg': 'Jaggery',
+  'desi-khand-raw-cane-sugar-1kg': 'Desi khand',
+  'cold-pressed-yellow-mustard-oil-1l': 'Mustard oil',
+  'cold-pressed-yellow-mustard-oil-5l': 'Mustard oil',
+  'soyabean-whole-1kg': 'Soyabean',
+  'white-dry-peas-1kg': 'White peas',
+  'urad-gota-1kg': 'Urad gota',
+  'urad-mogar-1kg': 'Urad mogar',
+  'urad-chilka-1kg': 'Urad chilka',
+  'rajma-chitra-desi-small-1kg': 'Rajma chitra, small',
+  'moong-chilka-1kg': 'Moong chilka',
+  'masoor-whole-1kg': 'Masoor whole',
+  'masoor-dal-1kg': 'Masoor dal',
+  'stone-ground-whole-wheat-atta-5kg': 'Whole wheat atta',
+  'organic-coriander-dhania-powder-200g': 'Dhania powder',
+  'organic-red-chilli-lal-mirch-powder-200g': 'Lal mirch powder',
+  'organic-turmeric-haldi-powder-200g': 'Haldi powder',
+  'lemon-pickle-nimbu-ka-achaar-400g': 'Nimbu achaar',
+  'mango-pickle-aam-ka-achaar-500g': 'Aam achaar',
+  'raw-forest-honey-500g': 'Forest honey',
+  'a2-desi-cow-ghee-bilona-500ml': 'A2 cow ghee',
+  'cold-pressed-virgin-coconut-oil-500ml': 'Coconut oil',
+  'cold-pressed-sesame-til-oil-1l': 'Til oil',
+  'cold-pressed-groundnut-mungfali-oil-1l': 'Groundnut oil',
+};
+
+/** Short name when we have one, else the store's name without the pack size at its end. */
+export const nameOf = (p: Pick<StorefrontProduct, 'slug' | 'name'>) =>
+  shortNames[p.slug] ?? p.name.replace(/\s+\d+(\.\d+)?\s?(kg|g|ml|l)$/i, '');
+
+/** What can be bought today comes first; otherwise the store's own order is kept. */
+export const stockFirst = <T extends { in_stock: boolean }>(items: T[]): T[] => [
+  ...items.filter((p) => p.in_stock),
+  ...items.filter((p) => !p.in_stock),
+];
+
+type Look = { art: string; panel: string };
+
+/** Each department's drawing and panel colour, the same everywhere it appears. */
+const looks: Record<string, Look> = {
+  Pulses: { art: '/media/home2/cat/cat-pulses.webp', panel: 'bg-market-pista' },
+  'Grains & Flours': { art: '/media/home2/cat/cat-grains-flours.webp', panel: 'bg-market-wheat' },
+  Oils: { art: '/media/home2/cat/cat-oils.webp', panel: 'bg-market-haldi' },
+  Sweeteners: { art: '/media/home2/cat/cat-sweeteners.webp', panel: 'bg-market-geru' },
+  'Ghee & Honey': { art: '/media/home2/cat/cat-ghee-honey.webp', panel: 'bg-market-maida' },
+  'Spices & Masala': { art: '/media/home2/cat/cat-spices-masala.webp', panel: 'bg-market-geru' },
+  'Pickles & Preserves': { art: '/media/home2/cat/cat-pickles-preserves.webp', panel: 'bg-market-pista' },
+};
+
+export const lookOf = (key: string): Look => looks[key] ?? { art: '/media/home2/cat/cat-pulses.webp', panel: 'bg-market-wheat' };

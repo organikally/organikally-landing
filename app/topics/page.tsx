@@ -22,7 +22,7 @@ export default function TopicsPage() {
     <>
       <JsonLd data={breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Guides', path: '/topics/' }])} />
       <SiteHeader />
-      <main id="main" className="min-h-dvh bg-paper pt-32 md:pt-40">
+      <main id="main" className="min-h-dvh bg-paper pt-10 md:pt-14">
         <div className="mx-auto max-w-container px-5 pb-28 md:px-10">
           <h1 className="t-headline max-w-2xl font-semibold text-ink">Guides by topic</h1>
           <ul className="mt-12 grid gap-6 md:grid-cols-2">

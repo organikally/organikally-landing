@@ -43,7 +43,9 @@ export default function Banners() {
     >
       <div
         ref={track}
-        onScroll={(e) => setIndex(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}
+        onScroll={(e) =>
+          setIndex(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))
+        }
         onTouchStart={() => setPlaying(false)}
         className="no-scrollbar flex snap-x snap-mandatory overflow-x-auto"
       >
@@ -96,7 +98,9 @@ export default function Banners() {
             }}
             className="flex h-8 items-center px-1.5"
           >
-            <span className={`h-2 rounded-full transition-all duration-300 ${i === index ? 'w-10 bg-market-haldi' : 'w-2 bg-white'}`} />
+            <span
+              className={`h-2 rounded-full transition-all duration-300 ${i === index ? 'w-10 bg-market-haldi' : 'w-2 bg-white'}`}
+            />
           </button>
         ))}
         <button
@@ -105,7 +109,11 @@ export default function Banners() {
           onClick={() => setPlaying((p) => !p)}
           className="flex h-8 w-8 items-center justify-center text-white"
         >
-          {playing ? <Pause className="h-3.5 w-3.5 fill-current" /> : <Play className="h-3.5 w-3.5 fill-current" />}
+          {playing ? (
+            <Pause className="h-3.5 w-3.5 fill-current" />
+          ) : (
+            <Play className="h-3.5 w-3.5 fill-current" />
+          )}
         </button>
       </div>
     </section>

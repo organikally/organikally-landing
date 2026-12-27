@@ -64,7 +64,7 @@ export default async function JournalPost({ params }: { params: Promise<{ slug: 
         ]}
       />
       <SiteHeader />
-      <main id="main" className="min-h-dvh bg-paper pt-32 md:pt-40">
+      <main id="main" className="min-h-dvh bg-paper pt-10 md:pt-14">
         <article className="mx-auto max-w-[52rem] px-5 pb-24 md:px-10">
           <Link
             href="/journal/"

@@ -3,7 +3,7 @@
 import { Suspense, useContext, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { ChevronDown, Menu, Search, ShoppingBag, User, X } from 'lucide-react';
+import { ChevronRight, Menu, Search, ShoppingBag, User, X } from 'lucide-react';
 import { nav } from '@/lib/site';
 import { useAuth } from '@/lib/store/auth-context';
 import { CartContext, useCart } from '@/lib/store/cart-context';
@@ -13,7 +13,12 @@ import Wordmark from '@/components/ui/Wordmark';
 import type { StoreCategory } from '@/lib/store/types';
 
 export type Department = { label: string; href: string; thumb: string; count?: number };
-type Props = { departments: Department[]; categories: StoreCategory[] };
+type Props = {
+  departments: Department[];
+  categories: StoreCategory[];
+  /** Short lines for the moving strip above the header. */
+  notes: string[];
+};
 
 /** Pages outside the shop have no cart around them, so the header brings its own. */
 export default function HeaderBar(props: Props) {
@@ -27,17 +32,27 @@ export default function HeaderBar(props: Props) {
   );
 }
 
-type Panel = 'shop' | 'search' | 'menu' | null;
-
-function Bar({ departments, categories }: Props) {
+/**
+ * A moving strip of delivery facts, then a white card with search in the middle and the
+ * site menu as pills beneath it. The card stays at the top; the pills fold away on scroll.
+ */
+function Bar({ departments, categories, notes }: Props) {
   const pathname = usePathname() ?? '/';
   const { itemCount, ready, openCart } = useCart();
   const { isAuthed, ready: authReady } = useAuth();
-  const [panel, setPanel] = useState<Panel>(null);
+  const [panel, setPanel] = useState<'shop' | 'search' | 'menu' | null>(null);
+  const [scrolled, setScrolled] = useState(false);
   const ref = useRef<HTMLElement>(null);
   const closing = useRef<number | undefined>(undefined);
 
   useEffect(() => setPanel(null), [pathname]);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 160);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   useEffect(() => {
     if (!panel) return;
@@ -55,160 +70,182 @@ function Bar({ departments, categories }: Props) {
     };
   }, [panel]);
 
-  const toggle = (p: Panel) => setPanel((now) => (now === p ? null : p));
   const hold = () => window.clearTimeout(closing.current);
   const release = () => {
     hold();
     closing.current = window.setTimeout(() => setPanel((p) => (p === 'shop' ? null : p)), 180);
   };
-
-  const inClub = pathname.startsWith('/store/membership');
-  const inShop = pathname.startsWith('/store') && !inClub;
-  const here = (href: string) =>
-    pathname === href || pathname.startsWith(href)
-      ? 'bg-forest text-paper'
-      : 'text-ink hover:bg-forest/10';
   const accountHref = authReady && isAuthed ? '/store/account/' : '/store/login/';
   const badge = ready && itemCount > 0;
+  const inClub = pathname.startsWith('/store/membership');
+  const inShop = pathname.startsWith('/store') && !inClub;
+  const pill = (here: boolean) =>
+    `flex h-10 items-center gap-2 rounded-full px-6 text-copy transition-colors ${
+      here ? 'bg-forest text-paper' : 'bg-market-ground text-ink hover:bg-market-pista'
+    }`;
   const icon =
-    'relative flex h-12 w-12 items-center justify-center rounded-full text-ink transition-colors hover:bg-forest/10 active:scale-95';
-  const link = 'flex h-10 items-center gap-1 rounded-full px-4 text-copy font-medium transition-colors';
+    'relative flex h-12 min-w-12 items-center justify-center gap-2 rounded-full px-3 text-copy font-medium text-ink transition-colors hover:bg-market-ground';
 
   return (
-    <header ref={ref} className="fixed inset-x-0 top-0 z-40 px-2 pt-2 md:px-6 md:pt-4">
-      <div className="glass-pill relative z-10 mx-auto flex h-16 max-w-[1872px] items-center justify-between gap-4 rounded-full pl-6 pr-2">
-        <Link href="/" aria-label="Organikaly, home" className="shrink-0">
-          <Wordmark className="h-8 w-auto" />
-        </Link>
-
-        <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
-          <div
-            onPointerEnter={(e) => {
-              hold();
-              if (e.pointerType === 'mouse') setPanel('shop');
-            }}
-            onPointerLeave={release}
-            className={`flex items-center rounded-full transition-colors ${inShop ? 'bg-forest text-paper' : 'text-ink hover:bg-forest/10'}`}
-          >
-            <Link href="/store/" className="flex h-10 items-center pl-4 text-copy font-medium">
-              Shop
+    <>
+      {notes.length > 0 && (
+        <div className="overflow-hidden bg-forest text-paper">
+          <div className="market-ticker flex w-max py-1.5">
+            {[0, 1].map((copy) => (
+              <ul key={copy} aria-hidden={copy === 1} className="flex shrink-0">
+                {[...notes, ...notes].map((n, i) => (
+                  <li key={i} className="flex items-center text-note">
+                    <span className="px-8">{n}</span>
+                    <span aria-hidden="true" className="h-2 w-2 rounded-full bg-market-haldi" />
+                  </li>
+                ))}
+              </ul>
+            ))}
+          </div>
+        </div>
+      )}
+      {/* What the pills give up in height comes back as margin, so the page never jumps. */}
+      <header
+        ref={ref}
+        className={`sticky top-0 z-40 transition-all duration-300 ease-brand lg:px-6 ${scrolled ? 'lg:mb-14' : 'mb-0'}`}
+      >
+        <div className="mx-auto max-w-[1248px] bg-white px-4 py-2 shadow-[0_8px_24px_-16px_rgba(28,25,18,0.35)] lg:rounded-b-[24px] lg:px-8 lg:py-4">
+          <div className="flex items-center justify-between gap-2 lg:gap-6">
+            <Link href="/" aria-label="Organikaly, home" className="shrink-0">
+              <Wordmark className="h-9 w-auto lg:h-11" />
             </Link>
-            <button
-              type="button"
-              aria-label="Shop departments"
-              aria-expanded={panel === 'shop'}
-              aria-controls="shop-menu"
-              onClick={(e) => (e.detail === 0 ? toggle('shop') : setPanel('shop'))}
-              className="flex h-10 w-8 items-center justify-center rounded-full"
+            <div className="hidden max-w-[600px] flex-1 lg:block">
+              <Suspense fallback={<div className="h-11" />}>
+                <StoreSearch categories={categories} id="market-search" />
+              </Suspense>
+            </div>
+            <div className="flex shrink-0 items-center">
+              <button
+                type="button"
+                aria-label="Search products"
+                aria-expanded={panel === 'search'}
+                onClick={() => setPanel((p) => (p === 'search' ? null : 'search'))}
+                className={`${icon} lg:hidden`}
+              >
+                <Search className="h-5 w-5" strokeWidth={1.8} />
+              </button>
+              <Link href={accountHref} className={`${icon} !hidden lg:!flex`}>
+                <User className="h-5 w-5" strokeWidth={1.8} aria-hidden="true" />
+                {isAuthed ? 'Account' : 'Sign in'}
+              </Link>
+              <button
+                type="button"
+                onClick={openCart}
+                aria-label={`Cart${badge ? `, ${itemCount} items` : ''}`}
+                className={icon}
+              >
+                <ShoppingBag className="h-5 w-5" strokeWidth={1.8} />
+                <span className="hidden lg:inline">Cart</span>
+                {badge && (
+                  <span className="tnum absolute left-6 top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-yellow px-1 text-xs font-bold text-ink">
+                    {itemCount}
+                  </span>
+                )}
+              </button>
+              <button
+                type="button"
+                aria-label="Open menu"
+                aria-expanded={panel === 'menu'}
+                onClick={() => setPanel('menu')}
+                className={`${icon} lg:hidden`}
+              >
+                <Menu className="h-6 w-6" strokeWidth={1.8} />
+              </button>
+            </div>
+          </div>
+
+          {panel === 'search' && (
+            <div className="panel-drop pb-2 pt-2 lg:hidden">
+              <Suspense fallback={<div className="h-10" />}>
+                <StoreSearch categories={categories} compact id="market-search-m" autoFocus />
+              </Suspense>
+            </div>
+          )}
+
+          {/* The pills fold away once the page moves, so the header stops taking up the screen. */}
+          <nav
+            aria-label="Main"
+            className={`hidden justify-center gap-4 overflow-hidden transition-all duration-300 ease-brand lg:flex ${
+              scrolled ? 'invisible mt-0 max-h-0' : 'mt-4 max-h-10'
+            }`}
+          >
+            <Link
+              href="/store/"
+              onPointerEnter={(e) => {
+                hold();
+                if (e.pointerType === 'mouse') setPanel('shop');
+              }}
+              onPointerLeave={release}
+              aria-current={inShop ? 'page' : undefined}
+              className={`${pill(inShop)} font-semibold`}
             >
-              <ChevronDown
-                className={`h-4 w-4 transition-transform duration-200 ${panel === 'shop' ? 'rotate-180' : ''}`}
+              Shop
+              <ChevronRight
+                className={`h-4 w-4 transition-transform ${panel === 'shop' ? 'rotate-90' : ''}`}
                 aria-hidden="true"
               />
-            </button>
-          </div>
-          {nav.map((item) => (
-            <Link key={item.href} href={item.href} className={`${link} ${here(item.href)}`}>
-              {item.label}
             </Link>
-          ))}
-        </nav>
-
-        <div className="flex shrink-0 items-center">
-          <button
-            type="button"
-            aria-label="Search products"
-            aria-expanded={panel === 'search'}
-            onClick={() => toggle('search')}
-            className={icon}
-          >
-            <Search className="h-5 w-5" strokeWidth={1.8} />
-          </button>
-          <Link
-            href={accountHref}
-            aria-label={isAuthed ? 'Your account' : 'Sign in'}
-            className={`${icon} !hidden sm:!flex`}
-          >
-            <User className="h-5 w-5" strokeWidth={1.8} />
-          </Link>
-          <button
-            type="button"
-            onClick={openCart}
-            aria-label={`Cart${badge ? `, ${itemCount} items` : ''}`}
-            className={icon}
-          >
-            <ShoppingBag className="h-5 w-5" strokeWidth={1.8} />
-            {badge && (
-              <span className="tnum absolute right-1 top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-yellow px-1 text-xs font-bold text-ink">
-                {itemCount}
-              </span>
-            )}
-          </button>
-          <button
-            type="button"
-            aria-label="Open menu"
-            aria-expanded={panel === 'menu'}
-            onClick={() => toggle('menu')}
-            className={`${icon} lg:hidden`}
-          >
-            <Menu className="h-6 w-6" strokeWidth={1.8} />
-          </button>
-        </div>
-      </div>
-
-      {panel === 'search' && (
-        <div className="panel-drop mx-auto mt-2 max-w-2xl rounded-[32px] bg-paper p-4 shadow-lg">
-          <Suspense fallback={<div className="h-11" />}>
-            <StoreSearch categories={categories} id="site-search" autoFocus />
-          </Suspense>
-        </div>
-      )}
-
-      {panel === 'shop' && (
-        <div
-          id="shop-menu"
-          onPointerEnter={hold}
-          onPointerLeave={release}
-          className="panel-drop mx-auto mt-2 hidden max-w-[1040px] rounded-[32px] bg-paper p-6 shadow-lg lg:block"
-        >
-          <ul className="grid grid-cols-4 gap-2">
-            {departments.map((d) => (
-              <li key={d.href}>
-                <DepartmentLink d={d} />
-              </li>
-            ))}
-            <li>
+            {nav.map((item) => (
               <Link
-                href="/store/"
-                className="flex h-full min-h-20 items-center justify-center rounded-[20px] bg-yellow px-4 text-copy font-semibold text-ink transition-colors hover:bg-yellow-deep"
+                key={item.href}
+                href={item.href}
+                aria-current={pathname.startsWith(item.href) ? 'page' : undefined}
+                className={pill(pathname.startsWith(item.href))}
               >
-                Shop everything
+                {item.label}
               </Link>
-            </li>
-          </ul>
+            ))}
+          </nav>
         </div>
-      )}
 
-      {panel === 'menu' && (
-        <PhoneMenu
-          departments={departments}
-          accountHref={accountHref}
-          isAuthed={isAuthed}
-          onClose={() => setPanel(null)}
-        />
-      )}
-    </header>
+        {panel === 'shop' && !scrolled && (
+          <div
+            onPointerEnter={hold}
+            onPointerLeave={release}
+            className="panel-drop absolute inset-x-0 mx-auto mt-2 hidden max-w-[1040px] rounded-[24px] bg-white p-6 shadow-lg lg:block"
+          >
+            <ul className="grid grid-cols-4 gap-2">
+              {departments.map((d) => (
+                <li key={d.href}>
+                  <DepartmentLink d={d} />
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+        {panel === 'menu' && (
+          <PhoneMenu
+            departments={departments}
+            accountHref={accountHref}
+            isAuthed={isAuthed}
+            onClose={() => setPanel(null)}
+          />
+        )}
+      </header>
+    </>
   );
 }
 
-export function DepartmentLink({ d }: { d: Department }) {
+function DepartmentLink({ d }: { d: Department }) {
   return (
     <Link
       href={d.href}
       className="flex items-center gap-4 rounded-[20px] p-2 transition-colors hover:bg-surface"
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={d.thumb} alt="" width={64} height={64} loading="lazy" className="h-16 w-16 rounded-xl object-cover" />
+      <img
+        src={d.thumb}
+        alt=""
+        width={64}
+        height={64}
+        loading="lazy"
+        className="h-16 w-16 rounded-xl object-cover"
+      />
       <span>
         <span className="block text-copy font-semibold text-ink">{d.label}</span>
         {d.count != null && (
@@ -222,7 +259,7 @@ export function DepartmentLink({ d }: { d: Department }) {
 }
 
 /** The full-screen menu on phones and tablets, shared by both headers. */
-export function PhoneMenu({
+function PhoneMenu({
   departments,
   accountHref,
   isAuthed,
@@ -268,7 +305,11 @@ export function PhoneMenu({
       </Link>
       <nav aria-label="Main" className="mt-6 grid px-2">
         {[...nav, { label: isAuthed ? 'My account' : 'Sign in', href: accountHref }].map((item) => (
-          <Link key={item.href} href={item.href} className="flex h-14 items-center text-title text-ink">
+          <Link
+            key={item.href}
+            href={item.href}
+            className="flex h-14 items-center text-title text-ink"
+          >
             {item.label}
           </Link>
         ))}

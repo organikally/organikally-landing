@@ -11,7 +11,7 @@ export default function SectionRoute({ section, slug }: { section: Section; slug
   return (
     <>
       <SiteHeader />
-      <main id="main" className="min-h-dvh bg-paper pt-32 md:pt-40">
+      <main id="main" className="min-h-dvh bg-paper pt-10 md:pt-14">
         <LibraryArticle page={page} />
       </main>
       <SiteFooter />

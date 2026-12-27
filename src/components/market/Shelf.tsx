@@ -40,7 +40,10 @@ export default function SideShelf({
 }) {
   if (products.length === 0) return null;
   return (
-    <section aria-labelledby={id} className={`relative overflow-hidden rounded-[32px] lg:rounded-[40px] ${side}`}>
+    <section
+      aria-labelledby={id}
+      className={`relative overflow-hidden rounded-[32px] lg:rounded-[40px] ${side}`}
+    >
       <div className="flex items-center justify-between gap-4 px-6 pb-4 pt-6 lg:absolute lg:inset-y-0 lg:left-0 lg:block lg:w-64 lg:px-8 lg:pt-12">
         <h2 id={id} className={`text-title ${dark ? '!text-paper' : '!text-ink'}`}>
           {title}
@@ -59,14 +62,20 @@ export default function SideShelf({
         </div>
       </div>
       <div className={`relative rounded-[32px] p-6 lg:ml-64 lg:rounded-[40px] lg:p-8 ${shelf}`}>
-        <ul className="no-scrollbar -mr-6 flex snap-x gap-4 overflow-x-auto pr-6 md:gap-6 lg:-mr-8 lg:pr-8" tabIndex={0} aria-labelledby={id}>
+        <ul
+          className="no-scrollbar -mr-6 flex snap-x gap-4 overflow-x-auto pr-6 md:gap-6 lg:-mr-8 lg:pr-8"
+          tabIndex={0}
+          aria-labelledby={id}
+        >
           {products.map((p) => (
             <li key={p.id} className="w-52 shrink-0 snap-start md:w-60">
               <Tile product={p} />
             </li>
           ))}
         </ul>
-        <div className={`absolute right-0 top-0 hidden rounded-bl-[32px] pb-4 pl-4 pr-6 pt-6 lg:block ${shelf}`}>
+        <div
+          className={`absolute right-0 top-0 hidden rounded-bl-[32px] pb-4 pl-4 pr-6 pt-6 lg:block ${shelf}`}
+        >
           <SeeAll href={href} />
         </div>
       </div>

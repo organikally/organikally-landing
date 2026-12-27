@@ -4,13 +4,13 @@ import SiteFooter from '@/components/layout/SiteFooter';
 
 // Shared chrome for the standalone marketing pages (About, Process, Wholesale,
 // Careers, and the rest). One place owns the header/main/footer frame so every
-// page clears the fixed header identically and reads as one site. Page content
+// page starts at the same height and reads as one site. Page content
 // goes inside a `<Section>` (padded, max-width container).
 export default function MarketingShell({ children }: { children: ReactNode }) {
   return (
     <>
       <SiteHeader />
-      <main id="main" className="min-h-dvh bg-paper pt-28 md:pt-36">
+      <main id="main" className="min-h-dvh bg-paper pt-6 md:pt-8">
         {children}
       </main>
       <SiteFooter />

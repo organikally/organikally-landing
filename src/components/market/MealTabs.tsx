@@ -14,7 +14,10 @@ export default function MealTabs({ products }: { products: Record<string, Storef
     .filter((m) => m.items.length > 0);
   const [active, setActive] = useState(shown[0]?.key ?? '');
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
-  const at = Math.max(0, shown.findIndex((m) => m.key === active));
+  const at = Math.max(
+    0,
+    shown.findIndex((m) => m.key === active),
+  );
   const meal = shown[at];
   if (!meal) return null;
 
@@ -28,12 +31,22 @@ export default function MealTabs({ products }: { products: Record<string, Storef
   };
 
   return (
-    <section aria-labelledby="meals-title" className="overflow-hidden rounded-[32px] bg-market-rajma lg:rounded-[40px]">
+    <section
+      aria-labelledby="meals-title"
+      className="overflow-hidden rounded-[32px] bg-market-rajma lg:rounded-[40px]"
+    >
       <div className="flex flex-col gap-4 pt-8 lg:flex-row lg:items-center lg:pl-12">
-        <h2 id="meals-title" className="shrink-0 px-6 text-title !text-paper lg:w-48 lg:px-0 lg:text-right">
+        <h2
+          id="meals-title"
+          className="shrink-0 px-6 text-title !text-paper lg:w-48 lg:px-0 lg:text-right"
+        >
           What are you cooking?
         </h2>
-        <div role="tablist" aria-label="Meals" className="no-scrollbar flex flex-1 overflow-x-auto px-10 lg:justify-around">
+        <div
+          role="tablist"
+          aria-label="Meals"
+          className="no-scrollbar flex flex-1 overflow-x-auto px-10 lg:justify-around"
+        >
           {shown.map((m, i) => {
             const on = m.key === meal.key;
             return (
@@ -72,7 +85,10 @@ export default function MealTabs({ products }: { products: Record<string, Storef
         aria-labelledby={`meal-${meal.key}`}
         className="flex gap-6 rounded-t-[32px] bg-market-haldi p-6 lg:rounded-t-[40px] lg:p-8"
       >
-        <ul key={meal.key} className="panel-drop no-scrollbar -mr-6 flex flex-1 snap-x gap-4 overflow-x-auto pr-6 md:mr-0 md:gap-6 md:pr-0">
+        <ul
+          key={meal.key}
+          className="panel-drop no-scrollbar -mr-6 flex flex-1 snap-x gap-4 overflow-x-auto pr-6 md:mr-0 md:gap-6 md:pr-0"
+        >
           {meal.items.map((p) => (
             <li key={p.id} className="w-52 shrink-0 snap-start md:w-60">
               <Tile product={p} />
