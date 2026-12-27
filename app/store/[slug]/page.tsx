@@ -249,9 +249,9 @@ export default async function ProductDetailPage({
           {facts && <NutritionTable slug={slug} facts={facts} />}
         </div>
 
-        <PackRecipes recipes={recipes} />
-
         <ReviewsSection slug={product.slug} initial={reviews} />
+
+        <PackRecipes recipes={recipes} />
 
         <RelatedProducts items={related} />
 
