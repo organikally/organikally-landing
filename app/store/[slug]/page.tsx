@@ -251,9 +251,9 @@ export default async function ProductDetailPage({
 
         <ReviewsSection slug={product.slug} initial={reviews} />
 
-        <PackRecipes recipes={recipes} />
-
         <RelatedProducts items={related} />
+
+        <PackRecipes recipes={recipes} />
 
         <KeepReading topic={topicFor(product.name)} about={product.name} />
       </div>
