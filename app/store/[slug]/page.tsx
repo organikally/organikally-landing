@@ -7,6 +7,9 @@ import Gallery from '@/components/store/Gallery';
 import Price from '@/components/store/Price';
 import StockBadge from '@/components/store/StockBadge';
 import PdpBuyBox from '@/components/store/PdpBuyBox';
+import PackSizes from '@/components/store/PackSizes';
+import NutritionTable from '@/components/store/NutritionTable';
+import PackRecipes from '@/components/store/PackRecipes';
 import SocialShare from '@/components/store/SocialShare';
 import RelatedProducts from '@/components/store/RelatedProducts';
 import KeepReading from '@/components/library/KeepReading';
@@ -15,10 +18,12 @@ import ReviewsSection from '@/components/store/ReviewsSection';
 import DeliveryCheck from '@/components/store/DeliveryCheck';
 import { RecordRecentlyViewed } from '@/components/store/RecentlyViewed';
 import RatingStars from '@/components/store/RatingStars';
-import { getProduct, getRelated, getProductReviews } from '@/lib/store/api';
+import { nameOf } from '@/components/market/data';
+import { recipesWith } from '@/lib/recipes';
+import { getProduct, getProducts, getRelated, getProductReviews } from '@/lib/store/api';
 import { categoryHref } from '@/lib/store/categories';
 import { storeProductSchema, storeBreadcrumbSchema } from '@/lib/schema';
-import { getNutrition, nutritionPath } from '@/lib/nutrition';
+import { getNutrition } from '@/lib/nutrition';
 import { SITE_URL } from '@/lib/site';
 
 // PDP is REQUEST-TIME SSR (STORE_CONTRACT §2.2): force-dynamic + a `no-store` product
@@ -81,10 +86,23 @@ export default async function ProductDetailPage({
   const product = await getProduct(slug);
   if (!product) notFound();
 
-  const [related, reviews] = await Promise.all([getRelated(slug), getProductReviews(slug)]);
+  const [related, reviews, shop, recipes] = await Promise.all([
+    getRelated(slug),
+    getProductReviews(slug),
+    getProducts({ page_size: 100 }).catch(() => null),
+    recipesWith(slug),
+  ]);
+  const facts = getNutrition(slug);
+  const sizes = (shop?.items ?? [])
+    .filter((p) => p.pack_size && nameOf(p) === nameOf(product))
+    .sort((a, b) => a.price_paise - b.price_paise)
+    .map((p) => ({ slug: p.slug, label: p.pack_size!, price: p.price_paise, inStock: p.in_stock }));
   const canonical = product.canonical_path || `/store/${product.slug}/`;
   const shareUrl = `${SITE_URL}${canonical}`;
-  const images = product.images?.length ? product.images : [product.primary_image];
+  // The nutrition figures are written out on the page, so their picture is not repeated here.
+  const images = (product.images?.length ? product.images : [product.primary_image]).filter(
+    (src) => !(facts && src?.includes('/nutrition.')),
+  );
   const paragraphs = product.description.split(/\n{2,}/).filter((p) => p.trim());
 
   return (
@@ -122,7 +140,7 @@ export default async function ProductDetailPage({
         </nav>
 
         <div className="mt-6 grid gap-10 lg:grid-cols-2 lg:gap-14">
-          <Gallery images={images} alt={product.name} video={product.video_url} />
+          <Gallery key={product.slug} images={images} alt={product.name} video={product.video_url} />
 
           <div className="flex flex-col">
             <div className="flex flex-wrap items-center gap-2">
@@ -163,7 +181,9 @@ export default async function ProductDetailPage({
               />
             </div>
 
-            <PdpBuyBox product={product} />
+            <PackSizes sizes={sizes} current={product.slug} />
+
+            <PdpBuyBox key={product.slug} product={product} />
 
             <DeliveryCheck />
 
@@ -171,9 +191,9 @@ export default async function ProductDetailPage({
               <SocialShare url={shareUrl} title={product.name} />
             </div>
 
-            {(product.pack_size || product.sku_code) && (
+            {((product.pack_size && sizes.length < 2) || product.sku_code) && (
               <dl className="mt-6 grid grid-cols-2 gap-y-2 text-sm">
-                {product.pack_size && (
+                {product.pack_size && sizes.length < 2 && (
                   <>
                     <dt className="text-ink-faint">Pack size</dt>
                     <dd className="text-ink">{product.pack_size}</dd>
@@ -187,28 +207,49 @@ export default async function ProductDetailPage({
                 )}
               </dl>
             )}
-            {getNutrition(slug) && (
-              <Link
-                href={nutritionPath(slug)}
+            {facts && (
+              <a
+                href="#nutrition"
                 className="mt-6 self-start font-semibold text-forest underline underline-offset-4 hover:text-forest-deep"
               >
                 Nutrition facts
-              </Link>
+              </a>
             )}
           </div>
         </div>
 
         {/* Description */}
-        <section className="mt-16 max-w-measure border-t border-line pt-10">
-          <h2 className="t-subtitle font-semibold text-ink">About this product</h2>
-          <div className="mt-4 space-y-4 leading-relaxed text-ink-muted">
-            {paragraphs.length ? (
-              paragraphs.map((p, i) => <p key={i}>{p}</p>)
-            ) : (
-              <p>{product.description}</p>
+        <div
+          className={`mt-16 border-t border-line pt-10 ${facts ? 'grid gap-10 lg:grid-cols-2 lg:gap-14' : ''}`}
+        >
+          <section className="flex max-w-measure flex-col">
+            <h2 className="t-subtitle font-semibold text-ink">About this product</h2>
+            <div className="mt-4 space-y-4 leading-relaxed text-ink-muted">
+              {paragraphs.length ? (
+                paragraphs.map((p, i) => <p key={i}>{p}</p>)
+              ) : (
+                <p>{product.description}</p>
+              )}
+            </div>
+            {facts && images[1] && (
+              // Fills the height of the nutrition table beside it. Phones have no such gap.
+              <div className="relative mt-8 hidden min-h-48 flex-1 overflow-hidden rounded-card border border-line lg:block">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={images[1]}
+                  alt=""
+                  width={900}
+                  height={900}
+                  loading="lazy"
+                  className="absolute inset-0 h-full w-full object-cover object-[50%_72%]"
+                />
+              </div>
             )}
-          </div>
-        </section>
+          </section>
+          {facts && <NutritionTable slug={slug} facts={facts} />}
+        </div>
+
+        <PackRecipes recipes={recipes} />
 
         <ReviewsSection slug={product.slug} initial={reviews} />
 

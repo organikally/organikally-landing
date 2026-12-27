@@ -3,8 +3,9 @@ import { ours } from '@/components/market/data';
 import { getPage, pagePath, releasedPages } from '@/lib/library';
 import { coverMedia } from '@/lib/library/media';
 import { coverFor } from '@/lib/library/meta';
-import { getRecipes } from '@/lib/store/api';
+import { getRecipe, getRecipes } from '@/lib/store/api';
 import { cardTitle, kindOf, type Kind } from './kinds';
+import { cooksLike, usedIn } from './shelf';
 
 export type RecipeCardView = {
   href: string;
@@ -64,3 +65,28 @@ export const stepPhotos = (slug: string, steps: number): string[] =>
   photographed[slug] === steps
     ? Array.from({ length: steps }, (_, i) => `/media/recipes/${slug}/${i + 1}.webp`)
     : [];
+
+/**
+ * Up to `limit` recipes cooked with this pack. The store's recipes that name it come first,
+ * then the kitchen guides that list it, the ones where it matters most (listed early) ahead.
+ */
+export async function recipesWith(slug: string, limit = 3): Promise<RecipeCardView[]> {
+  const pack = cooksLike(slug);
+  const cards = await allRecipes().catch(() => []);
+  const ranked = await Promise.all(
+    cards.map(async (card) => {
+      const at = card.href.split('/').filter(Boolean).pop()!;
+      const guide = getPage('recipes', at)?.recipe;
+      const packs = guide
+        ? usedIn(guide.ingredients)
+        : ((await getRecipe(at).catch(() => null))?.related_products.map((p) => p.slug) ?? []);
+      const place = packs.indexOf(pack);
+      return place < 0 ? [] : [{ card, rank: place + (guide ? 100 : 0) }];
+    }),
+  );
+  return ranked
+    .flat()
+    .sort((a, b) => a.rank - b.rank)
+    .slice(0, limit)
+    .map((r) => r.card);
+}

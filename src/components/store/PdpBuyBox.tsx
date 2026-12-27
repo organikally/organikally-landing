@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { Coins } from 'lucide-react';
 import { useCart, useIsMember } from '@/lib/store/cart-context';
@@ -9,15 +9,40 @@ import QuantityStepper from './QuantityStepper';
 import BackInStockForm from './BackInStockForm';
 import type { StorefrontProductDetail } from '@/lib/store/types';
 import { formatPaise } from '@/lib/format';
+import { rupees } from '@/components/market/money';
 
 // PDP purchase panel: quantity + add-to-cart (disabled OOS → back-in-stock capture).
+// On phones the price and Add to cart follow along once the button has scrolled away.
 export default function PdpBuyBox({ product }: { product: StorefrontProductDetail }) {
   const { openCart, itemCount } = useCart();
   const isMember = useIsMember();
   const [qty, setQty] = useState(1);
+  const [away, setAway] = useState(false);
+  const row = useRef<HTMLDivElement>(null);
   const max = product.max_qty_per_order
     ? Math.min(product.max_qty_per_order, product.sellable_qty)
     : product.sellable_qty;
+
+  const pays =
+    isMember && product.member_price_paise
+      ? Math.min(product.member_price_paise, product.price_paise)
+      : product.price_paise;
+
+  // The bar steps aside for the footer, so it never covers the links there.
+  useEffect(() => {
+    const read = () => {
+      const box = row.current?.getBoundingClientRect();
+      const foot = document.querySelector('footer')?.getBoundingClientRect();
+      setAway(Boolean(box && box.bottom < 64 && !(foot && foot.top < window.innerHeight)));
+    };
+    read();
+    window.addEventListener('scroll', read, { passive: true });
+    window.addEventListener('resize', read);
+    return () => {
+      window.removeEventListener('scroll', read);
+      window.removeEventListener('resize', read);
+    };
+  }, []);
 
   if (!product.in_stock) {
     return (
@@ -35,7 +60,7 @@ export default function PdpBuyBox({ product }: { product: StorefrontProductDetai
 
   return (
     <div className="mt-6 flex flex-col gap-4">
-      <div className="flex flex-wrap items-center gap-4">
+      <div ref={row} className="flex flex-wrap items-center gap-4">
         <QuantityStepper value={qty} onChange={setQty} max={max} min={1} />
         <AddToCartButton product={product} qty={qty} label="Add to cart" className="grow sm:grow-0" />
       </div>
@@ -73,6 +98,22 @@ export default function PdpBuyBox({ product }: { product: StorefrontProductDetai
           </span>
         </span>
       </Link>
+
+      {away && (
+        <div
+          role="region"
+          aria-label="Buy this pack"
+          className="fixed inset-x-0 bottom-0 z-30 flex flex-wrap items-center gap-x-4 border-t border-line bg-paper px-4 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 lg:hidden"
+        >
+          <p className="tnum min-w-0 flex-1 text-sm leading-5 text-ink-muted">
+            <span className="block text-xl font-semibold leading-6 text-ink">
+              {rupees(pays * qty)}
+            </span>
+            {qty > 1 ? `${qty} packs` : product.pack_size}
+          </p>
+          <AddToCartButton product={product} qty={qty} className="flex-1" />
+        </div>
+      )}
     </div>
   );
 }
