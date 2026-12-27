@@ -67,7 +67,7 @@ export const footerNav = {
     { label: 'About us', href: '/about/' },
     { label: 'Vision & mission', href: '/vision/' },
     { label: 'How it is made', href: '/process/' },
-    { label: 'Meet the farmers', href: '/farmers/' },
+    { label: 'The farmer’s year', href: '/farmers/' },
     { label: 'Check a product', href: '/product-authentication/' },
     { label: 'News & media', href: '/news/' },
     { label: 'Careers', href: '/careers/' },

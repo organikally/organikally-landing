@@ -1,199 +1,186 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
-import { Sprout, Filter, Snowflake, Droplet, CalendarDays, ShieldCheck, Check, X } from 'lucide-react';
-import MarketingShell, { Section, PageHero } from '@/components/marketing/MarketingShell';
-import SectionTitle from '@/components/ui/SectionTitle';
-import Reveal from '@/components/ui/Reveal';
+import JsonLd from '@/components/seo/JsonLd';
+import Tile from '@/components/market/Tile';
+import Ghani from '@/components/story/Ghani';
+import Grain from '@/components/story/Grain';
+import NextStory from '@/components/story/NextStory';
+import PackBack from '@/components/story/PackBack';
+import Steps from '@/components/story/Steps';
+import StoryShell, { StoryTitle } from '@/components/story/StoryShell';
+import Yard from '@/components/story/Yard';
+import { storeBreadcrumbSchema } from '@/lib/schema';
+import { getLegal, getProducts } from '@/lib/store/api';
+
+export const revalidate = 300;
 
 export const metadata: Metadata = {
-  title: 'How Our Cold-Pressed Mustard Oil Is Made',
+  title: 'How It Is Made: Cold-Pressed Mustard Oil, Chakki Atta, Gur and Dal',
   description:
-    'How Organikally mustard oil is made: organically grown yellow mustard seed, kachi ghani cold-pressing at low temperature with no added heat or solvents, left unrefined and bottled fresh with the press date.',
+    'See how a ghani presses mustard oil without heat, how a stone chakki keeps the whole grain, how gur is boiled in an open pan and why unpolished dal looks dull.',
   alternates: { canonical: '/process/' },
 };
 
-// Farm to bottle, in order. Every line is process or source, never a health claim.
-const steps = [
-  {
-    icon: Sprout,
-    title: 'Organically grown yellow mustard seed',
-    body: 'It starts with yellow mustard seed grown without synthetic chemicals, sourced from growers we buy from directly.',
-  },
-  {
-    icon: Filter,
-    title: 'Cleaned and sorted',
-    body: 'The seed is cleaned and sorted so only sound, whole mustard goes to the press.',
-  },
-  {
-    icon: Snowflake,
-    title: 'Kachi ghani cold-press',
-    body: 'Pressed slowly at low temperature, with no added heat and no solvents, the traditional kachi ghani way.',
-  },
-  {
-    icon: Droplet,
-    title: 'Settled and filtered, left unrefined',
-    body: 'The oil is left to settle and gently filtered, never bleached or deodorised, so it stays golden and pungent.',
-  },
-  {
-    icon: CalendarDays,
-    title: 'Bottled fresh with the press date',
-    body: 'We bottle in small batches and print the press date on the pack, so freshness sits right on the label.',
-  },
-  {
-    icon: ShieldCheck,
-    title: 'FSSAI-checked',
-    body: 'Each batch carries its FSSAI licence and organic certification on the pack before it reaches you.',
-  },
+const OIL = [
+  { art: 'oil-1', name: 'Clean', note: 'Stones and dust are sieved out.' },
+  { art: 'oil-2', name: 'Press', note: 'No heat is added, no chemicals.' },
+  { art: 'oil-3', name: 'Rest', note: 'The oil settles and is strained.' },
+  { art: 'oil-4', name: 'Fill', note: 'Never bleached, never deodorised.' },
+];
+const GUR = [
+  { art: 'gur-1', name: 'Cane', note: 'Cut in the winter months.' },
+  { art: 'gur-2', name: 'Juice', note: 'Rollers crush it out.' },
+  { art: 'gur-3', name: 'Boil', note: 'In an open pan, no sulphur.' },
+  { art: 'gur-4', name: 'Set', note: 'Poured, cooled and broken.' },
+];
+const DAL = [
+  { art: 'dal-1', name: 'Pod', note: 'Dried on the plant.' },
+  { art: 'dal-2', name: 'Clean', note: 'Winnowed, then sorted.' },
+  { art: 'dal-3', name: 'Split', note: 'The husk comes off.' },
+  { art: 'dal-4', name: 'Stop', note: 'No polish, no oil coating.' },
 ];
 
-// Refined commodity oil vs Organikally kachi ghani. Sensory / process / source only.
-const compare = [
-  { aspect: 'Colour', refined: 'Stripped pale in refining.', ours: 'Naturally golden.' },
-  { aspect: 'Aroma', refined: 'Neutralised, little left.', ours: 'Pungent and true to the seed.' },
-  {
-    aspect: 'Antioxidants',
-    refined: 'Reduced by heat and refining.',
-    ours: 'Retained, rich in antioxidants.',
-  },
-  { aspect: 'Refining', refined: 'Refined and often blended.', ours: 'Unrefined, nothing taken out.' },
+const SHELF = [
+  'cold-pressed-yellow-mustard-oil-1l',
+  'maharashtra-khapli-atta-2kg',
+  'organic-jaggery-gur-1kg',
+  'organic-toor-arhar-dal-1kg',
 ];
 
-export default function ProcessPage() {
+export default async function ProcessPage() {
+  const [products, legal] = await Promise.all([getProducts({ page_size: 100 }), getLegal()]);
+  const shelf = SHELF.flatMap((slug) => products.items.find((p) => p.slug === slug) ?? []);
+
   return (
-    <MarketingShell>
-      <Section className="pb-14 md:pb-20">
-        <PageHero
-          eyebrow="Farm to bottle"
-          title="How the oil is made"
-          lead="Kachi ghani, slow cold-pressing, small batches, and every bottle stamped with the date it was pressed."
-        />
-      </Section>
+    <StoryShell>
+      <JsonLd
+        data={storeBreadcrumbSchema([
+          { name: 'Home', path: '/' },
+          { name: 'Our story', path: '/about/' },
+          { name: 'How it is made', path: '/process/' },
+        ])}
+      />
+      <StoryTitle title="Kaise banta hai?">
+        Oil, atta, gur and dal, and the four old tools behind them. Tap one to see how it works.
+      </StoryTitle>
+      <Yard />
 
-      {/* Step timeline */}
-      <Section className="pb-16 md:pb-24">
-        <SectionTitle align="left" eyebrow="Step by step">
-          From seed to sealed bottle
-        </SectionTitle>
-        <ol className="mt-10 space-y-4 md:space-y-5">
-          {steps.map((s, i) => {
-            const Icon = s.icon;
-            return (
-              <Reveal key={s.title} delay={(i % 2) * 60}>
-                <li className="flex gap-5 rounded-card border border-line bg-surface p-6 md:gap-7 md:p-7">
-                  <div className="flex shrink-0 flex-col items-center gap-3">
-                    <span className="index-num text-2xl font-semibold md:text-3xl">
-                      {String(i + 1).padStart(2, '0')}
-                    </span>
-                    <span className="flex h-11 w-11 items-center justify-center rounded-chip bg-forest/10">
-                      <Icon className="h-6 w-6 text-forest" strokeWidth={1.7} aria-hidden="true" />
-                    </span>
-                  </div>
-                  <div className="pt-1">
-                    <h3 className="font-display text-xl text-ink">{s.title}</h3>
-                    <p className="mt-2 leading-relaxed text-ink-muted">{s.body}</p>
-                  </div>
-                </li>
-              </Reveal>
-            );
-          })}
-        </ol>
-      </Section>
-
-      {/* Why cold-pressed matters */}
-      <Section tone="surface" className="py-16 md:py-24">
-        <SectionTitle eyebrow="The difference">Why cold-pressed matters</SectionTitle>
-        <Reveal>
-          <p className="t-lead mx-auto mt-5 max-w-measure text-center">
-            Refining is built for yield and long shelf life. Cold-pressing keeps what the seed
-            already carries.
-          </p>
-        </Reveal>
-
-        <div className="mt-12 grid gap-6 md:grid-cols-2 md:gap-8">
-          {/* Refined commodity oil */}
-          <Reveal direction="left">
-            <div className="h-full rounded-card border border-line bg-paper p-6 md:p-8">
-              <p className="eyebrow eyebrow-bare text-ink-faint">Refined commodity oil</p>
-              <ul className="mt-5 space-y-4">
-                {compare.map((row) => (
-                  <li key={row.aspect} className="flex items-start gap-3">
-                    <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-ink/5">
-                      <X className="h-4 w-4 text-ink-faint" strokeWidth={2} aria-hidden="true" />
-                    </span>
-                    <span>
-                      <span className="block text-xs font-semibold uppercase tracking-[0.12em] text-ink-faint">
-                        {row.aspect}
-                      </span>
-                      <span className="text-ink-muted">{row.refined}</span>
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </Reveal>
-
-          {/* Organikally kachi ghani, highlighted with a forest ring and gold ticks */}
-          <Reveal direction="right">
-            <div className="h-full rounded-card bg-paper p-6 shadow-md ring-1 ring-forest/25 md:p-8">
-              <p className="eyebrow text-rust">Organikally kachi ghani</p>
-              <ul className="mt-5 space-y-4">
-                {compare.map((row) => (
-                  <li key={row.aspect} className="flex items-start gap-3">
-                    <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-yellow/20">
-                      <Check className="h-4 w-4 text-yellow-deep" strokeWidth={2.4} aria-hidden="true" />
-                    </span>
-                    <span>
-                      <span className="block text-xs font-semibold uppercase tracking-[0.12em] text-forest">
-                        {row.aspect}
-                      </span>
-                      <span className="text-ink">{row.ours}</span>
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </Reveal>
+      <section
+        id="ghani"
+        aria-labelledby="ghani-title"
+        className="mt-16 scroll-mt-28 rounded-card bg-forest p-6 py-10 text-paper md:p-12 lg:mt-24 lg:rounded-[40px]"
+      >
+        <h2 id="ghani-title" className="text-head !text-paper">
+          Ghani, for the oil
+        </h2>
+        <p className="mb-10 mt-4 max-w-2xl text-pretty text-lead">
+          A heavy pestle turns slowly in a tub of mustard seed. Drag the bullock round and press a
+          litre yourself.
+        </p>
+        <Ghani />
+        <div className="mt-12 lg:mt-16">
+          <Steps steps={OIL} onDark />
         </div>
-      </Section>
+      </section>
 
-      {/* CTA */}
-      <Section className="py-16 md:py-24">
-        <Reveal>
-          <div className="relative overflow-hidden rounded-card bg-forest-deep px-6 py-12 shadow-panel md:px-14 md:py-16">
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full"
-              style={{
-                background:
-                  'radial-gradient(closest-side, rgb(var(--yellow) / 0.20), rgb(var(--yellow) / 0) 70%)',
-              }}
-            />
-            <div className="relative max-w-2xl">
-              <p className="eyebrow text-yellow">Bottled fresh</p>
-              <h2 className="mt-4 font-heading text-[clamp(1.7rem,3.6vw,2.6rem)] font-extrabold uppercase leading-[1.06] tracking-[-0.01em] text-cream">
-                Taste what unrefined actually means
-              </h2>
-              <p className="mt-4 max-w-xl leading-relaxed text-cream/80">
-                Order a bottle, or check that the one already in your kitchen is the real thing.
-              </p>
-              <div className="mt-7 flex flex-wrap gap-3">
-                <Link
-                  href="/store/"
-                  className="inline-flex items-center gap-2 rounded-full bg-yellow px-6 py-3 font-medium text-ink transition-colors duration-300 hover:bg-yellow-deep"
-                >
-                  Shop the oil
-                </Link>
-                <Link
-                  href="/product-authentication/"
-                  className="inline-flex items-center gap-2 rounded-full border border-cream/30 px-6 py-3 font-medium text-cream transition-colors duration-300 hover:bg-cream/10"
-                >
-                  Product authentication
-                </Link>
-              </div>
-            </div>
+      <section
+        id="chakki"
+        aria-labelledby="chakki-title"
+        className="mt-16 grid scroll-mt-28 grid-cols-1 items-center gap-10 lg:mt-24 lg:grid-cols-[5fr_7fr] lg:gap-12"
+      >
+        <div>
+          <h2 id="chakki-title" className="text-head">
+            Chakki, for the atta
+          </h2>
+          <p className="mt-4 text-pretty text-lead text-ink">
+            Two stones crush the whole grain, so the brown skin and the germ end up in your roti.
+            Maida keeps only the white middle.
+          </p>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/media/home2/proof-1.webp"
+            alt="Fresh atta falling from between two millstones"
+            width={640}
+            height={880}
+            loading="lazy"
+            className="mt-8 aspect-[3/2] w-full rounded-card object-cover"
+          />
+        </div>
+        <div className="rounded-card bg-market-wheat p-6 md:p-10 lg:rounded-[40px]">
+          <Grain />
+        </div>
+      </section>
+
+      <section id="kadhai" aria-labelledby="kadhai-title" className="mt-16 scroll-mt-28 lg:mt-24">
+        <h2 id="kadhai-title" className="text-head">
+          Kadhai, for the gur
+        </h2>
+        <p className="mb-10 mt-4 max-w-2xl text-pretty text-lead text-ink">
+          Gur is sugarcane juice with the water boiled off. It is never refined, so it stays brown.
+        </p>
+        <Steps steps={GUR} />
+      </section>
+
+      <section
+        id="soop"
+        aria-labelledby="soop-title"
+        className="mt-16 scroll-mt-28 rounded-card bg-market-pista p-6 py-10 md:p-12 lg:mt-24 lg:rounded-[40px]"
+      >
+        <h2 id="soop-title" className="text-head">
+          Soop, for the dal
+        </h2>
+        <p className="mb-10 mt-4 max-w-2xl text-pretty text-lead text-ink">
+          Dal needs cleaning, not shine. A dal that gleams in the packet has usually been polished.
+        </p>
+        <div className="mb-12 grid grid-cols-2 gap-4 md:gap-8">
+          {[
+            { src: 'dal-polished', name: 'Polished', note: 'Shiny, pale, all alike' },
+            { src: 'dal-unpolished', name: 'Unpolished', note: 'Dull, warm, a little uneven' },
+          ].map((j) => (
+            <figure key={j.src}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={`/media/story/${j.src}.webp`}
+                alt=""
+                width={640}
+                height={480}
+                loading="lazy"
+                className="aspect-square w-full rounded-card object-cover md:aspect-[16/9]"
+              />
+              <figcaption className="mt-3">
+                <span className="block text-lead font-semibold text-ink">{j.name}</span>
+                <span className="block text-copy text-ink">{j.note}</span>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+        <Steps steps={DAL} />
+      </section>
+
+      <section id="pack" aria-labelledby="back-title" className="mt-16 scroll-mt-28 lg:mt-24">
+        <h2 id="back-title" className="mb-8 text-head">
+          Then turn the pack around
+        </h2>
+        <PackBack licence={legal?.fssai?.trim() || null} />
+      </section>
+
+      {shelf.length > 0 && (
+        <section aria-labelledby="shelf-title" className="mt-16 lg:mt-24">
+          <h2 id="shelf-title" className="text-head">
+            Made this way
+          </h2>
+          <div className="mt-8 grid grid-cols-2 gap-x-4 gap-y-8 md:gap-x-6 lg:grid-cols-4">
+            {shelf.map((p) => (
+              <Tile key={p.id} product={p} />
+            ))}
           </div>
-        </Reveal>
-      </Section>
-    </MarketingShell>
+        </section>
+      )}
+
+      <p className="mt-12 text-note text-ink-muted">
+        The drawings show how each method works. They are not pictures of our own workshop.
+      </p>
+
+      <NextStory to={['farm', 'shop']} />
+    </StoryShell>
   );
 }
