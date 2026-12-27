@@ -199,58 +199,98 @@
   .market-ground {
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360' fill='none' stroke='%231E472B' stroke-opacity='.06' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M60 170C62 120 74 80 96 44M70 118c-14-4-22-14-22-28 14 4 21 13 22 28Zm3-6c12-6 24-4 34 5-13 6-25 4-34-5Zm7-32c-13-5-20-15-19-29 13 5 20 15 19 29Zm4-6c12-5 23-3 33 6-12 5-24 4-33-6ZM250 330c4-52 20-92 48-124M262 278c-14-5-21-15-20-29 13 5 20 15 20 29Zm4-6c13-5 24-3 33 7-12 5-24 3-33-7Zm10-32c-12-6-18-16-16-30 12 6 18 16 16 30Zm5-5c13-4 24-1 32 9-13 4-24 1-32-9Z'/%3E%3Ccircle cx='230' cy='70' r='26'/%3E%3Cpath d='M204 70a26 9 0 0 0 52 0M110 270h70a35 32 0 0 1-70 0ZM122 262c4-10 12-10 16 0 4-14 14-14 18 0 3-8 9-8 12 0'/%3E%3C/svg%3E");
   }
-  /* The painted sign: two tilted boards. */
-  .khud-sign {
-    width: max-content;
-    max-width: 100%;
-    transform: rotate(-3deg);
-    font-size: clamp(2.5rem, 1.6rem + 3.8vw, 5rem);
+  /* The painted courtyard. Words sit on its blank boards and scale with the painting,
+     so every size below is in cqw: one hundredth of the painting's width. */
+  .khud-yard {
+    container-type: inline-size;
+  }
+  .khud-title {
+    font-size: 10.4cqw;
     line-height: 1;
     white-space: nowrap;
   }
-  .khud-sign span {
-    display: block;
-    width: max-content;
-    border-radius: 20px;
-    padding: 0.16em 0.4em 0.24em;
+  .khud-title span {
+    position: absolute;
+    transform: translate(-50%, -50%) rotate(-7.1deg);
   }
-  .khud-sign span:first-child {
-    margin-left: 0.35em;
-    background: #fff;
+  .khud-title span:first-child {
+    left: 49%;
+    top: 5.55%;
     color: rgb(var(--forest));
   }
-  .khud-sign span:last-child {
-    margin-top: -0.12em;
-    background: rgb(var(--forest));
+  .khud-title span:last-child {
+    left: 51%;
+    top: 11.5%;
     color: rgb(var(--paper));
+    transform: translate(-50%, -50%) rotate(-6.2deg);
   }
-  /* The magnifying glass over the atta. --r is its radius. */
-  .khud-glass {
-    --r: 76px;
+  .khud-board {
     position: absolute;
-    width: calc(var(--r) * 2);
-    height: calc(var(--r) * 2);
-    margin: calc(var(--r) * -1) 0 0 calc(var(--r) * -1);
-    border-radius: 999px;
-    isolation: isolate;
-    box-shadow:
-      0 0 0 8px #c9973a,
-      0 16px 40px rgb(28 25 18 / 0.45);
-    cursor: grab;
-    touch-action: none;
+    left: var(--tl);
+    top: var(--tt);
+    width: var(--tw);
+    height: var(--th);
   }
-  .khud-glass::after {
-    content: '';
-    position: absolute;
-    left: 88%;
-    top: 84%;
-    z-index: -1;
-    width: 72px;
-    height: 20px;
-    border-radius: 12px;
-    background: #5a3a1e;
-    transform: rotate(45deg);
-    transform-origin: 0 50%;
+  .khud-board a {
+    display: flex;
+    height: 100%;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 0 0.5rem;
+    text-align: center;
+    color: rgb(var(--ink));
+  }
+  .khud-board h3 {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3em;
+    font-size: 5.4cqw;
+    line-height: 1.15;
+    white-space: nowrap;
+    color: rgb(var(--forest));
+  }
+  .khud-board svg {
+    width: 0.75em;
+    height: 0.75em;
+    flex-shrink: 0;
+  }
+  .khud-board p {
+    font-size: max(0.8125rem, 3.7cqw);
+    line-height: 1.3;
+    white-space: nowrap;
+  }
+  @media (min-width: 640px) {
+    .khud-title {
+      font-size: 4.8cqw;
+    }
+    .khud-title span:first-child {
+      left: 48.1%;
+      top: 11.1%;
+      transform: translate(-50%, -50%) rotate(-7.6deg);
+    }
+    .khud-title span:last-child {
+      left: 52.3%;
+      top: 21.8%;
+      transform: translate(-50%, -50%) rotate(-5deg);
+    }
+    .khud-board {
+      left: var(--wl);
+      top: var(--wt);
+      width: var(--ww);
+      height: var(--wh);
+    }
+    .khud-board a {
+      padding: 0 0.25rem;
+    }
+    .khud-board h3 {
+      font-size: 2.15cqw;
+    }
+    .khud-board p {
+      font-size: max(0.75rem, 1.2cqw);
+      white-space: normal;
+      text-wrap: balance;
+    }
   }
   /* The open tab flows into the shelf below it. */
   .meal-tab-on {
@@ -295,13 +335,6 @@
     }
   }
   @media (min-width: 1024px) {
-    .khud-glass {
-      --r: 120px;
-    }
-    .khud-glass::after {
-      width: 120px;
-      height: 28px;
-    }
     /* Spiral binding between the notebook's cover and its page. */
     .market-page::before {
       content: '';

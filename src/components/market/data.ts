@@ -88,7 +88,7 @@ export const meals = [
     key: 'dal',
     label: 'Dal chawal',
     image: '/media/home2/meal-dal.webp',
-    slugs: ['organic-toor-arhar-dal-1kg', 'organic-moong-dal-split-1kg', 'organic-chana-dal-1kg', 'masoor-malka-1kg', 'masoor-dal-1kg'],
+    slugs: ['organic-moong-dal-split-1kg', 'organic-chana-dal-1kg', 'organic-urad-dal-whole-black-1kg', 'masoor-malka-1kg', 'organic-toor-arhar-dal-1kg'],
     href: '/store/category/pulses/',
   },
   {
