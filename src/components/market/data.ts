@@ -121,13 +121,6 @@ export const meals = [
   },
 ];
 
-export const proofs = [
-  { image: '/media/home2/proof-1.webp', big: 'Patthar', small: 'se pisa khapli atta', href: '/store/maharashtra-khapli-atta-5kg/' },
-  { image: '/media/home2/proof-2.webp', big: 'No heat', small: 'in the kachi ghani', href: '/process/' },
-  { image: '/media/home2/proof-3.webp', big: 'No sulphur', small: 'in the gur', href: '/store/organic-jaggery-gur-1kg/' },
-  { image: '/media/home2/proof-4.webp', big: 'Unpolished', small: 'toor dal', href: '/store/organic-toor-arhar-dal-1kg/' },
-];
-
 /** Products with kitchen photos of the real printed pack. Anything else uses the store's picture. */
 const photos = new Set([
   'maharashtra-khapli-atta-5kg',

@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import JsonLd from '@/components/seo/JsonLd';
 import { lookOf, photoOf } from '@/components/market/data';
-import { SeeAll } from '@/components/market/Shelf';
+import SeeAll from '@/components/market/SeeAll';
 import Journey from '@/components/story/Journey';
 import Refined, { type ShelfItem } from '@/components/story/Refined';
 import StoryShell, { StoryTitle } from '@/components/story/StoryShell';

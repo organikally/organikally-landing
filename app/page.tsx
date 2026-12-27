@@ -7,10 +7,11 @@ import SiteFooter from '@/components/layout/SiteFooter';
 import StoreProviders from '@/components/store/StoreProviders';
 import Banners from '@/components/market/Banners';
 import MealTabs from '@/components/market/MealTabs';
-import SideShelf, { SeeAll } from '@/components/market/Shelf';
+import KhudDekho from '@/components/market/KhudDekho';
+import SeeAll from '@/components/market/SeeAll';
 import RecipeNotebook from '@/components/market/RecipeNotebook';
 import Tile from '@/components/market/Tile';
-import { dals, lookOf, proofs, staples, starters } from '@/components/market/data';
+import { lookOf, starters } from '@/components/market/data';
 import { rupees } from '@/components/market/money';
 import { departments, site } from '@/lib/site';
 import { organizationSchema, websiteSchema } from '@/lib/schema';
@@ -27,8 +28,8 @@ import {
 import { categoryHref, categorySlug } from '@/lib/store/categories';
 import type { StorefrontProduct } from '@/lib/store/types';
 
-// The homepage is the front of the shop: banners, departments and shelves first, then how
-// the food is made, recipes and the Club. ISR: tagged fetches revalidate on catalog publish.
+// The homepage is the front of the shop: banners, departments and four packs to start with,
+// then the four "khud dekho" stories, then cooking, recipes and the Club. ISR: tagged fetches revalidate on catalog publish.
 export const revalidate = 300;
 
 // Home inherits the root layout's default title/OG; it only needs its own
@@ -64,8 +65,7 @@ export default async function Home() {
   const free = config ? rupees(config.free_shipping_threshold_paise) : null;
   const flat = config ? rupees(config.flat_fee_paise) : null;
   const clubOff = plan.active === false ? 0 : Math.round((plan.member_discount_bps ?? 0) / 100);
-  const beans = categories.find((c) => c.key === 'Pulses')?.count;
-  const shelfOne = pick(starters);
+  const shelfOne = pick(starters).slice(0, 4);
   const articles = reads.flatMap((slug) => posts.find((p) => p.slug === slug) ?? []);
 
   return (
@@ -92,7 +92,7 @@ export default async function Home() {
             )}
             <Banners />
 
-            <section aria-labelledby="departments" className="py-12 lg:py-16">
+            <section aria-labelledby="departments" className="py-16 lg:py-24">
               <h2 id="departments" className="text-center text-title">
                 Shop by department
               </h2>
@@ -129,90 +129,41 @@ export default async function Home() {
           </div>
 
           {shelfOne.length > 0 && (
-            <section
-              aria-labelledby="starters"
-              className="market-leaves overflow-hidden rounded-[32px] bg-market-wheat py-8 lg:rounded-[56px] lg:py-12"
-            >
-              <div className="mx-auto flex max-w-[1296px] items-center justify-between px-4 lg:px-6">
+            <section aria-labelledby="starters" className="mx-auto max-w-[1200px] px-4 lg:px-6">
+              <div className="flex items-end justify-between gap-4">
                 <h2 id="starters" className="text-title lg:text-head">
                   Start with these
                 </h2>
                 <SeeAll href="/store/" />
               </div>
-              <ol className="no-scrollbar mx-auto mt-6 flex max-w-[1440px] snap-x gap-0 overflow-x-auto px-4 lg:mt-8 lg:px-10">
-                {shelfOne.map((p, i) => (
-                  <li
-                    key={p.id}
-                    className="relative w-72 shrink-0 snap-start pl-14 lg:w-80 lg:pl-20"
-                  >
-                    <span aria-hidden="true" className="market-numeral">
-                      {i + 1}
-                    </span>
-                    <div className="relative">
-                      <Tile product={p} />
-                    </div>
-                  </li>
-                ))}
-              </ol>
-            </section>
-          )}
-
-          <div className="mx-auto mt-8 grid max-w-[1440px] gap-8 lg:mt-10 lg:gap-10">
-            <SideShelf
-              id="dals"
-              title={beans ? `${beans} dals and beans` : 'Dals and beans'}
-              artClass="left-8 w-44"
-              art={{ src: '/media/home2/art-basket.webp', width: 640, height: 1028 }}
-              side="bg-market-rajma"
-              dark
-              shelf="bg-market-pista"
-              href="/store/category/pulses/"
-              products={pick(dals)}
-            />
-          </div>
-
-          <div className="mx-auto max-w-[1296px] px-4 lg:px-6">
-            <section
-              aria-labelledby="proof"
-              className="relative mt-20 rounded-[32px] bg-market-haldi p-4 pt-20 lg:ml-32 lg:mt-10 lg:p-6 lg:pl-52"
-            >
-              <h2 id="proof" className="market-sticker">
-                <span>Bolna kya,</span>
-                <span>khud dekho!</span>
-              </h2>
-              <ul className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-                {proofs.map((t) => (
-                  <li key={t.big}>
-                    <Link
-                      href={t.href}
-                      className="group relative block overflow-hidden rounded-[20px] bg-forest-deep"
-                    >
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={t.image}
-                        alt=""
-                        width={418}
-                        height={560}
-                        loading="lazy"
-                        className="aspect-[3/4] w-full object-cover transition-transform duration-500 ease-brand group-hover:scale-105"
-                      />
-                      <span className="market-proof-words">
-                        <span className="block font-display text-lead !leading-7 md:text-title">
-                          {t.big}
-                        </span>
-                        <span className="block text-copy">{t.small}</span>
-                      </span>
-                    </Link>
+              <ul className="mt-8 grid grid-cols-2 gap-x-4 gap-y-10 md:gap-x-8 lg:mt-12 lg:grid-cols-4">
+                {shelfOne.map((p) => (
+                  <li key={p.id}>
+                    <Tile product={p} />
                   </li>
                 ))}
               </ul>
             </section>
+          )}
 
-            <div className="mt-8 lg:mt-10">
-              <MealTabs products={products} />
-            </div>
+          <div className="mt-24 lg:mt-40">
+            <KhudDekho />
+          </div>
 
-            <section aria-labelledby="facts" className="py-12 lg:py-16">
+          <div className="mx-auto mt-24 max-w-[1296px] px-4 lg:mt-40 lg:px-6">
+            <MealTabs products={products} />
+
+            {recipes && (
+              <div className="mt-16 lg:mt-24">
+                <RecipeNotebook
+                  title="Recipe notebook"
+                  text="Home recipes, written out step by step."
+                  recipes={recipes.items}
+                />
+              </div>
+            )}
+
+            <section aria-labelledby="facts" className="pt-16 lg:pt-24">
               <h2 id="facts" className="text-center text-title">
                 Before you order
               </h2>
@@ -251,31 +202,8 @@ export default async function Home() {
                 ))}
               </ul>
             </section>
-          </div>
 
-          <div className="mx-auto max-w-[1440px]">
-            <SideShelf
-              id="staples"
-              title="Atta, oil, gur and khand"
-              artClass="left-0 w-60"
-              art={{ src: '/media/home2/art-crate.webp', width: 640, height: 703 }}
-              side="bg-market-haldi"
-              shelf="bg-market-maida"
-              href="/store/"
-              products={pick(staples)}
-            />
-          </div>
-
-          <div className="mx-auto max-w-[1296px] px-4 lg:px-6">
-            {recipes && (
-              <RecipeNotebook
-                title="Recipe notebook"
-                text="Home recipes, written out step by step."
-                recipes={recipes.items}
-              />
-            )}
-
-            <section aria-labelledby="journal" className="py-12 lg:py-16">
+            <section aria-labelledby="journal" className="py-16 lg:py-24">
               <div className="flex items-center justify-between">
                 <h2 id="journal" className="text-title">
                   From the journal

@@ -87,10 +87,13 @@ export default function MealTabs({ products }: { products: Record<string, Storef
       >
         <ul
           key={meal.key}
-          className="panel-drop no-scrollbar -mr-6 flex flex-1 snap-x gap-4 overflow-x-auto pr-6 md:mr-0 md:gap-6 md:pr-0"
+          className="panel-drop no-scrollbar -mr-6 flex flex-1 snap-x gap-4 overflow-x-auto pr-6 md:mr-0 md:gap-6 md:pr-0 lg:grid lg:grid-cols-4 lg:overflow-visible"
         >
           {meal.items.map((p) => (
-            <li key={p.id} className="w-52 shrink-0 snap-start md:w-60">
+            <li
+              key={p.id}
+              className="w-52 shrink-0 snap-start md:w-60 lg:w-auto lg:[&:nth-child(n+5)]:hidden"
+            >
               <Tile product={p} />
             </li>
           ))}
