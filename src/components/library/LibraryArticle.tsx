@@ -59,7 +59,7 @@ export default function LibraryArticle({ page }: { page: LibraryPage }) {
           {page.title}
         </h1>
         <p className="mt-4 text-sm text-ink-muted">
-          The Organikaly Kitchen · {formatDate(published)}
+          The Organikally Kitchen · {formatDate(published)}
           {r && ` · Prep ${r.prepMin} min · Cook ${r.cookMin} min · Serves ${r.servings}`}
         </p>
         <p className="mt-6 text-xl leading-relaxed text-ink">

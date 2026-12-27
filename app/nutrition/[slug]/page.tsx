@@ -17,13 +17,13 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const item = getNutrition(slug);
   if (!item) return { title: 'Nutrition facts not found', robots: { index: false } };
   const title = `${item.name} nutrition facts`;
-  const description = `Nutrition facts for Organikaly ${item.name}, per ${item.per}.`;
+  const description = `Nutrition facts for Organikally ${item.name}, per ${item.per}.`;
   return {
     title,
     description,
     alternates: { canonical: nutritionPath(slug) },
     robots: { index: false, follow: true },
-    openGraph: { title: `${title} · Organikaly`, description },
+    openGraph: { title: `${title} · Organikally`, description },
   };
 }
 
@@ -38,7 +38,7 @@ export default async function NutritionPage({ params }: Params) {
         <div className="mx-auto max-w-xl px-5 py-4">
           <Link href="/" className="inline-block">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/brand/organikally-wordmark.webp" alt="Organikaly" className="h-9 w-auto" />
+            <img src="/brand/organikally-wordmark.webp" alt="Organikally" className="h-9 w-auto" />
           </Link>
         </div>
       </header>

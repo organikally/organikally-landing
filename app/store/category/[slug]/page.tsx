@@ -43,11 +43,11 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
     alternates: { canonical: path },
     openGraph: {
       type: 'website',
-      title: `${cat.label} · Organikaly`,
+      title: `${cat.label} · Organikally`,
       description: intro,
       url: `${SITE_URL}${path}`,
       images: [
-        { url: '/hero/poster.jpg', width: 1280, height: 720, alt: `Organikaly ${cat.label}` },
+        { url: '/hero/poster.jpg', width: 1280, height: 720, alt: `Organikally ${cat.label}` },
       ],
     },
   };

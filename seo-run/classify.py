@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Organikaly — AnswerSocrates mustard-oil corpus classifier.
+Organikally — AnswerSocrates mustard-oil corpus classifier.
 
 Deterministic, re-runnable. Reads the raw CSV, normalises + dedupes, applies
 ordered DROP rules (junk / competitor / off-topic / B2B / foreign / sensitive),

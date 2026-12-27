@@ -61,7 +61,7 @@ export default async function SiteFooter() {
         <div className="mt-16 flex flex-col gap-4 text-note text-cream/80 md:flex-row md:items-end md:justify-between">
           <div>
             <p>
-              {licenceLine(legal, site.fssaiLicence)} · © {year} Organikaly. All rights reserved.
+              {licenceLine(legal, site.fssaiLicence)} · © {year} Organikally. All rights reserved.
             </p>
             {(entity || gst) && (
               <p className="max-w-2xl">

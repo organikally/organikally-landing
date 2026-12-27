@@ -21,7 +21,7 @@ sound (SSR/ISR, canonical discipline, Product schema). The gaps are **coverage**
   `/product-authentication/`, capturing BOFU intent as journal pages that funnel to the shop.
 - **These are the pragmatic substitute for true category pages** until the backend supports indexable
   category routes. A category-page epic is logged in ACTION-PLAN (needs backend + confirmed catalog scope).
-- **Store title fix** (`Shop` → `Buy Cold-Pressed Organic Mustard Oil Online · Organikaly`) — Phase 3b.
+- **Store title fix** (`Shop` → `Buy Cold-Pressed Organic Mustard Oil Online · Organikally`) — Phase 3b.
 
 ## Merchant / off-page (out-of-repo, owner)
 - Google Merchant Center feed = fastest retail visibility; Product schema is already feed-ready once the

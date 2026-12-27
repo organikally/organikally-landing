@@ -8,7 +8,7 @@ const PINCODE_KEY = 'organikaly.pincode';
 
 // PDP pincode check — answers "will it reach me?" before checkout does.
 // Remembers the last pincode so every PDP shows the answer instantly.
-export default function DeliveryCheck() {
+export default function DeliveryCheck({ terms }: { terms?: string | null }) {
   const [pincode, setPincode] = useState('');
   const [checked, setChecked] = useState<null | { pincode: string; ok: boolean }>(null);
   const [busy, setBusy] = useState(false);
@@ -37,7 +37,7 @@ export default function DeliveryCheck() {
   };
 
   return (
-    <div className="mt-6 rounded-card border border-line bg-surface p-4">
+    <div className="mt-6 rounded-[20px] bg-market-ground p-4">
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -45,7 +45,7 @@ export default function DeliveryCheck() {
         }}
         className="flex items-center gap-2"
       >
-        <MapPin className="h-4 w-4 shrink-0 text-forest" strokeWidth={1.8} />
+        <MapPin className="h-6 w-6 shrink-0 text-forest" strokeWidth={1.8} aria-hidden="true" />
         <label htmlFor="pdp-pincode" className="sr-only">
           Delivery pincode
         </label>
@@ -56,36 +56,37 @@ export default function DeliveryCheck() {
           maxLength={6}
           value={pincode}
           onChange={(e) => setPincode(e.target.value.replace(/\D/g, ''))}
-          placeholder="Enter delivery pincode"
-          className="tnum min-w-0 flex-1 bg-transparent text-sm text-ink outline-none placeholder:text-ink-faint"
+          placeholder="Pincode"
+          className="tnum h-12 min-w-0 flex-1 rounded-full bg-white px-4 text-copy text-ink placeholder:text-ink-muted"
         />
         <button
           type="submit"
           disabled={busy || pincode.length !== 6}
-          className="shrink-0 rounded-full border border-ink/15 bg-paper px-4 py-1.5 text-sm font-semibold text-ink transition hover:border-ink/35 disabled:opacity-50"
+          className="h-12 shrink-0 rounded-full bg-white px-4 text-copy font-semibold text-forest transition hover:bg-market-pista disabled:text-ink-muted"
         >
           {busy ? 'Checking…' : 'Check'}
         </button>
       </form>
       {checked && (
         <p
-          className={`mt-2.5 flex items-center gap-1.5 text-sm ${
-            checked.ok ? 'text-forest' : 'text-ink-muted'
+          className={`mt-3 flex items-center gap-2 text-copy ${
+            checked.ok ? 'text-forest' : 'text-ink'
           }`}
         >
           {checked.ok ? (
             <>
               <CheckCircle2 className="h-4 w-4" strokeWidth={1.8} />
-              Delivers to {checked.pincode} — typically 2–7 business days.
+              Delivers to {checked.pincode}, usually in 2 to 7 working days.
             </>
           ) : (
             <>
               <XCircle className="h-4 w-4" strokeWidth={1.8} />
-              We can’t deliver to {checked.pincode} yet — we’re expanding steadily.
+              We can’t deliver to {checked.pincode} yet.
             </>
           )}
         </p>
       )}
+      {terms && <p className="mt-3 text-copy text-ink">{terms}</p>}
     </div>
   );
 }

@@ -38,20 +38,20 @@ export function generateMetadata(): Metadata {
   return {
     title: 'Buy Cold-Pressed Organic Mustard Oil Online',
     description:
-      'Buy cold-pressed organic mustard oil, organic dals and unrefined khand direct from Organikaly — made from organically grown seed, nothing refined out.',
+      'Buy cold-pressed organic mustard oil, organic dals and unrefined khand direct from Organikally — made from organically grown seed, nothing refined out.',
     alternates: { canonical: '/store/' },
     openGraph: {
       type: 'website',
-      title: 'Shop · Organikaly',
+      title: 'Shop · Organikally',
       description:
-        'Cold-pressed organic mustard oil, organic pulses and unrefined khand — direct from Organikaly.',
+        'Cold-pressed organic mustard oil, organic pulses and unrefined khand — direct from Organikally.',
       url: `${SITE_URL}/store/`,
       images: [
         {
           url: '/media/home2/banner-shop.webp',
           width: 1914,
           height: 822,
-          alt: 'The Organikaly shop',
+          alt: 'The Organikally shop',
         },
       ],
     },
@@ -182,7 +182,7 @@ export default async function StoreListingPage({ searchParams }: { searchParams:
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/media/home2/banner-shop.webp"
-              alt="A kirana counter with a brass scale, sacks of rajma, chana dal and wheat, and shelves of Organikaly packs"
+              alt="A kirana counter with a brass scale, sacks of rajma, chana dal and wheat, and shelves of Organikally packs"
               width={1914}
               height={822}
               fetchPriority="high"

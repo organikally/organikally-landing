@@ -23,7 +23,7 @@ import { site } from '@/lib/site';
 export const metadata: Metadata = {
   title: 'Download the app',
   description:
-    'Browse the Organikaly pantry, track orders, earn Organikaly Coins and join Organikaly Club from your phone. Launching soon on iOS and Android.',
+    'Browse the Organikally pantry, track orders, earn Organikally Coins and join Organikally Club from your phone. Launching soon on iOS and Android.',
   alternates: { canonical: '/download/' },
 };
 
@@ -47,12 +47,12 @@ const features: Feature[] = [
   },
   {
     icon: Coins,
-    title: 'Organikaly Coins wallet',
+    title: 'Organikally Coins wallet',
     body: 'Earn Coins on orders and spend them at checkout. All of it in one place.',
   },
   {
     icon: BadgeCheck,
-    title: 'Members-only Organikaly Club',
+    title: 'Members-only Organikally Club',
     body: 'Club pricing and early access to fresh batches, carried into the app.',
   },
   {
@@ -63,7 +63,7 @@ const features: Feature[] = [
 ];
 
 const notifyMailto = `mailto:${site.email}?subject=${encodeURIComponent(
-  'Notify me when the Organikaly app launches',
+  'Notify me when the Organikally app launches',
 )}`;
 
 // A tasteful CSS device: on-brand blocks standing in for the app, no fabricated
@@ -75,7 +75,7 @@ function PhoneMock() {
         <div className="overflow-hidden rounded-[1.9rem] bg-paper">
           {/* App top bar */}
           <div className="flex items-center justify-between bg-forest-deep px-4 py-3">
-            <span className="font-display text-sm text-cream">Organikaly</span>
+            <span className="font-display text-sm text-cream">Organikally</span>
             <span className="inline-flex items-center gap-1 rounded-full bg-yellow px-2 py-0.5 text-[10px] font-semibold text-ink">
               <Coins className="h-3 w-3" strokeWidth={1.8} />
               Coins
@@ -139,8 +139,8 @@ export default function DownloadPage() {
         <div className="grid items-center gap-12 lg:grid-cols-[1.1fr_0.9fr]">
           <PageHero
             eyebrow="Shop on the go"
-            title="Get the Organikaly app"
-            lead="Browse the pantry, track orders, earn Organikaly Coins, and join Organikaly Club, all from your phone."
+            title="Get the Organikally app"
+            lead="Browse the pantry, track orders, earn Organikally Coins, and join Organikally Club, all from your phone."
           >
             <div className="mt-8">
               <span className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-4 py-1.5 text-sm font-medium text-ink-muted">
@@ -202,7 +202,7 @@ export default function DownloadPage() {
                 href="/store/membership/"
                 className="inline-flex items-center justify-center gap-2 rounded-full border border-ink/20 bg-paper px-6 py-3 text-sm font-semibold text-ink transition hover:bg-surface"
               >
-                Join Organikaly Club
+                Join Organikally Club
                 <ArrowRight className="h-4 w-4" strokeWidth={1.8} />
               </Link>
             </div>

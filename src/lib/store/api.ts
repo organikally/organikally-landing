@@ -68,6 +68,15 @@ function assertBaseUsable(): void {
   if (problems.length > 0) throw new StoreUnavailableError(`Store server address is wrong. ${problems[0]}`);
 }
 
+/**
+ * The store server still spells the brand with one L in some product and Club texts. Show
+ * it as Organikally. Web and email addresses are lower case, so they are left alone. Remove
+ * this once the server's own texts are corrected.
+ */
+function named<T>(body: T): T {
+  return JSON.parse(JSON.stringify(body).replaceAll('Organikaly', 'Organikally')) as T;
+}
+
 /** Like getJson, but a failure throws (a 404 can map to null when `notFoundIsNull`). */
 async function getJsonStrict<T>(path: string, opts: FetchOpts, notFoundIsNull = false): Promise<T | null> {
   assertBaseUsable();
@@ -80,7 +89,7 @@ async function getJsonStrict<T>(path: string, opts: FetchOpts, notFoundIsNull = 
   if (res.status === 404 && notFoundIsNull) return null;
   if (!res.ok) throw new StoreUnavailableError(`The store server answered ${res.status}.`, res.status);
   try {
-    return (await res.json()) as T;
+    return named((await res.json()) as T);
   } catch {
     throw new StoreUnavailableError('The store server sent an answer we could not read.', res.status);
   }
@@ -90,7 +99,7 @@ async function getJson<T>(path: string, opts: FetchOpts, fallback: T): Promise<T
   try {
     const res = await fetch(`${API_BASE}${path}`, opts);
     if (!res.ok) return fallback;
-    return (await res.json()) as T;
+    return named((await res.json()) as T);
   } catch {
     // Backend unreachable (e.g. during a build with no API). Degrade gracefully.
     return fallback;
@@ -302,7 +311,7 @@ export async function getRecipeSitemapEntries(): Promise<SitemapEntry[]> {
 }
 
 // ---------------------------------------------------------------------------
-// Organikaly Club membership plan (MEMBERSHIP_CONTRACT §7). GET /store/membership
+// Organikally Club membership plan (MEMBERSHIP_CONTRACT §7). GET /store/membership
 // is public and returns the plan for everyone; the server never carries a customer
 // token, so it only reads `.plan`. If the backend is down (e.g. a build with no API)
 // we fall back to the seeded default plan so `/store/membership` always renders.
@@ -310,7 +319,7 @@ export async function getRecipeSitemapEntries(): Promise<SitemapEntry[]> {
 // (price = price_paise / 100; member_discount_pct = member_discount_bps / 100).
 export const DEFAULT_MEMBERSHIP_PLAN: MembershipPlan = {
   id: '',
-  name: 'Organikaly Club',
+  name: 'Organikally Club',
   slug: 'organikaly-club',
   price_paise: 120000,
   price: 1200,
@@ -327,7 +336,7 @@ export const DEFAULT_MEMBERSHIP_PLAN: MembershipPlan = {
   benefits: [
     'Free delivery on every order',
     'Up to 12% member savings, every day',
-    'Earn Organikaly Coins 2x faster',
+    'Earn Organikally Coins 2x faster',
     'Redeem coins at full value',
     'Early access to launches and sales',
     'Member-only pack sizes',

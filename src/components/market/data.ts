@@ -128,7 +128,7 @@ export const proofs = [
   { image: '/media/home2/proof-4.webp', big: 'Unpolished', small: 'toor dal', href: '/store/organic-toor-arhar-dal-1kg/' },
 ];
 
-/** Product photos with the one-L name on the pack. Anything else uses the store's picture. */
+/** Products with kitchen photos of the real printed pack. Anything else uses the store's picture. */
 const photos = new Set([
   'maharashtra-khapli-atta-5kg',
   'maharashtra-khapli-atta-2kg',
@@ -158,7 +158,13 @@ const photos = new Set([
 ]);
 
 export const photoOf = (slug: string, fallback: string) =>
-  photos.has(slug) ? `/media/home2/cards/${slug}.webp` : fallback;
+  photos.has(slug) ? `/media/home2/cards/${slug}.webp` : ours(fallback);
+
+/** True when the pictures show the real printed pack, not a plain stand-in. */
+export const hasRealPack = (slug: string) => photos.has(slug);
+
+/** Our own product pictures arrive with the live address in front. Read them from this site. */
+export const ours = (src: string) => src.replace(/^https:\/\/(www\.)?organikaly\.com(?=\/media\/)/, '');
 
 /** The short kitchen names used on cards. The product page keeps the full name. */
 const shortNames: Record<string, string> = {

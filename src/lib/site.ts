@@ -6,12 +6,12 @@ export const SITE_URL = 'https://organikaly.com';
 // business number here (digits only, with country code, e.g. '919812345678').
 const WHATSAPP_NUMBER = '';
 
-export function whatsapp(message = "Hi Organikaly, I'd like to order cold-pressed mustard oil."): string {
+export function whatsapp(message = "Hi Organikally, I'd like to order cold-pressed mustard oil."): string {
   return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
 }
 
 export const site = {
-  name: 'Organikaly',
+  name: 'Organikally',
   tagline: 'Pure · Natural · Trusted',
   description:
     'Cold-pressed organic yellow mustard oil, pulses and khand, made from organically grown seed, nothing refined out.',
@@ -37,7 +37,7 @@ export const nav = [
   { label: 'Our story', href: '/about/' },
   { label: 'Recipes', href: '/recipes/' },
   { label: 'Journal', href: '/journal/' },
-  { label: 'Organikaly Club', href: '/store/membership/' },
+  { label: 'Organikally Club', href: '/store/membership/' },
 ] as const;
 
 // Shop departments in the order of the product list. `key` is the category name in the
@@ -73,7 +73,7 @@ export const footerNav = {
     { label: 'Careers', href: '/careers/' },
   ],
   more: [
-    { label: 'Organikaly Club', href: '/store/membership/' },
+    { label: 'Organikally Club', href: '/store/membership/' },
     { label: 'Recipes', href: '/recipes/' },
     { label: 'Journal', href: '/journal/' },
     { label: 'Kitchen guides', href: '/topics/' },

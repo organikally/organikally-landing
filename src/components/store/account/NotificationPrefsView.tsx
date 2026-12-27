@@ -11,8 +11,8 @@ import type { NotificationPrefs } from '@/lib/store/types';
 // Cart reminders and "offers and news" are not listed on purpose: we do not send either, so a
 // switch for them would promise something we do not do.
 const ROWS: { key: keyof NotificationPrefs; title: string; help: string }[] = [
-  { key: 'order_updates', title: 'App alerts: orders', help: 'Alerts in the Organikaly phone app for orders, refunds, returns and support replies. They do nothing if you do not use the app.' },
-  { key: 'membership', title: 'App alerts: Club membership', help: 'Alerts in the Organikaly phone app about your Club membership. They do nothing if you do not use the app.' },
+  { key: 'order_updates', title: 'App alerts: orders', help: 'Alerts in the Organikally phone app for orders, refunds, returns and support replies. They do nothing if you do not use the app.' },
+  { key: 'membership', title: 'App alerts: Club membership', help: 'Alerts in the Organikally phone app about your Club membership. They do nothing if you do not use the app.' },
   { key: 'back_in_stock', title: 'Back in stock', help: 'Tell me when something I wanted is available again.' },
   { key: 'sms_updates', title: 'Text messages (SMS)', help: 'Delivery updates by SMS, where we offer them.' },
   { key: 'whatsapp_updates', title: 'WhatsApp updates', help: 'Delivery updates on WhatsApp. Off unless you switch it on.' },

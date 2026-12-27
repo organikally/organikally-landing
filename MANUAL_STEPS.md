@@ -69,15 +69,15 @@ Legend: 🔴 blocks a real build deliverable · 🟡 needed before launch · �
 - [ ] 🟡 Real testimonials / reviews (name, location, quote, optional photo). Placeholders
   are flagged in the UI until supplied.
 - [ ] 🟢 Real product / farm / process photography to replace AI renders where desired.
-- [ ] 🟢 **Replace licensed stock photography with Organikaly's own farm/kitchen shots.**
+- [ ] 🟢 **Replace licensed stock photography with Organikally's own farm/kitchen shots.**
   The editorial section images are currently licensed via Pexels (free for commercial use, no
   attribution required) and optimised by `scripts/build-media.sh` into `public/media/`. Swapping
-  in real Organikaly field, seed, press and achaar photography is the highest-authenticity
+  in real Organikally field, seed, press and achaar photography is the highest-authenticity
   upgrade. Current sources (Pexels photo IDs / photographers):
   - `field` — Punjab mustard field still, Zaryab Haider (#36381366)
   - `field-band` — **video** of farmers threshing the rice harvest, Pexels video #19578432
     (2:1 crop framing the figures, warm-graded; raw `farmer-threshing.mp4` in `assets/media-work/`).
-    Note: stock harvest footage — swap for Organikaly's own farm/mustard footage before launch.
+    Note: stock harvest footage — swap for Organikally's own farm/mustard footage before launch.
   - `seeds` — mustard seed macro, Petr Ganaj (#18346906) — also the Range "Yellow Mustard Oil" thumbnail
   - `achaar` — mango achaar in a martaban, Ambika (#7812134)
   - `dals` — raw brown lentils, Pexels #30204272 (Range — Pulses & Dals)

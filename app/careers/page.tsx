@@ -59,7 +59,7 @@ const steps: { n: string; title: string; body: string }[] = [
   },
 ];
 
-const applyMailto = `mailto:${site.email}?subject=${encodeURIComponent('Working with Organikaly')}`;
+const applyMailto = `mailto:${site.email}?subject=${encodeURIComponent('Working with Organikally')}`;
 
 export default function CareersPage() {
   return (
@@ -67,7 +67,7 @@ export default function CareersPage() {
       <Section className="pb-16 md:pb-24">
         <PageHero
           eyebrow="Work with us"
-          title="Careers at Organikaly"
+          title="Careers at Organikally"
           lead="Help build a cleaner, more honest pantry for India, one that people trust because it earns it."
         />
       </Section>

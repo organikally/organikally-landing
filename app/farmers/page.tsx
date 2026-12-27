@@ -9,7 +9,7 @@ import { site } from '@/lib/site';
 export const metadata: Metadata = {
   title: 'Meet the farmers',
   description:
-    'How Organikaly works with the growers behind the press: one trusted source, organically grown yellow mustard seed, and batches you can trace.',
+    'How Organikally works with the growers behind the press: one trusted source, organically grown yellow mustard seed, and batches you can trace.',
   alternates: { canonical: '/farmers/' },
 };
 
@@ -43,9 +43,9 @@ const principles = [
 ];
 
 const growerMailto = `mailto:${site.email}?subject=${encodeURIComponent(
-  'Growing mustard for Organikaly',
+  'Growing mustard for Organikally',
 )}&body=${encodeURIComponent(
-  'Hi Organikaly, I grow (or work with growers of) organic yellow mustard and would like to talk about supplying you.',
+  'Hi Organikally, I grow (or work with growers of) organic yellow mustard and would like to talk about supplying you.',
 )}`;
 
 export default function FarmersPage() {

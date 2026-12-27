@@ -123,7 +123,7 @@ export function storeProductSchema(
       ? 'https://schema.org/InStock'
       : 'https://schema.org/OutOfStock',
     itemCondition: 'https://schema.org/NewCondition',
-    seller: { '@type': 'Organization', name: product.brand || site.name },
+    seller: { '@type': 'Organization', name: site.name },
     url: abs(path),
   };
 
@@ -133,7 +133,7 @@ export function storeProductSchema(
     name: product.name,
     image: images,
     description: product.seo_description || product.description,
-    brand: { '@type': 'Brand', name: product.brand || site.name },
+    brand: { '@type': 'Brand', name: site.name },
     offers: offer,
   };
   if (product.sku_code) schema.sku = product.sku_code;

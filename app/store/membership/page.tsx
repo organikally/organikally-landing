@@ -10,7 +10,7 @@ import { getMembershipPlan } from '@/lib/store/api';
 import { storeBreadcrumbSchema } from '@/lib/schema';
 import { SITE_URL } from '@/lib/site';
 
-// Organikaly Club membership (MEMBERSHIP_CONTRACT §7), rendered in the Ojasya
+// Organikally Club membership (MEMBERSHIP_CONTRACT §7), rendered in the Ojasya
 // forest-green/cream language. Every number (price, member savings, coin multiplier,
 // welcome coins, validity) is read from the admin-driven plan via getMembershipPlan(),
 // which falls back to the seeded default only if the backend is unreachable. Copy is
@@ -20,17 +20,17 @@ export const revalidate = 300;
 
 export function generateMetadata(): Metadata {
   return {
-    title: 'Organikaly Club',
+    title: 'Organikally Club',
     description:
-      'Join Organikaly Club for free delivery on every order, everyday member savings, and Organikaly Coins that earn faster and redeem at full value.',
+      'Join Organikally Club for free delivery on every order, everyday member savings, and Organikally Coins that earn faster and redeem at full value.',
     alternates: { canonical: '/store/membership/' },
     openGraph: {
       type: 'website',
-      title: 'Organikaly Club · Membership',
+      title: 'Organikally Club · Membership',
       description:
-        'Free delivery, member savings and Organikaly Coins that go further. One annual membership.',
+        'Free delivery, member savings and Organikally Coins that go further. One annual membership.',
       url: `${SITE_URL}/store/membership/`,
-      images: [{ url: '/hero/poster.jpg', width: 1280, height: 720, alt: 'Organikaly Club' }],
+      images: [{ url: '/hero/poster.jpg', width: 1280, height: 720, alt: 'Organikally Club' }],
     },
   };
 }
@@ -68,7 +68,7 @@ export default async function MembershipPage() {
     {
       icon: Coins,
       title: 'Coins that go further',
-      body: `Earn Organikaly Coins ${earn} faster as a member and redeem them at full value on future orders.`,
+      body: `Earn Organikally Coins ${earn} faster as a member and redeem them at full value on future orders.`,
     },
     {
       icon: Sparkles,
@@ -80,7 +80,7 @@ export default async function MembershipPage() {
   const compareRows: CompareRow[] = [
     { label: 'Delivery fee', free: 'Flat fee under threshold', member: 'Free, every order' },
     { label: 'Everyday member savings', free: false, member: `${pct}% off` },
-    { label: 'Organikaly Coins earn rate', free: '1x coins', member: `${earn} coins` },
+    { label: 'Organikally Coins earn rate', free: '1x coins', member: `${earn} coins` },
     { label: 'Coin redeem value', free: `${nonMemberRedeem}% of value`, member: 'Full value' },
     { label: 'Welcome coins on joining', free: false, member: `${welcome} coins` },
     { label: 'Early access to new launches', free: false, member: true },
@@ -101,7 +101,7 @@ export default async function MembershipPage() {
     {
       n: '02',
       title: 'Shop and earn',
-      body: `Every order ships free and earns Organikaly Coins ${earn} faster, with member savings already applied.`,
+      body: `Every order ships free and earns Organikally Coins ${earn} faster, with member savings already applied.`,
     },
     {
       n: '03',
@@ -112,11 +112,11 @@ export default async function MembershipPage() {
 
   const faqs: MembershipFaqItem[] = [
     {
-      q: 'What is Organikaly Club?',
-      a: `Organikaly Club is our annual membership. For ${priceLabel} a year you get free delivery on every order, everyday member savings, and Organikaly Coins that earn faster and redeem at full value.`,
+      q: 'What is Organikally Club?',
+      a: `Organikally Club is our annual membership. For ${priceLabel} a year you get free delivery on every order, everyday member savings, and Organikally Coins that earn faster and redeem at full value.`,
     },
     {
-      q: 'Why should I join Organikaly Club?',
+      q: 'Why should I join Organikally Club?',
       a: `If you shop with us regularly, the membership pays for itself. Free delivery on every order, up to ${pct}% member savings, ${earn} coins and member-only perks add up quickly across a year of pantry refills.`,
     },
     {
@@ -124,12 +124,12 @@ export default async function MembershipPage() {
       a: 'Once you join, your benefits switch on straight away. Free delivery and member pricing are applied automatically at checkout, and your coins are credited to your wallet as you shop.',
     },
     {
-      q: 'What are the benefits of Organikaly Club?',
-      a: `Free delivery on every order, up to ${pct}% everyday savings, Organikaly Coins earned ${earn} faster and redeemable at full value, ${welcome} welcome coins on joining, early access to launches and sales, member-only pack sizes, plus seasonal gifts and a birthday treat.`,
+      q: 'What are the benefits of Organikally Club?',
+      a: `Free delivery on every order, up to ${pct}% everyday savings, Organikally Coins earned ${earn} faster and redeemable at full value, ${welcome} welcome coins on joining, early access to launches and sales, member-only pack sizes, plus seasonal gifts and a birthday treat.`,
     },
     {
       q: 'Can I upgrade my membership?',
-      a: 'There is a single Organikaly Club plan at launch, so there is nothing to upgrade today. As we add new tiers we will let members know, and you will be able to move up from your account.',
+      a: 'There is a single Organikally Club plan at launch, so there is nothing to upgrade today. As we add new tiers we will let members know, and you will be able to move up from your account.',
     },
     {
       q: 'How long is the membership valid?',
@@ -163,7 +163,7 @@ export default async function MembershipPage() {
         data={storeBreadcrumbSchema([
           { name: 'Home', path: '/' },
           { name: 'Shop', path: '/store/' },
-          { name: 'Organikaly Club', path: '/store/membership/' },
+          { name: 'Organikally Club', path: '/store/membership/' },
         ])}
       />
 
@@ -176,11 +176,11 @@ export default async function MembershipPage() {
                 Membership
               </p>
               <h1 className="mt-3 font-heading text-[clamp(2rem,5vw,3.6rem)] font-extrabold uppercase leading-[1.02] tracking-[-0.01em] text-forest">
-                Organikaly Club
+                Organikally Club
               </h1>
               <p className="mt-5 max-w-measure text-lg text-ink-muted">
                 One membership for the way you already shop. Free delivery on every order,
-                everyday member savings, and Organikaly Coins that earn faster and redeem
+                everyday member savings, and Organikally Coins that earn faster and redeem
                 at full value.
               </p>
             </Reveal>
@@ -190,7 +190,7 @@ export default async function MembershipPage() {
                   href="#join"
                   className="inline-flex items-center justify-center gap-2 rounded-full bg-yellow px-7 py-3.5 font-semibold text-ink transition hover:bg-yellow-deep"
                 >
-                  Join Organikaly Club
+                  Join Organikally Club
                 </a>
                 <a
                   href="#how"
@@ -242,7 +242,7 @@ export default async function MembershipPage() {
       {/* Comparison */}
       <section className="bg-cream py-16 md:py-24">
         <div className="mx-auto max-w-3xl px-5 md:px-10">
-          <SectionTitle eyebrow="The difference">Without membership vs Organikaly Club</SectionTitle>
+          <SectionTitle eyebrow="The difference">Without membership vs Organikally Club</SectionTitle>
           <Reveal>
             <div className="mt-12 overflow-hidden rounded-card border border-forest/15 bg-paper shadow-sm">
               <div className="grid grid-cols-[1.4fr_1fr_1fr] border-b border-forest/15 bg-forest text-cream">
@@ -297,7 +297,7 @@ export default async function MembershipPage() {
       {/* FAQ */}
       <section className="bg-cream py-16 md:py-24">
         <div className="mx-auto max-w-3xl px-5 md:px-10">
-          <SectionTitle eyebrow="Good to know">Organikaly Club questions</SectionTitle>
+          <SectionTitle eyebrow="Good to know">Organikally Club questions</SectionTitle>
           <MembershipFaq items={faqs} />
         </div>
       </section>

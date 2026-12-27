@@ -1,4 +1,4 @@
-# Organikaly Landing — Operating Context
+# Organikally Landing — Operating Context
 
 Read this before touching the repo. These rules override convenience.
 

@@ -60,13 +60,13 @@ export function categoryRedirect(
 // the meta description), so no new claim is made. Anything else gets a plain factual line.
 const INTROS: Record<string, string> = {
   oils: 'Yellow mustard oil and other oils, cold-pressed slow from organically grown seed. Nothing added, nothing stripped away.',
-  pulses: 'Organic dals and pulses for everyday cooking, packed and sent straight from Organikaly.',
-  sweeteners: 'Unrefined khand and other sweeteners, direct from Organikaly.',
+  pulses: 'Organic dals and pulses for everyday cooking, packed and sent straight from Organikally.',
+  sweeteners: 'Unrefined khand and other sweeteners, direct from Organikally.',
 };
 
 export function categoryIntro(label: string, slug: string, count: number): string {
   return (
     INTROS[slug] ??
-    `${label} from Organikaly: ${count} ${count === 1 ? 'product' : 'products'}, each with its own page, price and delivery check.`
+    `${label} from Organikally: ${count} ${count === 1 ? 'product' : 'products'}, each with its own page, price and delivery check.`
   );
 }

@@ -10,7 +10,7 @@ export const generatedPosts: Post[] = [
   "date": "2026-07-18",
   "updated": "2026-07-18",
   "readingMinutes": 6,
-  "author": "The Organikaly Kitchen",
+  "author": "The Organikally Kitchen",
   "tags": [
     "mustard oil price",
     "buying guide",
@@ -173,7 +173,7 @@ export const generatedPosts: Post[] = [
           "href": "/journal/what-is-kachi-ghani-mustard-oil/"
         },
         {
-          "label": "Shop Organikaly cold-pressed mustard oil",
+          "label": "Shop Organikally cold-pressed mustard oil",
           "href": "/store/"
         }
       ],
@@ -206,7 +206,7 @@ export const generatedPosts: Post[] = [
   "date": "2026-07-18",
   "updated": "2026-07-18",
   "readingMinutes": 6,
-  "author": "The Organikaly Kitchen",
+  "author": "The Organikally Kitchen",
   "tags": [
     "mustard oil",
     "buying guide",
@@ -219,7 +219,7 @@ export const generatedPosts: Post[] = [
   "body": [
     {
       "type": "p",
-      "text": "If you're hunting for the best mustard oil in India, stop looking for a single \"best brand\" and start reading how the oil is made. The best mustard oil is cold-pressed — kachi ghani — from a traceable, single source: the seed is crushed slowly at low temperature with no added heat, no solvents and no bleaching or deodorising, so its deep amber colour, sharp sarson pungency and natural compounds survive intact. A good bottle bites your nose the moment you open it, settles clear rather than cloudy, lists only \"mustard oil\" on the label, and comes in dark glass or a sealed tin that keeps light out. Refined, blended or suspiciously cheap oils have usually been stripped of the very things you're paying for. In an Indian kitchen, mustard oil is a permitted everyday cooking oil, valued for its high smoke point and its role in tadka, achaar and everything you cook in a kadhai. Organikaly's cold-pressed mustard oil is built to exactly that standard."
+      "text": "If you're hunting for the best mustard oil in India, stop looking for a single \"best brand\" and start reading how the oil is made. The best mustard oil is cold-pressed — kachi ghani — from a traceable, single source: the seed is crushed slowly at low temperature with no added heat, no solvents and no bleaching or deodorising, so its deep amber colour, sharp sarson pungency and natural compounds survive intact. A good bottle bites your nose the moment you open it, settles clear rather than cloudy, lists only \"mustard oil\" on the label, and comes in dark glass or a sealed tin that keeps light out. Refined, blended or suspiciously cheap oils have usually been stripped of the very things you're paying for. In an Indian kitchen, mustard oil is a permitted everyday cooking oil, valued for its high smoke point and its role in tadka, achaar and everything you cook in a kadhai. Organikally's cold-pressed mustard oil is built to exactly that standard."
     },
     {
       "type": "h2",
@@ -294,7 +294,7 @@ export const generatedPosts: Post[] = [
     },
     {
       "type": "p",
-      "text": "If you'd like to skip the guesswork, you can buy Organikaly's cold-pressed (kachi ghani) mustard oil directly from our store — pressed from a traceable source and bottled to protect its aroma. Start with a small bottle, cook your usual sabzi or achaar with it, and let the smell of the tadka tell you whether it's the one."
+      "text": "If you'd like to skip the guesswork, you can buy Organikally's cold-pressed (kachi ghani) mustard oil directly from our store — pressed from a traceable source and bottled to protect its aroma. Start with a small bottle, cook your usual sabzi or achaar with it, and let the smell of the tadka tell you whether it's the one."
     },
     {
       "type": "h2",
@@ -349,7 +349,7 @@ export const generatedPosts: Post[] = [
           "href": "/journal/mustard-oil-vs-other-oils/"
         },
         {
-          "label": "Shop Organikaly cold-pressed mustard oil",
+          "label": "Shop Organikally cold-pressed mustard oil",
           "href": "/store/"
         }
       ],
@@ -386,7 +386,7 @@ export const generatedPosts: Post[] = [
   "date": "2026-07-18",
   "updated": "2026-07-18",
   "readingMinutes": 6,
-  "author": "The Organikaly Kitchen",
+  "author": "The Organikally Kitchen",
   "tags": [
     "mustard oil",
     "cooking oils",
@@ -538,7 +538,7 @@ export const generatedPosts: Post[] = [
           "href": "/journal/what-is-kachi-ghani-mustard-oil/"
         },
         {
-          "label": "Shop Organikaly cold-pressed mustard oil",
+          "label": "Shop Organikally cold-pressed mustard oil",
           "href": "/store/"
         }
       ],
@@ -575,7 +575,7 @@ export const generatedPosts: Post[] = [
   "date": "2026-07-18",
   "updated": "2026-07-18",
   "readingMinutes": 7,
-  "author": "The Organikaly Kitchen",
+  "author": "The Organikally Kitchen",
   "tags": [
     "mustard oil",
     "purity",
@@ -757,7 +757,7 @@ export const generatedPosts: Post[] = [
   "date": "2026-07-18",
   "updated": "2026-07-18",
   "readingMinutes": 6,
-  "author": "The Organikaly Kitchen",
+  "author": "The Organikally Kitchen",
   "tags": [
     "mustard oil",
     "erucic acid",
@@ -862,11 +862,11 @@ export const generatedPosts: Post[] = [
     },
     {
       "type": "h2",
-      "text": "Where Organikaly's kachi ghani mustard oil fits in"
+      "text": "Where Organikally's kachi ghani mustard oil fits in"
     },
     {
       "type": "p",
-      "text": "Organikaly's mustard oil is traditional kachi ghani (cold-pressed) yellow mustard oil, made for Indian kitchens, where it is a fully legal, FSSAI-regulated staple. Kachi ghani means the sarson is crushed slowly at low temperature - no added heat, no solvents, no bleaching or deodorising - so the colour, that familiar sharp aroma, and the seed's natural compounds stay intact. Like all authentic mustard oil, it is naturally a high-erucic oil, and we would rather say that plainly than pretend otherwise. It is high in monounsaturated fat, carries omega-3 ALA, contains no cholesterol (no plant oil does), and has a high smoke point of around 250 C, which is why it stands up so well to tadka, deep-frying and high-heat Indian cooking. If you're outside India, check your local rules first, since as this piece explains, mustard oil's food status varies by country."
+      "text": "Organikally's mustard oil is traditional kachi ghani (cold-pressed) yellow mustard oil, made for Indian kitchens, where it is a fully legal, FSSAI-regulated staple. Kachi ghani means the sarson is crushed slowly at low temperature - no added heat, no solvents, no bleaching or deodorising - so the colour, that familiar sharp aroma, and the seed's natural compounds stay intact. Like all authentic mustard oil, it is naturally a high-erucic oil, and we would rather say that plainly than pretend otherwise. It is high in monounsaturated fat, carries omega-3 ALA, contains no cholesterol (no plant oil does), and has a high smoke point of around 250 C, which is why it stands up so well to tadka, deep-frying and high-heat Indian cooking. If you're outside India, check your local rules first, since as this piece explains, mustard oil's food status varies by country."
     },
     {
       "type": "p",
@@ -950,7 +950,7 @@ export const generatedPosts: Post[] = [
   "date": "2026-07-18",
   "updated": "2026-07-18",
   "readingMinutes": 6,
-  "author": "The Organikaly Kitchen",
+  "author": "The Organikally Kitchen",
   "tags": [
     "mustard oil",
     "nutrition",
@@ -1126,7 +1126,7 @@ export const generatedPosts: Post[] = [
   "date": "2026-07-18",
   "updated": "2026-07-18",
   "readingMinutes": 6,
-  "author": "The Organikaly Kitchen",
+  "author": "The Organikally Kitchen",
   "tags": [
     "mustard oil",
     "kachi ghani",
@@ -1245,7 +1245,7 @@ export const generatedPosts: Post[] = [
     },
     {
       "type": "p",
-      "text": "If you want to go deeper before you buy, the reads below cover how cold-pressed and refined differ, how to spot a pure oil, and how to choose well. Organikaly's own mustard oil is kachi ghani, cold-pressed from mustard seed — if that's what you're after, you can find it in the store."
+      "text": "If you want to go deeper before you buy, the reads below cover how cold-pressed and refined differ, how to spot a pure oil, and how to choose well. Organikally's own mustard oil is kachi ghani, cold-pressed from mustard seed — if that's what you're after, you can find it in the store."
     },
     {
       "type": "faq",
@@ -1292,7 +1292,7 @@ export const generatedPosts: Post[] = [
           "href": "/journal/best-mustard-oil-how-to-choose/"
         },
         {
-          "label": "Shop Organikaly cold-pressed mustard oil",
+          "label": "Shop Organikally cold-pressed mustard oil",
           "href": "/store/"
         }
       ],
@@ -1329,7 +1329,7 @@ export const generatedPosts: Post[] = [
   "date": "2026-07-18",
   "updated": "2026-07-18",
   "readingMinutes": 5,
-  "author": "The Organikaly Kitchen",
+  "author": "The Organikally Kitchen",
   "tags": [
     "mustard oil",
     "cooking",
@@ -1439,7 +1439,7 @@ export const generatedPosts: Post[] = [
     },
     {
       "type": "p",
-      "text": "Organikaly's own mustard oil is a cold-pressed yellow (kachi ghani) sarson ka tel made exactly this way, for cooks who want that traditional pungency and single-seed simplicity. Whatever you choose, buy a size you will finish in a few months and keep it capped, cool and out of direct sunlight so it stays fresh."
+      "text": "Organikally's own mustard oil is a cold-pressed yellow (kachi ghani) sarson ka tel made exactly this way, for cooks who want that traditional pungency and single-seed simplicity. Whatever you choose, buy a size you will finish in a few months and keep it capped, cool and out of direct sunlight so it stays fresh."
     },
     {
       "type": "p",
@@ -1523,7 +1523,7 @@ export const generatedPosts: Post[] = [
   "date": "2026-07-18",
   "updated": "2026-07-18",
   "readingMinutes": 7,
-  "author": "The Organikaly Kitchen",
+  "author": "The Organikally Kitchen",
   "tags": [
     "mustard oil",
     "hair care",
@@ -1723,7 +1723,7 @@ export const generatedPosts: Post[] = [
   "date": "2026-07-18",
   "updated": "2026-07-18",
   "readingMinutes": 7,
-  "author": "The Organikaly Kitchen",
+  "author": "The Organikally Kitchen",
   "tags": [
     "mustard oil",
     "kachi ghani",
@@ -1853,7 +1853,7 @@ export const generatedPosts: Post[] = [
           "href": "/journal/best-mustard-oil-how-to-choose/"
         },
         {
-          "label": "Shop Organikaly cold-pressed mustard oil",
+          "label": "Shop Organikally cold-pressed mustard oil",
           "href": "/store/"
         }
       ],
@@ -1890,7 +1890,7 @@ export const generatedPosts: Post[] = [
   "date": "2026-07-18",
   "updated": "2026-07-18",
   "readingMinutes": 6,
-  "author": "The Organikaly Kitchen",
+  "author": "The Organikally Kitchen",
   "tags": [
     "mustard oil",
     "cholesterol",
@@ -2043,7 +2043,7 @@ export const generatedPosts: Post[] = [
   "date": "2026-07-18",
   "updated": "2026-07-18",
   "readingMinutes": 6,
-  "author": "The Organikaly Kitchen",
+  "author": "The Organikally Kitchen",
   "tags": [
     "mustard oil",
     "skincare",
@@ -2225,7 +2225,7 @@ export const generatedPosts: Post[] = [
   "date": "2026-07-18",
   "updated": "2026-07-18",
   "readingMinutes": 7,
-  "author": "The Organikaly Kitchen",
+  "author": "The Organikally Kitchen",
   "tags": [
     "mustard oil",
     "massage",
@@ -2387,7 +2387,7 @@ export const generatedPosts: Post[] = [
           "href": "/journal/mustard-oil-uses/"
         },
         {
-          "label": "Shop Organikaly cold-pressed mustard oil",
+          "label": "Shop Organikally cold-pressed mustard oil",
           "href": "/store/"
         }
       ],
@@ -2424,7 +2424,7 @@ export const generatedPosts: Post[] = [
   "date": "2026-07-18",
   "updated": "2026-07-18",
   "readingMinutes": 6,
-  "author": "The Organikaly Kitchen",
+  "author": "The Organikally Kitchen",
   "tags": [
     "mustard oil",
     "pooja",
@@ -2617,7 +2617,7 @@ export const generatedPosts: Post[] = [
   "date": "2026-07-18",
   "updated": "2026-07-18",
   "readingMinutes": 5,
-  "author": "The Organikaly Kitchen",
+  "author": "The Organikally Kitchen",
   "tags": [
     "mustard oil",
     "storage",
@@ -2793,7 +2793,7 @@ export const generatedPosts: Post[] = [
   "date": "2026-07-18",
   "updated": "2026-07-18",
   "readingMinutes": 7,
-  "author": "The Organikaly Kitchen",
+  "author": "The Organikally Kitchen",
   "tags": [
     "mustard oil",
     "uses of mustard oil",
@@ -2888,7 +2888,7 @@ export const generatedPosts: Post[] = [
     },
     {
       "type": "p",
-      "text": "On brands: rather than chase a name, buy on how the oil is made and how honestly it is labelled. Look for cold-pressed, single-origin, well-dated oil in a sealed can or bottle from a seller you trust. Organikaly's mustard oil is kachi ghani (cold-pressed) yellow mustard oil, made the slow way to keep its colour, aroma and natural character - you can buy it online from our store."
+      "text": "On brands: rather than chase a name, buy on how the oil is made and how honestly it is labelled. Look for cold-pressed, single-origin, well-dated oil in a sealed can or bottle from a seller you trust. Organikally's mustard oil is kachi ghani (cold-pressed) yellow mustard oil, made the slow way to keep its colour, aroma and natural character - you can buy it online from our store."
     },
     {
       "type": "h2",
@@ -3000,7 +3000,7 @@ export const generatedPosts: Post[] = [
   "date": "2026-07-18",
   "updated": "2026-07-18",
   "readingMinutes": 5,
-  "author": "The Organikaly Kitchen",
+  "author": "The Organikally Kitchen",
   "tags": [
     "mustard oil",
     "sarson ka tel",
@@ -3168,7 +3168,7 @@ export const generatedPosts: Post[] = [
           "href": "/journal/mustard-oil-benefits/"
         },
         {
-          "label": "Shop Organikaly cold-pressed mustard oil",
+          "label": "Shop Organikally cold-pressed mustard oil",
           "href": "/store/"
         }
       ],

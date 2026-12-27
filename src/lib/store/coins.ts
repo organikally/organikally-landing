@@ -1,4 +1,4 @@
-// Using Organikaly Coins at checkout. The server decides how many coins can be used and what
+// Using Organikally Coins at checkout. The server decides how many coins can be used and what
 // the order costs (POST /store/checkout/preview); this file only turns what the shopper typed
 // into a whole number and words the result. Pure on purpose: no imports.
 

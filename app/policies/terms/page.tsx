@@ -35,7 +35,7 @@ export default async function TermsPage() {
                 </>
               ) : (
                 <>
-                  organikaly.com is operated by Organikaly [legal entity name and registered address
+                  organikaly.com is operated by Organikally [legal entity name and registered address
                   to be confirmed — see our{' '}
                   <a href="/contact/" className="font-medium text-forest hover:text-forest-deep">
                     contact page

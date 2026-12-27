@@ -57,7 +57,7 @@
    "Links block has no direct /store or product-page link (only the two journal articles and /product-authentication/). If this is treated as a BOFU buying guide, a human may want to add a verified store URL and confirm all three hrefs resolve live.",
    "The final section asserts you can 'verify a specific bottle using its pack code' via /product-authentication/. Confirm that pack-code verification feature actually exists and works before publishing.",
    "The fridge/freeze, rub and blotting-paper tests are traditional folk screens with limited scientific reliability; kept but heavily hedged — confirm the brand is comfortable publishing them.",
-   "Agmark grading references (Grade 1/2) and any implied on-pack Agmark mark should be checked against Organikaly's real certification — Agmark is voluntary, so only imply it if the product genuinely carries it."
+   "Agmark grading references (Grade 1/2) and any implied on-pack Agmark mark should be checked against Organikally's real certification — Agmark is voluntary, so only imply it if the product genuinely carries it."
   ]
  },
  {
@@ -73,7 +73,7 @@
   "flags": [
    "EU/Codex erucic-acid limits are described qualitatively; no EU/Codex/WHO page is on the source allowlist, so none was cited. Add a WHO/Codex citation if you want that specific claim directly sourced.",
    "The 1998 India argemone-oil 'dropsy' episode and the US 'external use only' labelling are stated from well-established public record and are accurate, but are not tied to a specific citable page. Link one if you want belt-and-suspenders sourcing.",
-   "This is an informational/regulatory explainer, not a BOFU page, so no /store link was added and the three provided journal links were kept verbatim. Add a gentle /store link from the Organikaly section if you want buyer routing."
+   "This is an informational/regulatory explainer, not a BOFU page, so no /store link was added and the three provided journal links were kept verbatim. Add a gentle /store link from the Organikally section if you want buyer routing."
   ]
  },
  {
@@ -180,7 +180,7 @@
   "flags": [
    "Vitamin E (tocopherols) is stated as a component but is not in the supplied authoritative-facts list. It is genuinely true and USDA-documented for mustard oil and is used here only cosmetically, but confirm you are comfortable keeping it.",
    "Harvard T.H. Chan Nutrition Source is cited for dietary-fat composition; it is somewhat tangential to a topical-skincare asset and could be dropped without weakening sourcing (USDA already covers composition).",
-   "No store/product internal link was added because the brief supplied only the two journal links. If N4 is meant to route buyers to the Organikaly mustard-oil product page, add that link (verbatim label+href) to the 'Keep reading' block."
+   "No store/product internal link was added because the brief supplied only the two journal links. If N4 is meant to route buyers to the Organikally mustard-oil product page, add that link (verbatim label+href) to the 'Keep reading' block."
   ]
  },
  {
@@ -226,7 +226,7 @@
   "sources": 2,
   "excerpt_len": 141,
   "flags": [
-   "Shelf-life figures ('around a year' unopened, 'two to three months' opened) are typical-guidance, not Organikaly-specific; confirm they match the actual pack best-before before publishing.",
+   "Shelf-life figures ('around a year' unopened, 'two to three months' opened) are typical-guidance, not Organikally-specific; confirm they match the actual pack best-before before publishing.",
    "This is an informational (not BOFU) asset and the brief supplied only two journal links, so no store link was added. If you want to gently route buyers, add a verified /store link to the 'Keep reading' block.",
    "Harvard Nutrition Source is a general fats/oils reference; the rancidity/oxidation statements are common food-science knowledge, so it supports rather than directly citing a specific claim."
   ]

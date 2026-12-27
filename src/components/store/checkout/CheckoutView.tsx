@@ -704,7 +704,7 @@ export default function CheckoutView({ policy }: { policy: PolicyNumbers }) {
                   className="mt-0.5 h-4 w-4 accent-[#1B5E20]"
                 />
                 <span>
-                  <span className="font-semibold text-ink">Use my Organikaly Coins</span>
+                  <span className="font-semibold text-ink">Use my Organikally Coins</span>
                   <span className="mt-0.5 block text-ink-muted">
                     You have {shown.wallet_balance_coins} coins.{' '}
                     {shown.max_redeemable_coins > 0

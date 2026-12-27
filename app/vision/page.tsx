@@ -8,7 +8,7 @@ import Reveal from '@/components/ui/Reveal';
 export const metadata: Metadata = {
   title: 'Our Vision & Mission',
   description:
-    'Our vision and mission at Organikaly: unrefined, traceable, trusted everyday staples, and cold-pressed organically grown food from a single source, with proof on every pack.',
+    'Our vision and mission at Organikally: unrefined, traceable, trusted everyday staples, and cold-pressed organically grown food from a single source, with proof on every pack.',
   alternates: { canonical: '/vision/' },
 };
 
@@ -119,7 +119,7 @@ export default function VisionPage() {
               We would rather print the press date than make a promise we cannot keep.
             </blockquote>
             <figcaption className="relative mt-6 text-xs font-semibold uppercase tracking-[0.16em] text-yellow">
-              The Organikaly promise
+              The Organikally promise
             </figcaption>
           </figure>
         </Reveal>

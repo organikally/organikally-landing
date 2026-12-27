@@ -1,4 +1,4 @@
-# Organikaly SEO System — STATE
+# Organikally SEO System — STATE
 
 Living tracker. Every session: **read this first, update it before finishing.** Full findings live in `REPORT.md`.
 

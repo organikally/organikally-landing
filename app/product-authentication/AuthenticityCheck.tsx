@@ -42,7 +42,7 @@ function readMarker(raw: string): Guidance {
 
 const verifyMailto = (entered: string) =>
   `mailto:${site.email}?subject=${encodeURIComponent('Verify a pack')}&body=${encodeURIComponent(
-    `Hi Organikaly, I'd like to confirm a pack. The marker on my pack reads: ${entered}`,
+    `Hi Organikally, I'd like to confirm a pack. The marker on my pack reads: ${entered}`,
   )}`;
 
 export default function AuthenticityCheck() {

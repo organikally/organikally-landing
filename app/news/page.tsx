@@ -9,7 +9,7 @@ import { site } from '@/lib/site';
 export const metadata: Metadata = {
   title: 'News & media',
   description:
-    'Organikaly brand updates, press enquiries and media assets. Follow the journal for the running feed and write to us for the full media kit.',
+    'Organikally brand updates, press enquiries and media assets. Follow the journal for the running feed and write to us for the full media kit.',
   alternates: { canonical: '/news/' },
 };
 
@@ -53,7 +53,7 @@ export default function NewsPage() {
               <BookOpen className="h-7 w-7" strokeWidth={1.6} />
             </span>
             <span className="flex-1">
-              <span className="block font-display text-xl text-ink">The Organikaly Journal</span>
+              <span className="block font-display text-xl text-ink">The Organikally Journal</span>
               <span className="mt-1.5 block text-sm leading-relaxed text-ink-muted">
                 Our running feed of brand notes, sourcing stories and what we are pressing next.
                 New posts land here first.
@@ -99,10 +99,10 @@ export default function NewsPage() {
         <div className="mt-10 grid gap-5 md:grid-cols-3">
           <Reveal className="h-full">
             <div className="h-full rounded-card border border-line bg-paper p-6">
-              <span className="font-display text-2xl text-forest">Organikaly</span>
+              <span className="font-display text-2xl text-forest">Organikally</span>
               <h3 className="mt-5 font-display text-lg text-ink">Logo & wordmark</h3>
               <p className="mt-2 text-sm leading-relaxed text-ink-muted">
-                The Organikaly wordmark in full-colour and single-colour, for light and dark
+                The Organikally wordmark in full-colour and single-colour, for light and dark
                 backgrounds.
               </p>
             </div>

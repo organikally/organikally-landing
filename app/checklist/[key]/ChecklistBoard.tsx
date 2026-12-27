@@ -145,7 +145,7 @@ export default function ChecklistBoard({ listKey, initial }: { listKey: string; 
     <>
       <header className="sticky top-0 z-40 border-b border-line bg-paper">
         <div className="mx-auto flex max-w-container items-center gap-4 px-5 py-3 md:px-10">
-          <img src="/brand/organikally-wordmark.webp" alt="Organikaly" className="h-8 w-auto md:h-9" />
+          <img src="/brand/organikally-wordmark.webp" alt="Organikally" className="h-8 w-auto md:h-9" />
           <div className="ml-auto flex items-center gap-3">
             <div
               role="progressbar"

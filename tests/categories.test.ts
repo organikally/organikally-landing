@@ -57,6 +57,6 @@ test('no redirect without a category, or for one we do not list', () => {
 
 test('the intro uses the approved line for a known category and a plain factual line otherwise', () => {
   assert.match(categoryIntro('Oils', 'oils', 5), /cold-pressed/i);
-  assert.equal(categoryIntro('Spices', 'spices', 1), 'Spices from Organikaly: 1 product, each with its own page, price and delivery check.');
+  assert.equal(categoryIntro('Spices', 'spices', 1), 'Spices from Organikally: 1 product, each with its own page, price and delivery check.');
   assert.match(categoryIntro('Spices', 'spices', 3), /3 products/);
 });

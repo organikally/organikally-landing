@@ -8,7 +8,7 @@ import Reveal from '@/components/ui/Reveal';
 export const metadata: Metadata = {
   title: 'About us',
   description:
-    'Organikaly makes cold-pressed yellow mustard oil, organic pulses and khand from organically grown seed, farm to bottle, with nothing refined out.',
+    'Organikally makes cold-pressed yellow mustard oil, organic pulses and khand from organically grown seed, farm to bottle, with nothing refined out.',
   alternates: { canonical: '/about/' },
 };
 
@@ -104,7 +104,7 @@ export default function AboutPage() {
                 stop being able to tell what you are actually cooking with.
               </p>
               <p>
-                We started Organikaly to put the real thing back in the bottle. Yellow mustard seed,
+                We started Organikally to put the real thing back in the bottle. Yellow mustard seed,
                 organically grown and cold-pressed the slow kachi ghani way, left unrefined so the
                 colour and the pungency stay where they belong.
               </p>

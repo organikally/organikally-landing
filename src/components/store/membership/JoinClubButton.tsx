@@ -14,7 +14,7 @@ import { loadRazorpay, openRazorpay, THEME_COLOR } from '@/lib/store/razorpay';
 
 export default function JoinClubButton({
   planId,
-  label = 'Join Organikaly Club',
+  label = 'Join Organikally Club',
   className,
   onJoined,
 }: {

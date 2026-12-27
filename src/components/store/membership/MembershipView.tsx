@@ -12,7 +12,7 @@ import { formatPaise } from '@/lib/format';
 // The one stateful surface on /store/membership. The `plan` is server-fetched (so the
 // price and benefits always render, even backend-down); on mount we refine with
 // GET /store/membership to learn whether the caller is already a member. Members see
-// their status, expiry, days remaining and Organikaly Coins balance; everyone else sees
+// their status, expiry, days remaining and Organikally Coins balance; everyone else sees
 // the pricing card + join button. All numbers are read from the admin-driven plan.
 
 /** Integer-rupee display for the pricing card (₹1,200, never ₹1,200.00). */
@@ -41,7 +41,7 @@ function ActiveMemberCard({ view, onRenewed }: { view: MembershipViewData; onRen
           </span>
         </div>
         <h2 className="mt-4 font-heading text-2xl font-extrabold uppercase leading-tight md:text-3xl">
-          You are an Organikaly Club member
+          You are an Organikally Club member
         </h2>
         <p className="mt-2 text-sm text-cream/80">
           Your benefits are switched on. Free delivery and member savings apply
@@ -99,7 +99,7 @@ function PricingCard({ plan, onJoined }: { plan: MembershipPlan; onJoined: () =>
   const monthly = Math.round(plan.price_paise / 100 / months);
   const perks = plan.benefits.length
     ? plan.benefits
-    : ['Free delivery on every order', 'Member savings, every day', 'Earn and redeem Organikaly Coins'];
+    : ['Free delivery on every order', 'Member savings, every day', 'Earn and redeem Organikally Coins'];
 
   return (
     <div className="overflow-hidden rounded-card border border-forest/15 bg-paper shadow-lg ring-1 ring-forest/10">

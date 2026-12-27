@@ -20,7 +20,7 @@ import { site, whatsapp } from '@/lib/site';
 export const metadata: Metadata = {
   title: 'Wholesale Club',
   description:
-    'Bulk and trade supply of Organikaly cold-pressed mustard oil and organic staples for kirana stores, cloud kitchens, restaurants and corporate gifting.',
+    'Bulk and trade supply of Organikally cold-pressed mustard oil and organic staples for kirana stores, cloud kitchens, restaurants and corporate gifting.',
   alternates: { canonical: '/wholesale/' },
 };
 
@@ -94,7 +94,7 @@ export default function WholesalePage() {
       <Section className="pb-16 md:pb-24">
         <PageHero
           eyebrow="Bulk & trade"
-          title="Organikaly Wholesale Club"
+          title="Organikally Wholesale Club"
           lead="Cold-pressed mustard oil and organic staples in bulk, for kirana stores, cloud kitchens, restaurants and corporate gifting. Real documentation, steady stock, one person to call."
         />
       </Section>
@@ -141,7 +141,7 @@ export default function WholesalePage() {
               {site.whatsappConfigured ? (
                 <>
                   <a
-                    href={whatsapp("Hi Organikaly, I'd like to enquire about wholesale / bulk pricing.")}
+                    href={whatsapp("Hi Organikally, I'd like to enquire about wholesale / bulk pricing.")}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center justify-center gap-2 rounded-full bg-yellow px-6 py-3 text-sm font-semibold text-ink transition hover:bg-yellow-deep"

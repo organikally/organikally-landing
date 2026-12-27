@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   description: 'Tick each task when it is done.',
   robots: { index: false, follow: false, nocache: true },
   referrer: 'no-referrer',
-  openGraph: { title: 'Product checklist · Organikaly', description: 'Tick each task when it is done.' },
+  openGraph: { title: 'Product checklist · Organikally', description: 'Tick each task when it is done.' },
 };
 
 const API_BASE = process.env.API_BASE ?? 'http://localhost:8000/api/v1';

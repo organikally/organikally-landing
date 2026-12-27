@@ -20,15 +20,15 @@ export function generateMetadata(): Metadata {
   return {
     title: 'Recipes',
     description:
-      'Kitchen-tested Indian recipes from the Organikaly pantry — everyday dals, mains, sweets and sides built around cold-pressed oil, ghee, jaggery and organic staples.',
+      'Kitchen-tested Indian recipes from the Organikally pantry — everyday dals, mains, sweets and sides built around cold-pressed oil, ghee, jaggery and organic staples.',
     alternates: { canonical: '/recipes/' },
     openGraph: {
       type: 'website',
-      title: 'Recipes · Organikaly',
+      title: 'Recipes · Organikally',
       description:
-        'Everyday dals, mains, sweets and sides built around the Organikaly pantry.',
+        'Everyday dals, mains, sweets and sides built around the Organikally pantry.',
       url: `${SITE_URL}/recipes/`,
-      images: [{ url: '/media/recipe-tadka-dal.jpg', width: 1300, height: 866, alt: 'Organikaly recipes' }],
+      images: [{ url: '/media/recipe-tadka-dal.jpg', width: 1300, height: 866, alt: 'Organikally recipes' }],
     },
   };
 }

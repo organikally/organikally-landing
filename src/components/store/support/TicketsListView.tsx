@@ -116,7 +116,7 @@ export default function TicketsListView() {
                       </div>
                       {t.last_message && (
                         <p className="mt-1 line-clamp-2 break-words text-sm text-ink-muted">
-                          {t.last_message.author === 'staff' ? 'Organikaly: ' : 'You: '}
+                          {t.last_message.author === 'staff' ? 'Organikally: ' : 'You: '}
                           {t.last_message.preview}
                         </p>
                       )}

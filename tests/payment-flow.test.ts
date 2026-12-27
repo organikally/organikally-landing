@@ -17,7 +17,7 @@ const block: RazorpayBlock = {
   order_id: 'order_1',
   amount: 46900,
   currency: 'INR',
-  name: 'Organikaly',
+  name: 'Organikally',
   description: 'Order STORE-0042',
   prefill: { name: 'A', email: 'a@x.test', contact: '9990001111' },
 };

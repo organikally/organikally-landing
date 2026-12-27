@@ -149,7 +149,7 @@ export function OrderTotals({ order }: { order: StoreOrderView }) {
         </div>
       )}
       {(order.coins_earned ?? 0) > 0 && PAID_LIKE.has(order.status) && (
-        <p className="mt-3 text-xs text-ink-faint">You earn {order.coins_earned} Organikaly Coins on this order.</p>
+        <p className="mt-3 text-xs text-ink-faint">You earn {order.coins_earned} Organikally Coins on this order.</p>
       )}
     </div>
   );

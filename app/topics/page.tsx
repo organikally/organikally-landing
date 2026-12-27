@@ -12,7 +12,7 @@ export const revalidate = 3600;
 export const metadata: Metadata = {
   title: 'Kitchen guides by topic',
   description:
-    'Guides, comparisons, research notes and recipes on mustard oil, atta, makhana, dals, sweeteners, pickles and spices from the Organikaly kitchen.',
+    'Guides, comparisons, research notes and recipes on mustard oil, atta, makhana, dals, sweeteners, pickles and spices from the Organikally kitchen.',
   alternates: { canonical: '/topics/' },
 };
 

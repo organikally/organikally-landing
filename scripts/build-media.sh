@@ -91,7 +91,7 @@ configs=(
   "gen-recipe-cheela|recipe-cheela|3|2|1300"
   "gen-recipe-kachumber|recipe-kachumber|3|2|1300"
   "gen-recipe-haldi-doodh|recipe-haldi-doodh|3|2|1300"
-  # Organikaly Club membership + storefront lifestyle → public/media/membership/
+  # Organikally Club membership + storefront lifestyle → public/media/membership/
   "gen-club-hero|membership/club-hero|16|9|1600"          # members' welcome-box hero
   "gen-benefit-delivery|membership/benefit-delivery|1|1|600"  # free-delivery emblem
   "gen-benefit-savings|membership/benefit-savings|1|1|600"    # member-savings emblem

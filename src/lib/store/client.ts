@@ -502,7 +502,7 @@ export const storeApi = {
       body: { store_product_id, email },
     }),
 
-  // ── Organikaly Club membership & Coins wallet (MEMBERSHIP_CONTRACT §7) ─────
+  // ── Organikally Club membership & Coins wallet (MEMBERSHIP_CONTRACT §7) ─────
   // GET /store/membership is Public: it always returns the plan, and includes the
   // caller's membership/wallet only when a customer token is present. `auth: true`
   // sends the Bearer token if there is one and is a harmless no-op for guests.

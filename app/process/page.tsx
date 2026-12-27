@@ -8,7 +8,7 @@ import Reveal from '@/components/ui/Reveal';
 export const metadata: Metadata = {
   title: 'How Our Cold-Pressed Mustard Oil Is Made',
   description:
-    'How Organikaly mustard oil is made: organically grown yellow mustard seed, kachi ghani cold-pressing at low temperature with no added heat or solvents, left unrefined and bottled fresh with the press date.',
+    'How Organikally mustard oil is made: organically grown yellow mustard seed, kachi ghani cold-pressing at low temperature with no added heat or solvents, left unrefined and bottled fresh with the press date.',
   alternates: { canonical: '/process/' },
 };
 
@@ -46,7 +46,7 @@ const steps = [
   },
 ];
 
-// Refined commodity oil vs Organikaly kachi ghani. Sensory / process / source only.
+// Refined commodity oil vs Organikally kachi ghani. Sensory / process / source only.
 const compare = [
   { aspect: 'Colour', refined: 'Stripped pale in refining.', ours: 'Naturally golden.' },
   { aspect: 'Aroma', refined: 'Neutralised, little left.', ours: 'Pungent and true to the seed.' },
@@ -132,10 +132,10 @@ export default function ProcessPage() {
             </div>
           </Reveal>
 
-          {/* Organikaly kachi ghani, highlighted with a forest ring and gold ticks */}
+          {/* Organikally kachi ghani, highlighted with a forest ring and gold ticks */}
           <Reveal direction="right">
             <div className="h-full rounded-card bg-paper p-6 shadow-md ring-1 ring-forest/25 md:p-8">
-              <p className="eyebrow text-rust">Organikaly kachi ghani</p>
+              <p className="eyebrow text-rust">Organikally kachi ghani</p>
               <ul className="mt-5 space-y-4">
                 {compare.map((row) => (
                   <li key={row.aspect} className="flex items-start gap-3">

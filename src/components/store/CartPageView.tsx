@@ -194,7 +194,7 @@ export default function CartPageView() {
             </p>
           )}
 
-          {/* Organikaly Club teaser (MEMBERSHIP_CONTRACT §7). */}
+          {/* Organikally Club teaser (MEMBERSHIP_CONTRACT §7). */}
           {!isMember && (
             <Link
               href="/store/membership/"
@@ -202,7 +202,7 @@ export default function CartPageView() {
             >
               <Truck className="h-4 w-4 shrink-0 text-forest" strokeWidth={1.9} aria-hidden="true" />
               <span className="text-ink-muted">
-                <span className="font-semibold text-forest">Join Organikaly Club</span>{' '}
+                <span className="font-semibold text-forest">Join Organikally Club</span>{' '}
                 {memberSavingsPaise > 0
                   ? `and save ${formatPaise(memberSavingsPaise)} on this cart, with free delivery.`
                   : 'for free delivery on every order.'}

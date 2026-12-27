@@ -11,7 +11,7 @@ export const revalidate = 300;
 export const metadata: Metadata = {
   title: 'Shipping Policy',
   description:
-    'How Organikaly ships: charges, timelines, serviceable areas and what to do if a delivery goes wrong.',
+    'How Organikally ships: charges, timelines, serviceable areas and what to do if a delivery goes wrong.',
   alternates: { canonical: '/policies/shipping/' },
 };
 

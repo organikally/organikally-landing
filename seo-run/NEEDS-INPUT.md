@@ -44,7 +44,7 @@ going, per the brief. Tell me where you'd choose differently and I'll adjust.
 - **Default:** health-adjacent assets (N1 benefits, N2 heart/cholesterol, N4 skin, N5 banned/erucic,
   N6 nutrition, N11 massage) report composition + tradition + research in **hedged, third-party-
   attributed** terms with disclaimers ("general information, not medical advice; consult a
-  professional"); **no therapeutic/curative claim is made about Organikaly's product.** Each ran
+  professional"); **no therapeutic/curative claim is made about Organikally's product.** Each ran
   through an adversarial compliance verification pass before shipping.
 - **Still recommended:** a human/`food-claims-compliance` read before you promote these hard. The
   landing `CLAUDE.md` gate says health claims are FSSAI-defensible only — I held to hedged-

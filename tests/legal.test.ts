@@ -69,5 +69,5 @@ test('filled details are used, blank strings are not', () => {
 });
 
 test('the trade name stands in when there is no legal name', () => {
-  assert.equal(entityLine({ ...empty, trade_name: 'Organikaly' }), 'Organikaly');
+  assert.equal(entityLine({ ...empty, trade_name: 'Organikally' }), 'Organikally');
 });

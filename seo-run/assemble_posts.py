@@ -11,7 +11,7 @@ ROOT = "/Users/dissu/Documents/PP/Organikally/organikally-landing"
 OUT = f"{ROOT}/seo-run"
 DRAFTS = f"{OUT}/drafts"
 DATE = "2026-07-18"
-AUTHOR = "The Organikaly Kitchen"
+AUTHOR = "The Organikally Kitchen"
 
 briefs = {b["id"]: b for b in json.load(open(f"{OUT}/briefs.json"))}
 

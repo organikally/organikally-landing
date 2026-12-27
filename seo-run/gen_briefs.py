@@ -30,7 +30,7 @@ COVER_ALT = {
     "N18":"A bottle of yellow mustard oil labelled sarson ka tel",
 }
 LINK_LABEL = {
-    "store": ("Shop Organikaly cold-pressed mustard oil", "/store/"),
+    "store": ("Shop Organikally cold-pressed mustard oil", "/store/"),
     "product-authentication": ("How to authenticate your pack", "/product-authentication/"),
     "E1": ("Cold-pressed vs refined mustard oil", "/journal/cold-pressed-vs-refined-mustard-oil/"),
     "E3": ("Yellow vs black mustard oil", "/journal/yellow-vs-black-mustard-oil/"),

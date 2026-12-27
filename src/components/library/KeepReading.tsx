@@ -11,7 +11,7 @@ export default function KeepReading({ topic, about }: { topic: string; about: st
   return (
     <div className="mt-14">
       <PageList title={`More on ${t.name.toLowerCase()}`} pages={pages} />
-      <Link href={`/topics/${t.slug}/`} className="mt-4 inline-block font-semibold text-yellow-ink hover:underline">
+      <Link href={`/topics/${t.slug}/`} className="mt-4 inline-block font-semibold text-forest hover:underline">
         All {t.name.toLowerCase()} guides
       </Link>
     </div>

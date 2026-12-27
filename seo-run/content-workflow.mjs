@@ -1,6 +1,6 @@
 export const meta = {
   name: 'organikaly-mustard-content',
-  description: 'Draft + adversarially compliance-verify 17 mustard-oil journal assets for Organikaly',
+  description: 'Draft + adversarially compliance-verify 17 mustard-oil journal assets for Organikally',
   phases: [
     { title: 'Draft', detail: 'one writer per content asset, answer-first + GEO + sources' },
     { title: 'Verify', detail: 'adversarial YMYL/compliance/accuracy pass; returns a hardened post' },
@@ -13,16 +13,16 @@ const BRIEFS = args.briefs;
 const DRAFTS_DIR = args.draftsDir;
 
 const BRAND = `
-BRAND & VOICE — Organikaly (organikaly.com), an India-based D2C organic food brand.
+BRAND & VOICE — Organikally (organikaly.com), an India-based D2C organic food brand.
 Hero product: cold-pressed yellow (kachi ghani) mustard oil, plus organic pulses (dals) and
 unrefined khand. Voice: warm, plain-spoken, earthy-premium, trustworthy — an Indian kitchen
-talking to a reader who cooks. NEVER loud discount-FMCG. Author byline is "The Organikaly Kitchen".
+talking to a reader who cooks. NEVER loud discount-FMCG. Author byline is "The Organikally Kitchen".
 Write for India (English + light Hinglish is fine, e.g. tadka, achaar, sarson, kadhai).
 ZERO AI-slop, zero templated feel. Do not mention AI, Claude, or that this was generated.`;
 
 const YMYL = `
 YMYL / COMPLIANCE (mustard-oil health content is Your-Money-Your-Life — this is non-negotiable):
-- NEVER claim Organikaly's oil (or mustard oil) cures, treats, prevents, or reverses any disease.
+- NEVER claim Organikally's oil (or mustard oil) cures, treats, prevents, or reverses any disease.
 - Report composition and TRADITION as fact; report health/research ONLY in hedged, third-party-
   attributed terms: "studies suggest", "is traditionally used for", "some evidence indicates",
   "many cooks believe". Distinguish tradition/anecdote from evidence.
@@ -94,14 +94,14 @@ BLOCK VOCABULARY (return body as an array of these ONLY):
 
 RETURN a JSON object: { id, title, excerpt, tags, readingMinutes, body, sources }
 - id: echo the brief id exactly.
-- title: <=60 chars ideally, compelling, includes the core keyword, no "| Organikaly".
+- title: <=60 chars ideally, compelling, includes the core keyword, no "| Organikally".
 - excerpt: 120-158 chars, becomes the meta description; answer-first, no clickbait.
 - tags: 3-5 lowercase tags.
 - readingMinutes: your integer estimate.
 - sources: array of {label,url}; REQUIRED (>=2) for any health/nutrition/regulatory asset, else [].`;
 
 function draftPrompt(b) {
-  return `You are a senior food & wellness writer for Organikaly. Write ONE journal article.
+  return `You are a senior food & wellness writer for Organikally. Write ONE journal article.
 
 ${BRAND}
 ${YMYL}
@@ -126,7 +126,7 @@ Finally, return the SAME JSON object as your structured output.`;
 }
 
 function verifyPrompt(b, draftJson) {
-  return `You are an adversarial YMYL compliance + accuracy editor for Organikaly. You are reviewing a
+  return `You are an adversarial YMYL compliance + accuracy editor for Organikally. You are reviewing a
 draft journal article and must return a HARDENED, corrected version.
 
 ${BRAND}
@@ -136,7 +136,7 @@ ${SOURCES_ALLOW}
 ${STRUCTURE}
 
 Adversarially check the draft below and FIX every issue:
-1. COMPLIANCE: any therapeutic/curative/disease claim about mustard oil or Organikaly's product →
+1. COMPLIANCE: any therapeutic/curative/disease claim about mustard oil or Organikally's product →
    rewrite to hedged, tradition/research-attributed framing. Ensure a health disclaimer is present
    for health topics. Ensure baby/infant content carries the pediatric caution.
 2. ACCURACY: verify erucic-acid / US-FDA / smoke-point / composition statements against the FACTS.

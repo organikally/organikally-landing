@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Per-product photography generator for the Organikaly storefront.
+"""Per-product photography generator for the Organikally storefront.
 
 For every catalogue product it renders THREE art-directed stills, so the store
 reads like a real shoot instead of sharing category placeholders:
@@ -41,7 +41,7 @@ DEFAULT_LOCATION = "global"
 # One art direction for the whole catalogue, so every product reads like the same
 # shoot. Forest-green / oil-gold / cream brand world, homely-premium, photoreal.
 BRAND = (
-    "Organikaly brand world: earthy-premium farm-to-bottle Indian food brand. "
+    "Organikally brand world: earthy-premium farm-to-bottle Indian food brand. "
     "Palette of deep forest green, warm oil-gold and soft cream. Warm natural "
     "morning light through a window, gentle soft shadows, shallow depth of field, "
     "photorealistic editorial food photography, tactile and hand-made, calm and "

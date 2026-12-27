@@ -33,7 +33,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
     alternates: { canonical: path },
     openGraph: {
       type: 'article',
-      title: `${title} · Organikaly`,
+      title: `${title} · Organikally`,
       description,
       url: `${SITE_URL}${path}`,
       images: [
@@ -42,7 +42,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
     },
     twitter: {
       card: 'summary_large_image',
-      title: `${title} · Organikaly`,
+      title: `${title} · Organikally`,
       description,
       images: [recipe.og_image || recipe.hero_image],
     },

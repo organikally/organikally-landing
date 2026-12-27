@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ArrowRight, BadgeCheck, IndianRupee, Truck } from 'lucide-react';
+import { BadgeCheck, IndianRupee, Truck } from 'lucide-react';
 import JsonLd from '@/components/seo/JsonLd';
 import SiteHeader from '@/components/layout/SiteHeader';
 import SiteFooter from '@/components/layout/SiteFooter';
@@ -8,6 +8,7 @@ import StoreProviders from '@/components/store/StoreProviders';
 import Banners from '@/components/market/Banners';
 import MealTabs from '@/components/market/MealTabs';
 import SideShelf, { SeeAll } from '@/components/market/Shelf';
+import RecipeNotebook from '@/components/market/RecipeNotebook';
 import Tile from '@/components/market/Tile';
 import { dals, lookOf, proofs, staples, starters } from '@/components/market/data';
 import { rupees } from '@/components/market/money';
@@ -80,7 +81,7 @@ export default async function Home() {
                 className="group mb-4 flex min-h-16 items-center justify-between gap-4 rounded-[20px] bg-forest px-4 py-2 text-paper md:px-8"
               >
                 <span className="text-copy">
-                  <b className="font-semibold text-market-haldi">Organikaly Club.</b> {clubOff}% off
+                  <b className="font-semibold text-market-haldi">Organikally Club.</b> {clubOff}% off
                   <span className="hidden md:inline"> everything</span>
                   {plan.free_delivery_for_members ? ', delivered free' : ''}.
                 </span>
@@ -266,56 +267,12 @@ export default async function Home() {
           </div>
 
           <div className="mx-auto max-w-[1296px] px-4 lg:px-6">
-            {recipes && recipes.items.length > 0 && (
-              <section
-                aria-labelledby="recipes"
-                className="mt-8 flex flex-col lg:mt-10 lg:flex-row"
-              >
-                <div className="market-cover flex items-center justify-between gap-4 rounded-t-[32px] bg-forest p-6 text-paper lg:w-64 lg:shrink-0 lg:flex-col lg:items-end lg:justify-center lg:rounded-l-[40px] lg:rounded-r-[24px] lg:p-10 lg:text-right">
-                  <div>
-                    <h2 id="recipes" className="text-title !text-paper">
-                      Recipe notebook
-                    </h2>
-                    <p className="mt-2 hidden text-copy lg:block">
-                      Home recipes, written out step by step.
-                    </p>
-                  </div>
-                  <Link
-                    href="/recipes/"
-                    className="inline-flex min-h-10 shrink-0 items-center gap-2 text-copy font-semibold text-market-haldi underline-offset-4 hover:underline"
-                  >
-                    All recipes
-                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                  </Link>
-                </div>
-                <div className="market-page relative min-w-0 flex-1 rounded-b-[32px] bg-white p-6 lg:rounded-[40px] lg:rounded-l-[24px] lg:py-8 lg:pl-12 lg:pr-8">
-                  <ul className="no-scrollbar flex snap-x gap-6 overflow-x-auto pb-1">
-                    {recipes.items.map((r) => (
-                      <li key={r.id} className="w-72 shrink-0 snap-start lg:w-80">
-                        <Link href={`/recipes/${r.slug}/`} className="group block">
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img
-                            src={r.hero_image}
-                            alt=""
-                            width={640}
-                            height={420}
-                            loading="lazy"
-                            className="aspect-[3/2] w-full rounded-[20px] object-cover"
-                          />
-                          <span className="relative mx-4 -mt-10 block rounded-[20px] bg-white p-4 shadow-md transition-transform duration-300 ease-brand group-hover:-translate-y-1">
-                            <span className="block text-copy font-semibold text-ink">
-                              {r.title}
-                            </span>
-                            <span className="block text-note text-ink-muted">
-                              {r.total_min} minutes, serves {r.servings}
-                            </span>
-                          </span>
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </section>
+            {recipes && (
+              <RecipeNotebook
+                title="Recipe notebook"
+                text="Home recipes, written out step by step."
+                recipes={recipes.items}
+              />
             )}
 
             <section aria-labelledby="journal" className="py-12 lg:py-16">

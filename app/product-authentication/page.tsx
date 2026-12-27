@@ -9,7 +9,7 @@ import AuthenticityCheck from './AuthenticityCheck';
 export const metadata: Metadata = {
   title: 'Product authentication',
   description:
-    'Every Organikaly pack carries its own proof: the press date, FSSAI licence number, organic certification and batch code, plus the sensory cues of a real cold-pressed oil.',
+    'Every Organikally pack carries its own proof: the press date, FSSAI licence number, organic certification and batch code, plus the sensory cues of a real cold-pressed oil.',
   alternates: { canonical: '/product-authentication/' },
 };
 

@@ -111,7 +111,7 @@ function Bar({ departments, categories, notes }: Props) {
       >
         <div className="mx-auto max-w-[1248px] bg-white px-4 py-2 shadow-[0_8px_24px_-16px_rgba(28,25,18,0.35)] lg:rounded-b-[24px] lg:px-8 lg:py-4">
           <div className="flex items-center justify-between gap-2 lg:gap-6">
-            <Link href="/" aria-label="Organikaly, home" className="shrink-0">
+            <Link href="/" aria-label="Organikally, home" className="shrink-0">
               <Wordmark className="h-9 w-auto lg:h-11" />
             </Link>
             <div className="hidden max-w-[600px] flex-1 lg:block">

@@ -587,7 +587,7 @@ export type NotificationPrefs = {
   whatsapp_updates: boolean;
 };
 
-// ── Organikaly Club membership & Organikaly Coins wallet ────────────────────
+// ── Organikally Club membership & Organikally Coins wallet ────────────────────
 // (MEMBERSHIP_CONTRACT §7). Money is integer paise (§0.1); the bare INR `price`
 // and the `*_pct` fields are display-only derivations of the paise/bps fields.
 

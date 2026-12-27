@@ -10,7 +10,7 @@ export const revalidate = 300;
 export const metadata: Metadata = {
   title: 'Cancellation & Refund Policy',
   description:
-    'How cancellations, returns and refunds work at Organikaly — food-safety rules, timelines and the refund method.',
+    'How cancellations, returns and refunds work at Organikally — food-safety rules, timelines and the refund method.',
   alternates: { canonical: '/policies/refunds/' },
 };
 

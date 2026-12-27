@@ -17,7 +17,7 @@ export const revalidate = 300;
 export const metadata: Metadata = {
   title: 'Frequently asked questions',
   description:
-    'Honest answers to the questions buyers actually ask about Organikaly, from what cold-pressed mustard oil is to how ordering, delivery and Organikaly Club work.',
+    'Honest answers to the questions buyers actually ask about Organikally, from what cold-pressed mustard oil is to how ordering, delivery and Organikally Club work.',
   alternates: { canonical: '/faqs/' },
 };
 
@@ -71,12 +71,12 @@ function buildStoreFaqs(policy: PolicyNumbers) {
     ),
   },
   {
-    q: 'What is Organikaly Club?',
-    a: 'Organikaly Club is our annual membership. Members get free delivery on every order, everyday member savings, and Organikaly Coins that earn faster and redeem at full value. The current price and benefits are on the membership page.',
+    q: 'What is Organikally Club?',
+    a: 'Organikally Club is our annual membership. Members get free delivery on every order, everyday member savings, and Organikally Coins that earn faster and redeem at full value. The current price and benefits are on the membership page.',
     body: (
       <>
-        Organikaly Club is our annual membership. Members get free delivery on every order,
-        everyday member savings, and Organikaly Coins that earn faster and redeem at full value.
+        Organikally Club is our annual membership. Members get free delivery on every order,
+        everyday member savings, and Organikally Coins that earn faster and redeem at full value.
         The current price and benefits are on the{' '}
         <Link href="/store/membership/" className={linkCls}>
           membership page

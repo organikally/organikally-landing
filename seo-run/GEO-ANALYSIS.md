@@ -10,7 +10,7 @@ access. Below is the current state and what this build changes.
 - ❌ **No `llms.txt`** — no curated entry point for AI crawlers. *(fixed: `public/llms.txt`)*
 - ❌ **No GEO answer blocks** in journal posts — prose is narrative, not question-first extractable.
 - ❌ **WebSite schema has no `SearchAction`** — no Sitelinks Searchbox signal. *(fixed)*
-- ⚠️ **Entity-description drift** — the one-line "what Organikaly is" varies across pages; LLMs reward a
+- ⚠️ **Entity-description drift** — the one-line "what Organikally is" varies across pages; LLMs reward a
   stable self-description. *(mitigated: standardize on `site.description`; new posts reuse it.)*
 - ⚠️ **Placeholder `sameAs`** publishes `instagram.com/` as the official profile — actively harmful; owner must supply real handles (unchanged — data, not code).
 

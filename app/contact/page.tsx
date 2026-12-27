@@ -8,7 +8,7 @@ import { entityLine, gstin, supportEmail, supportPhone } from '@/lib/legal';
 
 export const metadata: Metadata = {
   title: 'Contact us',
-  description: 'Reach the Organikaly team about orders, products or anything else.',
+  description: 'Reach the Organikally team about orders, products or anything else.',
   alternates: { canonical: '/contact/' },
 };
 

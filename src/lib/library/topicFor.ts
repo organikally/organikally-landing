@@ -4,7 +4,7 @@ export function topicFor(name: string): string {
   if (n.includes('mustard') || n.includes('sarso')) return 'mustard-oil';
   if (n.includes('atta') || n.includes('wheat')) return 'atta';
   if (n.includes('makhana')) return 'makhana';
-  if (/dal|rajma|pulse/.test(n)) return 'dals';
+  if (/dal|rajma|pulse|moong|masoor|urad|chana|lobiya|peas|matar|soyabean/.test(n)) return 'dals';
   if (/khand|jaggery|gur\b/.test(n)) return 'sweeteners';
   if (/ghee|honey/.test(n)) return 'ghee-honey';
   if (/pickle|achaar|achar/.test(n)) return 'pickles';

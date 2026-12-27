@@ -1,4 +1,4 @@
-# Organikaly — SEO / AEO / GEO Audit & Strategy
+# Organikally — SEO / AEO / GEO Audit & Strategy
 
 **Site:** organikaly.com (repo: `organikally-landing`, Next.js App Router)
 **Audit date:** 2026-07-14
@@ -81,7 +81,7 @@ These are **literal placeholders rendering on every page right now**. Shipping p
 | Contact email consistency | `site.ts:25` `hello@` vs `contact:15` `support@` vs footer `hello@` | pick one |
 | Press/batch date | `site.ts:22` `pressDate:''` | "Proof" freshness stamp shows fallback, not a real date |
 
-⚠️ **The placeholder socials are actively harmful:** `organizationSchema()` (`schema.ts:23`) publishes `instagram.com/` as your *official* profile, telling Google that Instagram's homepage **is** Organikaly's profile. That is worse than leaving `sameAs` empty. Guard or remove until real handles exist.
+⚠️ **The placeholder socials are actively harmful:** `organizationSchema()` (`schema.ts:23`) publishes `instagram.com/` as your *official* profile, telling Google that Instagram's homepage **is** Organikally's profile. That is worse than leaving `sameAs` empty. Guard or remove until real handles exist.
 
 ---
 
@@ -89,7 +89,7 @@ These are **literal placeholders rendering on every page right now**. Shipping p
 
 1. **Sitemap omits ~15 indexable pages** — `sitemap.ts:14-20` lists only `/`, `/journal/`, `/store/`, `/recipes/` + dynamics. Missing: `/about`, `/vision`, `/farmers`, `/process`, `/faqs`, `/wholesale`, `/careers`, `/contact`, `/product-authentication`, `/download`, `/news`, `/policies/{privacy,refunds,shipping,terms}`. All are self-canonical and footer-linked but invisible to the sitemap. **Biggest single technical fix.**
 2. **Homepage has no self-canonical** — `app/page.tsx` exports no metadata; root layout sets none (`layout.tsx:46`). Add `alternates:{canonical:'/'}`. Every other page has one; home (most important) doesn't.
-3. **Generic titles on money pages** — store title is `"Shop"` (`store/page.tsx:38`), process is `"Process"` (`process/page.tsx:9`). Change to `Buy Cold-Pressed Organic Mustard Oil Online · Organikaly` and `How Our Cold-Pressed Mustard Oil Is Made · Organikaly`. Today these rank only for the brand.
+3. **Generic titles on money pages** — store title is `"Shop"` (`store/page.tsx:38`), process is `"Process"` (`process/page.tsx:9`). Change to `Buy Cold-Pressed Organic Mustard Oil Online · Organikally` and `How Our Cold-Pressed Mustard Oil Is Made · Organikally`. Today these rank only for the brand.
 4. **No category landing pages** — `/store/?category=dals` canonicalizes back to `/store/` (`store/page.tsx generateMetadata`), so there's **no indexable "Organic Dals" or "Cold-Pressed Mustard Oil" page** to rank for category queries. Biggest keyword-coverage gap after thin PDPs. (In-scope categories now: mustard oil, dals, khand.)
 5. **Meta description lengths** — >160 chars (truncate): vision (`vision:9`, 171), process (`process:9`, 205), product-authentication (`product-authentication:10`, 178). <140 chars (too thin): contact (`contact:8`, 57).
 6. **Product PDP titles fall back to bare SKU name** — `store/[slug]:39` uses `seo_title || name`. Ensure every in-scope catalog row has a real `seo_title` (~50-60 chars) and `seo_description` (~150) so PDPs don't render one-word titles.
@@ -114,7 +114,7 @@ These are **literal placeholders rendering on every page right now**. Shipping p
 2. **Add `SearchAction` to WebSite schema** — search works (`StoreSearch.tsx:62` → `/store/?q=`) but `websiteSchema()` (`schema.ts:27-35`) omits `potentialAction`. Add a Sitelinks-Searchbox action targeting `/store/?q={search_term_string}`.
 3. **Guard placeholder `sameAs`** (same as §3 socials).
 4. **Entity-description drift** — the canonical line (`site.ts:16-17`) is echoed inconsistently: `layout.tsx:52`, `about:10`, `store:44`, `vision:11`, `farmers:12` all vary ("pulses" vs "dals", some drop khand, farmers mentions only oil). Standardize: derive page metadata from one shared constant. LLMs reward a stable self-description.
-5. **No quotable one-line definition at top of home** — H1 is `"The oil that smells like home."` (`Hero.tsx:42`, poetic, not definitional). The real definition is buried in `Story.tsx:46-48`. Surface a plain "Organikaly is an organic Indian food brand making cold-pressed yellow mustard oil, pulses and khand…" near the top of home/store for snippet + LLM lift.
+5. **No quotable one-line definition at top of home** — H1 is `"The oil that smells like home."` (`Hero.tsx:42`, poetic, not definitional). The real definition is buried in `Story.tsx:46-48`. Surface a plain "Organikally is an organic Indian food brand making cold-pressed yellow mustard oil, pulses and khand…" near the top of home/store for snippet + LLM lift.
 6. **AI training-crawler policy is unmade (OWNER DECISION)** — `robots.ts:8` is a blanket `{userAgent:'*', allow:'/'}`. Retrieval crawlers (Googlebot, OAI-SearchBot, PerplexityBot) **should stay allowed** (blocking = no citations in AI answers). Training crawlers (GPTBot, ClaudeBot, Google-Extended, CCBot, Applebot-Extended) are a real tradeoff — **reach vs. giving content away**. This is your call to make; not decided here.
 7. **FAQPage schema missing on membership page** — `store/membership` renders 11 Q&As (`MembershipFaq`) but emits no FAQPage schema. Low-effort add.
 

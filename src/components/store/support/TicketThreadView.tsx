@@ -176,7 +176,7 @@ export default function TicketThreadView({ code }: { code: string }) {
                 m.author === 'customer' ? 'bg-yellow/20 text-ink' : 'border border-line bg-surface text-ink'
               }`}
             >
-              <p className="text-xs font-semibold text-ink-muted">{m.author === 'customer' ? 'You' : 'Organikaly'}</p>
+              <p className="text-xs font-semibold text-ink-muted">{m.author === 'customer' ? 'You' : 'Organikally'}</p>
               <p className="mt-1 whitespace-pre-line break-words text-sm leading-relaxed">{m.body}</p>
               <p className="tnum mt-1.5 text-xs text-ink-faint">{formatDateTime(m.at)}</p>
             </div>

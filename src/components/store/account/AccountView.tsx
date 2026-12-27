@@ -114,7 +114,7 @@ export default function AccountView({ privacyDays = 30 }: { privacyDays?: number
           { href: '/store/orders/', Icon: Package, title: 'Your orders', sub: 'Track, pay, cancel, invoices' },
           { href: '/store/returns/', Icon: Undo2, title: 'Returns and replacements', sub: 'Your requests and their progress' },
           { href: '/store/support/', Icon: LifeBuoy, title: 'Help and support', sub: 'Ask us anything, see replies' },
-          { href: '/store/membership/', Icon: Crown, title: 'Organikaly Club', sub: 'Membership and coins' },
+          { href: '/store/membership/', Icon: Crown, title: 'Organikally Club', sub: 'Membership and coins' },
           { href: '/store/account/notifications/', Icon: Bell, title: 'Notifications', sub: 'Choose what we send you' },
         ].map(({ href, Icon, title, sub }) => (
           <Link
