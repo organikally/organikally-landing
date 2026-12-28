@@ -54,6 +54,36 @@ export default function PostBody({ blocks }: { blocks: Block[] }) {
                 {b.text}
               </blockquote>
             );
+          case 'table':
+            return (
+              <div key={i} className="overflow-x-auto rounded-card border border-line bg-surface">
+                <table className="w-full min-w-[30rem] text-left text-[0.95rem]">
+                  {b.caption && (
+                    <caption className="px-5 pt-4 text-left font-semibold text-ink">{b.caption}</caption>
+                  )}
+                  <thead>
+                    <tr className="border-b border-line">
+                      {b.head.map((h, j) => (
+                        <th key={j} scope="col" className="px-5 py-3 font-semibold text-ink">
+                          {h}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {b.rows.map((r, j) => (
+                      <tr key={j} className="border-b border-line align-top last:border-0">
+                        {r.map((c, k) => (
+                          <td key={k} className="px-5 py-3 text-ink">
+                            {c}
+                          </td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            );
           case 'faq':
             return (
               <div key={i} className="my-4 space-y-5 rounded-card border border-line bg-surface p-6 md:p-8">

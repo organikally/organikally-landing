@@ -1,0 +1,126 @@
+{
+  "slug": "what-cold-means-in-cold-pressed-oil",
+  "section": "research",
+  "topic": "mustard-oil",
+  "title": "What Does Cold Mean in Cold Pressed? Temperatures in the Press",
+  "seoTitle": "What Cold Means in Cold-Pressed Oil",
+  "description": "Cold in cold pressed does not mean a fixed temperature. Friction warms any press, and Indian rules test the oil's pungency, not the heat. Here is what is known.",
+  "keyword": "cold pressed oil temperature",
+  "keywords": [
+    "cold press mustard oil machine",
+    "cold pressed mustard oil technology",
+    "cold pressed mustard oil factory"
+  ],
+  "intro": "Cold in cold pressed means no heat is added to the seed or the press. It does not mean the oil stays cold. Crushing seed under pressure makes friction heat, and the FSSAI text we used sets no temperature for the term. FSSAI's rule for the Cold Pressed label is a test on the oil's pungency compound, not a thermometer reading.",
+  "body": [
+    {
+      "type": "h2",
+      "text": "Where the heat comes from"
+    },
+    {
+      "type": "p",
+      "text": "A screw press, called an expeller, squeezes seed hard inside a narrow barrel. The squeezing and the turning screw rub against the seed and warm it. A traditional wooden ghani also rubs and presses the seed. Some warmth is hard to avoid in any press. The real question is how much, and whether it is measured."
+    },
+    {
+      "type": "p",
+      "text": "ICMR-NIN describes cold pressed oils, which it also calls kachi ghani tel, as oils obtained by expeller pressing without heat, and it says antioxidants and phytonutrients are preserved. The same text adds that such oils still contain compounds similar to crude oil, such as free fatty acids, gums, waxes and pesticide residues. So cold pressed is not the same as clean."
+    },
+    {
+      "type": "h2",
+      "text": "What the Indian rule actually tests"
+    },
+    {
+      "type": "p",
+      "text": "FSSAI's note to the mustard oil standard allows the labels Kachi Ghani and Cold Pressed if the natural allyl isothiocyanate in the oil is not less than 0.20 percent by weight. The note says this is a compositional test and does not describe the pressing temperature. This compound is what gives mustard its sting. The test measures that compound in the oil, so it is not a direct heat reading."
+    },
+    {
+      "type": "table",
+      "caption": "What is and is not defined for cold pressed mustard oil",
+      "head": [
+        "Question",
+        "Answer from the sources used",
+        "Status"
+      ],
+      "rows": [
+        [
+          "Is there a legal maximum press temperature?",
+          "None found in the FSSAI text used here",
+          "Not defined"
+        ],
+        [
+          "What does the Cold Pressed label require?",
+          "Natural allyl isothiocyanate at least 0.20 percent by weight",
+          "Defined"
+        ],
+        [
+          "Is the press temperature printed on packs?",
+          "Not required by the FSSAI text used here",
+          "Not defined"
+        ],
+        [
+          "Is cold pressed free from hexane?",
+          "Pressed oil must be free from hexane residues",
+          "Defined for all pressed oil"
+        ]
+      ]
+    },
+    {
+      "type": "h2",
+      "text": "Do not confuse press heat with kitchen heat"
+    },
+    {
+      "type": "p",
+      "text": "Frying and tadka heat oil too, and that is a separate matter. A toxicology review of mustard seeds cites a smoke point of 250 C for mustard oil, but it is a literature value, not a measurement of any bottle. In an ICMR-NIN laboratory, cold-pressed mustard oil heated continuously at 230 C for 4 hours showed polyunsaturated fatty acids falling from 30.64 to 17.31 percent, and the authors warn of trans fat formation at the 4 hour mark. The samples came from three Hyderabad markets, so this describes those bottles, not all mustard oil. The lesson is about long, repeated heating at home. See [mustard oil smoke point explained](/research/mustard-oil-smoke-point-explained/)."
+    },
+    {
+      "type": "h2",
+      "text": "What to ask a maker about the press"
+    },
+    {
+      "type": "ul",
+      "items": [
+        "Which kind of press is used: wooden ghani or steel expeller?",
+        "Is any heat added to the seed or the barrel before or during pressing?",
+        "Is the oil tested for allyl isothiocyanate, and can they show the result?",
+        "Is the oil filtered by settling and cloth, or through chemicals?",
+        "What is the batch number and pressing date?"
+      ]
+    },
+    {
+      "type": "tip",
+      "text": "A maker who is sure of the method will name the press and the date. A claim of a specific low temperature with no test behind it cannot be checked, so treat it with care."
+    },
+    {
+      "type": "p",
+      "text": "If you want to see how this plays out across labels, read wood pressed vs cold pressed mustard oil and [kachi ghani vs cold pressed](/compare/kachi-ghani-vs-cold-pressed-mustard-oil/). For machine owners, there is a separate cold-pressed mustard oil machine buying guide. Home cooks can start with [our cold-pressed yellow mustard oil](/store/cold-pressed-yellow-mustard-oil-1l/) and check its pack against the questions above."
+    }
+  ],
+  "faq": [
+    {
+      "q": "What temperature is cold pressed oil?",
+      "a": "There is no single legal temperature in the FSSAI text we used. Friction warms every press. Cold means no heat is added, and the Cold Pressed label is tied to a pungency test of at least 0.20 percent allyl isothiocyanate."
+    },
+    {
+      "q": "Does cold pressed mean the oil is healthier?",
+      "a": "ICMR-NIN says cold pressed oils keep antioxidants but still contain compounds like crude oil, and all extracted oils should be used in moderation. It does not call cold pressed a health food."
+    },
+    {
+      "q": "Can heat in the press be measured at home?",
+      "a": "No. Ask the maker for the method and a lab result for the pungency compound. Smell is a rough hint only, because age and storage change it too."
+    }
+  ],
+  "sources": [
+    "mustard-oil-01",
+    "mustard-oil-05",
+    "mustard-oil-13",
+    "mustard-oil-24"
+  ],
+  "related": [
+    "kachi-ghani-vs-cold-pressed-mustard-oil",
+    "wood-pressed-vs-cold-pressed-mustard-oil",
+    "mustard-oil-smoke-point-explained",
+    "cold-pressed-mustard-oil-machine-buying-guide",
+    "what-is-kachi-ghani-mustard-oil"
+  ],
+  "recipe": null
+}

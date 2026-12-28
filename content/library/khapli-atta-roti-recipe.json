@@ -1,0 +1,117 @@
+{
+  "slug": "khapli-atta-roti-recipe",
+  "section": "recipes",
+  "topic": "atta",
+  "title": "Khapli Atta Roti Recipe: Soft Dough Method",
+  "seoTitle": "Khapli Atta Roti Recipe: Soft Rotis That Don't Crack",
+  "description": "Khapli rotis turning hard or cracking? Get the exact water for 250 g, the resting time, the right thickness and the fixes for dry dough, step by step.",
+  "keyword": "khapli atta recipe",
+  "keywords": [
+    "khapli roti",
+    "khapli atta chapati",
+    "emmer wheat roti"
+  ],
+  "intro": "Khapli atta makes a soft roti if you give it more water and more rest than ordinary atta. For 250 g of khapli flour, use about 160 ml of warm water, added slowly, knead for 6 minutes and rest the dough for 30 minutes. Roll a little thicker than usual and cook on a hot tawa.",
+  "body": [
+    {
+      "type": "h2",
+      "text": "Why khapli dough behaves differently"
+    },
+    {
+      "type": "p",
+      "text": "Khapli is emmer wheat, an older wheat that is milled and sold like any other atta. The flour is thirsty and the dough feels stiff in the first minutes, which is why many first attempts turn out dry and crack at the rim. Water and time fix this, not extra oil."
+    },
+    {
+      "type": "p",
+      "text": "Khapli is still wheat and contains gluten, so it is not suitable for anyone who has to avoid gluten. If you are unsure about the flour itself, read the [khapli atta guide](/guides/khapli-atta-guide/) first."
+    },
+    {
+      "type": "h2",
+      "text": "Water, kneading and rest"
+    },
+    {
+      "type": "p",
+      "text": "Use warm water, not hot. Add 130 ml first, mix with your fingers, then add the rest a spoonful at a time. The final dough should be softer than your usual roti dough, springing back slowly when pressed. Knead for 6 minutes with the heel of your palm, then cover and rest for 30 minutes. The flour keeps absorbing water while it rests, so a dough that feels slightly sticky at the start is usually right."
+    },
+    {
+      "type": "tip",
+      "text": "If the dough has turned firm after resting, wet your hands and knead for 30 seconds. Do not add dry flour into it."
+    },
+    {
+      "type": "h2",
+      "text": "Rolling and puffing"
+    },
+    {
+      "type": "p",
+      "text": "Divide into 8 balls of about 50 g. Dust lightly and roll to 14 cm, a little thicker than a normal phulka, because thin khapli rotis dry out quickly. Cook on a hot tawa for 20 seconds, flip, cook 30 seconds, then puff directly on the flame or press with a cloth. Smear ghee only after they come off the heat."
+    },
+    {
+      "type": "p",
+      "text": "For the flour itself, see our [Maharashtra Khapli atta](/store/maharashtra-khapli-atta-2kg/). For other flours, use the general water to atta ratio. If your rotis still go hard, try the roti troubleshooting guide."
+    },
+    {
+      "type": "h2",
+      "text": "Storing"
+    },
+    {
+      "type": "p",
+      "text": "Stack the rotis in a cloth-lined box while hot and close the lid. They stay soft for about 4 hours. Leftover dough keeps in the fridge for 8 hours, then needs 15 minutes at room temperature before rolling."
+    }
+  ],
+  "faq": [
+    {
+      "q": "How much water does khapli atta need?",
+      "a": "About 64 percent of the flour weight, which is roughly 160 ml for 250 g. Flours vary by mill and season, so add the last 30 ml slowly and judge by feel, aiming for a soft, slightly tacky dough."
+    },
+    {
+      "q": "Why do my khapli rotis crack at the edges?",
+      "a": "The dough is too dry or was not rested. Add a little water, knead again for a minute and rest for 30 minutes. Also avoid rolling too thin, since the rim dries first."
+    },
+    {
+      "q": "Can I mix khapli atta with regular atta?",
+      "a": "Yes. Half and half is a good start if you find pure khapli too stiff. Use slightly less water than the full khapli ratio and keep the same rest time."
+    }
+  ],
+  "sources": [],
+  "related": [
+    "khapli-atta-guide",
+    "water-to-atta-ratio-roti",
+    "soft-roti-recipe-chakki-atta",
+    "how-to-knead-atta-for-soft-roti",
+    "roti-too-hard-troubleshooting",
+    "stone-ground-whole-wheat-atta-guide"
+  ],
+  "recipe": {
+    "prepMin": 40,
+    "cookMin": 15,
+    "servings": 4,
+    "cuisine": "Maharashtrian",
+    "course": "Main",
+    "ingredients": [
+      {
+        "group": "For the dough",
+        "items": [
+          "250 g khapli atta (about 2 cups)",
+          "1/2 tsp salt",
+          "about 160 ml warm water"
+        ]
+      },
+      {
+        "group": "To finish",
+        "items": [
+          "extra khapli atta for dusting",
+          "1 to 2 tsp ghee"
+        ]
+      }
+    ],
+    "steps": [
+      "Mix the flour and salt. Add 130 ml warm water and bring together with your hand.",
+      "Add the remaining water a spoon at a time until the dough is soft and slightly tacky.",
+      "Knead for 6 minutes, cover and rest for 30 minutes.",
+      "Divide into 8 balls, dust lightly and roll each to a 14 cm circle.",
+      "Cook on a hot tawa for 20 seconds, flip and cook for 30 seconds.",
+      "Puff over a direct flame for a few seconds, or press gently with a folded cloth.",
+      "Brush with ghee, stack in a covered box and serve warm."
+    ]
+  }
+}
