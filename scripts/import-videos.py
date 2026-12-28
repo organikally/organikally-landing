@@ -9,7 +9,7 @@ import hashlib, json, pathlib, shutil, subprocess, sys
 SRC = pathlib.Path(sys.argv[1])
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / 'public/media/explainers'
-UPLOADED = '2026-12-27T12:00:00+05:30'  # set to the day the videos go live
+UPLOADED = '2026-12-28T19:00:00+05:30'  # set to the day the videos go live
 
 VIDEOS = [
     ('01-hi', '/answers/how-to-identify-pure-mustard-oil-at-home/', 'Can you check mustard oil purity at home?',
