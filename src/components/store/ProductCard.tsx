@@ -47,7 +47,7 @@ export default function ProductCard({ product }: { product: StorefrontProduct })
       </Link>
 
       <div className="flex flex-1 flex-col p-4 md:p-5">
-        <p className="eyebrow eyebrow-bare text-ink-faint">{product.category}</p>
+        <p className="eyebrow text-ink-faint">{product.category}</p>
         <h3 className="mt-1.5 font-display text-lg leading-snug text-ink">
           <Link href={href} className="transition-colors hover:text-yellow-ink">
             {product.name}

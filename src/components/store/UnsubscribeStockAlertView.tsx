@@ -27,10 +27,10 @@ export default function UnsubscribeStockAlertView({ token }: { token: string | n
   };
 
   return (
-    <div className="mx-auto flex max-w-2xl flex-col items-center px-5 pb-24 pt-8 text-center md:pt-16">
+    <div className="mx-auto mb-24 mt-4 w-[calc(100%-2.5rem)] max-w-xl rounded-card bg-white p-6 md:mt-12 md:p-10">
       {state === 'done' ? (
         <>
-          <div className="bg-forest/12 mx-auto flex h-12 w-12 items-center justify-center rounded-full text-forest">
+          <div className="flex h-12 w-12 items-center justify-center rounded-full bg-market-pista text-forest">
             <Check className="h-6 w-6" aria-hidden="true" />
           </div>
           <h1 className="mt-5 text-head">You are unsubscribed</h1>
@@ -45,13 +45,13 @@ export default function UnsubscribeStockAlertView({ token }: { token: string | n
       ) : !token ? (
         <>
           <h1 className="text-head">This link is incomplete</h1>
-          <p className="mt-3 text-ink-muted">
+          <p className="mt-3 text-ink">
             Please open the unsubscribe link from the email again.
           </p>
         </>
       ) : (
         <>
-          <h1 className="text-head">Stop back-in-stock emails?</h1>
+          <h1 className="text-head">Stop these emails?</h1>
           <p className="mt-3 text-ink">
             We will stop telling you when this product is available again.
           </p>
