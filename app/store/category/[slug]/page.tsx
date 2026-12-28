@@ -15,6 +15,7 @@ import {
   findCategory,
   slugify,
 } from '@/lib/store/categories';
+import { KHAPLI_PATH } from '@/lib/store/khapli';
 import { readListingFilters } from '@/lib/store/listing-query';
 import { storeBreadcrumbSchema, storeItemListSchema } from '@/lib/schema';
 import { SITE_URL } from '@/lib/site';
@@ -129,6 +130,15 @@ export default async function CategoryPage({
           <p className="mt-2 max-w-[60%] text-copy text-ink md:mt-4 md:max-w-[480px] lg:text-lead">
             {categoryIntro(cat.label, s, cat.count)}
           </p>
+          {s === 'grains-flours' && (
+            <p className="mt-2 max-w-[60%] text-copy text-ink">
+              Pack sizes and price per kg of{' '}
+              <Link href={KHAPLI_PATH} className="font-semibold underline underline-offset-4">
+                khapli atta
+              </Link>
+              .
+            </p>
+          )}
           {here && (
             // eslint-disable-next-line @next/next/no-img-element
             <img

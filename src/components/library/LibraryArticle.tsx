@@ -1,4 +1,5 @@
 import JsonLd from '@/components/seo/JsonLd';
+import KhapliBuyLine from '@/components/store/KhapliBuyLine';
 import PageVideo from '@/components/read/PageVideo';
 import { Questions } from '@/components/read/Prose';
 import ReadingPage, { SourceNote } from '@/components/read/ReadingPage';
@@ -7,6 +8,7 @@ import { getEntry, getSources, neighbours, pagePath, relatedPages, releasedPages
 import { coverMedia, pageFigures } from '@/lib/library/media';
 import { coverFor } from '@/lib/library/meta';
 import { releaseDate } from '@/lib/library/release';
+import { isKhapli } from '@/lib/store/khapli';
 import { getTopic } from '@/lib/library/topics';
 import type { LibraryPage, ManifestEntry } from '@/lib/library/types';
 import { breadcrumbSchema, faqPageSchema, libraryArticleSchema } from '@/lib/schema';
@@ -85,6 +87,7 @@ export default function LibraryArticle({ page }: { page: LibraryPage }) {
         }
       >
         {video && <PageVideo video={video} />}
+        {isKhapli(page.slug) && <KhapliBuyLine />}
         <LibraryBody blocks={page.body} figures={figures.blocks} />
         {figures.rest.map((f) => (
           <Picture key={f.src} figure={f} className="mt-6" />

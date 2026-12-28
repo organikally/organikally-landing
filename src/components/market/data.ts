@@ -1,6 +1,7 @@
 // Content and looks shared by the homepage and the shop.
 
 import type { StorefrontProduct } from '@/lib/store/types';
+import { KHAPLI_PATH } from '../../lib/store/khapli.ts';
 
 export type Banner = {
   key: string;
@@ -47,7 +48,7 @@ export const banners: Banner[] = [
     alt: 'A puffed khapli roti on a tawa beside a bag of Maharashtra khapli atta',
     title: 'Phooli hui khapli roti.',
     body: 'Stone-ground khapli atta, in 2 kg and 5 kg.',
-    cta: { label: 'See khapli atta', href: '/store/maharashtra-khapli-atta-5kg/' },
+    cta: { label: 'See khapli atta', href: KHAPLI_PATH },
   },
 ];
 

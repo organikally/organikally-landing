@@ -25,6 +25,7 @@ import { readListingFilters } from '@/lib/store/listing-query';
 import type { Paginated, StorefrontProduct } from '@/lib/store/types';
 import { storeBreadcrumbSchema } from '@/lib/schema';
 import { SITE_URL } from '@/lib/site';
+import { KHAPLI_PATH } from '@/lib/store/khapli';
 
 // Listing (STORE_CONTRACT §2.2). Reading searchParams makes the route render
 // per-request in Next 15, so the caching that actually holds is at the fetch
@@ -243,6 +244,11 @@ export default async function StoreListingPage({ searchParams }: { searchParams:
                     total={all.length}
                     products={all.slice(0, wide === 5 && ready >= 10 ? 10 : wide)}
                     wide={wide}
+                    guide={
+                      s.key === 'Grains & Flours'
+                        ? { href: KHAPLI_PATH, label: 'khapli atta' }
+                        : undefined
+                    }
                   />
                 );
               })}

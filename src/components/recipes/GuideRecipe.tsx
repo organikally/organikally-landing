@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import JsonLd from '@/components/seo/JsonLd';
+import KhapliBuyLine from '@/components/store/KhapliBuyLine';
 import LibraryBody from '@/components/library/LibraryBody';
 import PageList from '@/components/library/PageList';
 import Picture from '@/components/library/Picture';
@@ -17,6 +18,7 @@ import { allRecipes } from '@/lib/recipes';
 import { shelfFor } from '@/lib/recipes/shelf';
 import { breadcrumbSchema, faqPageSchema, libraryRecipeSchema } from '@/lib/schema';
 import { getProducts } from '@/lib/store/api';
+import { isKhapli } from '@/lib/store/khapli';
 import CookWith from './CookWith';
 import MoreRecipes from './MoreRecipes';
 import RecipeView from './RecipeView';
@@ -81,6 +83,7 @@ export default async function GuideRecipe({
       >
         <div className="mt-16 grid grid-cols-1 items-start gap-8 lg:mt-24 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-12">
           <div className="min-w-0">
+            {isKhapli(page.slug) && <KhapliBuyLine className="mb-6" />}
             <LibraryBody blocks={page.body} figures={figures.blocks} />
             {figures.rest.map((f) => (
               <Picture key={f.src} figure={f} className="mt-6 max-w-md" />

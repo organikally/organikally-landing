@@ -13,6 +13,7 @@ import { getTopic, topics } from '@/lib/library/topics';
 import type { Section } from '@/lib/library/types';
 import { breadcrumbSchema } from '@/lib/schema';
 import { SITE_URL } from '@/lib/site';
+import { KHAPLI_PATH } from '@/lib/store/khapli';
 
 export const revalidate = 3600;
 
@@ -83,6 +84,15 @@ export default async function TopicPage({ params }: Props) {
           </Link>
           <h1 className="mt-2 max-w-2xl text-head">{t.title}</h1>
           <p className="mt-6 max-w-xl text-pretty text-copy text-ink md:text-lead">{t.intro}</p>
+          {t.slug === 'atta' && (
+            <p className="mt-4 text-copy text-ink">
+              Shopping for emmer flour? See{' '}
+              <Link href={KHAPLI_PATH} className="font-semibold underline underline-offset-4">
+                khapli atta
+              </Link>
+              .
+            </p>
+          )}
         </div>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img

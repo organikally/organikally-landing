@@ -13,6 +13,7 @@ export default function Aisle({
   products,
   total,
   wide,
+  guide,
 }: {
   id: string;
   label: string;
@@ -23,6 +24,8 @@ export default function Aisle({
   total: number;
   /** Fills the row, five across. Narrow shelves take three or two and share a row. */
   wide: 5 | 3 | 2;
+  /** One page worth pointing to from this shelf. */
+  guide?: { href: string; label: string };
 }) {
   if (products.length === 0) return null;
   const span = { 5: 'lg:col-span-10', 3: 'lg:col-span-6', 2: 'lg:col-span-4' }[wide];
@@ -57,6 +60,15 @@ export default function Aisle({
           </Link>
         )}
       </div>
+      {guide && (
+        <p className="mt-2 px-2 text-copy text-ink">
+          Pack sizes and price per kg of{' '}
+          <Link href={guide.href} className="font-semibold underline underline-offset-4">
+            {guide.label}
+          </Link>
+          .
+        </p>
+      )}
       {/* A long shelf is a grid on phones; a short one slides sideways. */}
       <ul
         className={`mt-4 gap-x-4 gap-y-6 ${

@@ -12,6 +12,7 @@ import NutritionTable from '@/components/store/NutritionTable';
 import PackRecipes from '@/components/store/PackRecipes';
 import SocialShare from '@/components/store/SocialShare';
 import RelatedProducts from '@/components/store/RelatedProducts';
+import { LINK_IN_TEXT } from '@/components/read/Prose';
 import KeepReading from '@/components/library/KeepReading';
 import { topicFor } from '@/lib/library/topicFor';
 import ReviewsSection from '@/components/store/ReviewsSection';
@@ -22,6 +23,7 @@ import { nameOf } from '@/components/market/data';
 import { recipesWith } from '@/lib/recipes';
 import { getProduct, getProducts, getRelated, getProductReviews } from '@/lib/store/api';
 import { categoryHref } from '@/lib/store/categories';
+import { KHAPLI_PATH, isKhapli } from '@/lib/store/khapli';
 import { storeProductSchema, storeBreadcrumbSchema } from '@/lib/schema';
 import { getNutrition } from '@/lib/nutrition';
 import { SITE_URL } from '@/lib/site';
@@ -104,6 +106,7 @@ export default async function ProductDetailPage({
     (src) => !(facts && src?.includes('/nutrition.')),
   );
   const paragraphs = product.description.split(/\n{2,}/).filter((p) => p.trim());
+  const khapli = isKhapli(product.name);
 
   return (
     <>
@@ -114,6 +117,7 @@ export default async function ProductDetailPage({
             { name: 'Home', path: '/' },
             { name: 'Shop', path: '/store/' },
             { name: product.category, path: categoryHref(product.category) },
+            ...(khapli ? [{ name: 'Khapli atta', path: KHAPLI_PATH }] : []),
             { name: product.name, path: canonical },
           ]),
         ]}
@@ -136,6 +140,14 @@ export default async function ProductDetailPage({
             {product.category}
           </Link>
           <ChevronRight className="h-3.5 w-3.5" />
+          {khapli && (
+            <>
+              <Link href={KHAPLI_PATH} className="hover:text-ink">
+                Khapli atta
+              </Link>
+              <ChevronRight className="h-3.5 w-3.5" />
+            </>
+          )}
           <span className="text-ink-muted">{product.name}</span>
         </nav>
 
@@ -229,6 +241,15 @@ export default async function ProductDetailPage({
                 paragraphs.map((p, i) => <p key={i}>{p}</p>)
               ) : (
                 <p>{product.description}</p>
+              )}
+              {khapli && (
+                <p>
+                  Compare both sizes, price per kg and label checks for{' '}
+                  <Link href={KHAPLI_PATH} className={LINK_IN_TEXT}>
+                    khapli atta
+                  </Link>
+                  .
+                </p>
               )}
             </div>
             {facts && images[1] && (
