@@ -35,12 +35,8 @@ export default async function TermsPage() {
                 </>
               ) : (
                 <>
-                  organikaly.com is operated by Organikally [legal entity name and registered address
-                  to be confirmed — see our{' '}
-                  <a href="/contact/" className="font-medium text-forest hover:text-forest-deep">
-                    contact page
-                  </a>
-                  ]
+                  organikaly.com is operated by Organikally. Our registered business name and address
+                  are being added here. Until then, write to {email}
                 </>
               )}
               . FSSAI licence details are displayed in the site footer.
@@ -80,7 +76,7 @@ export default async function TermsPage() {
             <p>
               Payments are processed by Razorpay. We never store your card or banking details on
               our servers. Failed or duplicate charges are handled under our{' '}
-              <a href="/policies/refunds/" className="font-medium text-forest hover:text-forest-deep">
+              <a href="/policies/refunds/" className="font-semibold text-forest underline underline-offset-4 hover:text-forest-deep">
                 refund policy
               </a>
               .
@@ -124,8 +120,8 @@ export default async function TermsPage() {
                 <>Grievance officer: {grievance}. Complaints are acknowledged within 48 hours.</>
               ) : (
                 <>
-                  Grievance officer: [name and contact to be appointed — until then, write to {email}{' '}
-                  and your complaint will be acknowledged within 48 hours].
+                  We are appointing a grievance officer. Until then, write to {email} and we will
+                  acknowledge your complaint within 48 hours.
                 </>
               )}
             </p>
@@ -136,7 +132,7 @@ export default async function TermsPage() {
           body: (
             <p>
               These terms are governed by the laws of India. Courts at{' '}
-              {city ?? '[registered city — to be confirmed]'} have jurisdiction.
+              {city ?? 'the city of our registered office'} have jurisdiction.
             </p>
           ),
         },

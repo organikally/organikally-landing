@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
-import MarketingShell, { Section, PageHero } from '@/components/marketing/MarketingShell';
+import Contents from '@/components/read/Contents';
+import { H2 as Heading, P, Questions, Table, slugOf } from '@/components/read/Prose';
+import StoryShell, { StoryTitle } from '@/components/story/StoryShell';
 import PricingCalculator from '@/components/pricing/PricingCalculator';
 import JsonLd from '@/components/seo/JsonLd';
 import { exampleInput, price } from '@/lib/pricing';
@@ -80,16 +82,28 @@ const margins = [
 ];
 
 const A = ({ href, children }: { href: string; children: ReactNode }) => (
-  <a href={href} target="_blank" rel="noopener noreferrer" className="text-forest underline underline-offset-2">
+  <a href={href} target="_blank" rel="noopener noreferrer" className="font-semibold text-forest underline underline-offset-4">
     {children}
   </a>
 );
 
-const H2 = ({ children }: { children: ReactNode }) => <h2 className="t-title text-forest">{children}</h2>;
+const PARTS = [
+  'The pricing formula',
+  'A worked example',
+  'What drives the price in each category',
+  'What large food companies keep',
+  'How companies actually set prices',
+  'Selling-side benchmarks',
+  'Costs people forget',
+] as const;
+const stops = PARTS.map((label) => ({ id: slugOf(label), label }));
+const H2 = ({ children }: { children: (typeof PARTS)[number] }) => (
+  <Heading id={slugOf(children)}>{children}</Heading>
+);
 
 export default function PricingCalculatorPage() {
   return (
-    <MarketingShell>
+    <StoryShell>
       <JsonLd
         data={[
           {
@@ -110,37 +124,27 @@ export default function PricingCalculatorPage() {
         ]}
       />
 
-      <Section className="pb-10 md:pb-14">
-        <PageHero
-          eyebrow="Free tool"
-          title="Food and FMCG pricing calculator"
-          lead="For any packaged food or drink: bakery, snacks, beverages, dairy, spices, sauces, staples and more. Put in every cost and get the MRP to print, the lowest price you can accept and where each rupee goes."
-        />
-      </Section>
+      <StoryTitle title="Food and FMCG pricing calculator">
+        Put in every cost of a packaged food or drink. Get the MRP to print, the lowest price you can
+        accept, and where each rupee goes.
+      </StoryTitle>
+      <PricingCalculator />
 
-      <Section className="pb-16 md:pb-24">
-        <PricingCalculator />
-      </Section>
-
-      <Section tone="surface" className="py-14 md:py-20">
+      <div className="mt-16 grid grid-cols-1 gap-8 lg:mt-24 lg:grid-cols-[minmax(0,1fr)_280px] lg:gap-16">
+        <div className="lg:order-last">
+          <div className="lg:sticky lg:top-40">
+            <Contents stops={stops} />
+          </div>
+        </div>
+        <div className="min-w-0 max-w-[46rem] space-y-6 [&>:first-child]:pt-0">
         <H2>The pricing formula</H2>
-        <dl className="mt-8 grid gap-6 md:grid-cols-2">
-          {formula.map(([term, meaning]) => (
-            <div key={term}>
-              <dt className="font-heading text-base font-bold text-ink">{term}</dt>
-              <dd className="mt-1.5 text-base leading-relaxed text-ink-muted">= {meaning}</dd>
-            </div>
-          ))}
-        </dl>
-      </Section>
-
-      <Section width="measure" className="py-14 md:py-20">
+        <Table head={['Step', 'How it is worked out']} rows={formula.map(([term, meaning]) => [term, meaning])} />
         <H2>A worked example</H2>
-        <p className="mt-5 text-ink-muted">
+        <P>
           Take a made-up {input.packSize} g pack of cookies, {input.unitsPerMonth.toLocaleString('en-IN')} packs a
           month, sold through a distributor.
-        </p>
-        <ol className="mt-5 list-decimal space-y-3 pl-5 text-ink-muted">
+        </P>
+        <ol className="list-decimal space-y-3 pl-6 text-[1.125rem] leading-8 text-ink marker:font-semibold marker:text-forest">
           <li>
             The dough mix costs ₹{input.rawPricePerKg} a kilo and 100 kg of it bakes into {input.yieldPct} kg. With
             flavourings, ingredients in one pack cost <strong className="text-ink">{rs(ex.material)}</strong>.
@@ -162,133 +166,91 @@ export default function PricingCalculatorPage() {
             Add {input.distributorPct}% for the distributor, {input.retailerPct}% for the shop and {input.gstPct}% GST. The MRP is <strong className="text-ink">{rs(ex.mrp)}</strong>.
           </li>
         </ol>
-        <p className="mt-5 text-ink-muted">
+        <P>
           Ingredients are only about {Math.round((ex.material / ex.mrp) * 100)}% of this MRP. Volume, trade margins and
           the cost of selling move the price far more than most new makers expect.
-        </p>
-      </Section>
-
-      <Section className="pb-14 md:pb-20">
+        </P>
         <H2>What drives the price in each category</H2>
-        <p className="mt-4 max-w-measure text-ink-muted">
+        <P>
           The formula is the same for every product. What changes is which cost is heaviest. Tax rates are the common
           ones since 22 September 2025, so check your HSN code against the{' '}
           <A href="https://gstcouncil.gov.in/sites/default/files/2025-09/press_release_press_information_bureau.pdf">
             GST Council release
           </A>
           .
-        </p>
-        <div className="mt-8">
-          <table className="w-full text-left text-sm">
-            <thead>
-              <tr className="border-b border-line text-ink-muted">
-                <th scope="col" className="w-2/5 py-2 pr-4 font-medium">Category and GST</th>
-                <th scope="col" className="py-2 font-medium">Watch these costs</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-line">
-              {categories.map((c) => (
-                <tr key={c.name} className="align-top">
-                  <th scope="row" className="py-3 pr-4 font-semibold text-ink">
-                    {c.name}
-                    <span className="block font-normal text-ink-muted">GST {c.gst}</span>
-                  </th>
-                  <td className="py-3 text-ink-muted">{c.drivers}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </Section>
-
-      <Section className="pb-14 md:pb-20">
+        </P>
+        <Table
+            head={['Category and GST', 'Watch these costs']}
+            rows={categories.map((c) => [
+              <>
+                {c.name}
+                <span className="block font-normal text-ink-muted">GST {c.gst}</span>
+              </>,
+              c.drivers,
+            ])}
+          />
         <H2>What large food companies keep</H2>
-        <p className="mt-4 max-w-measure text-ink-muted">
+        <P>
           Operating margin is profit from running the business as a share of sales, before interest, depreciation and
           tax. It is not the same as the net profit you enter above. Branded products keep far more than commodities.
-        </p>
-        <div className="mt-8">
-          <table className="tnum w-full text-left text-sm">
-            <thead>
-              <tr className="border-b border-line text-ink-muted">
-                <th scope="col" className="py-2 pr-4 font-medium">Company</th>
-                <th scope="col" className="py-2 pr-4 text-right font-medium">Margin</th>
-                <th scope="col" className="py-2 font-medium">Period and source</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-line">
-              {margins.map((m) => (
-                <tr key={m.company}>
-                  <th scope="row" className="py-3 pr-4 font-semibold text-ink">
-                    {m.company}
-                    <span className="block font-normal text-ink-muted">{m.sells}</span>
-                  </th>
-                  <td className="py-3 pr-4 text-right font-semibold text-ink">{m.opm}</td>
-                  <td className="py-3">
-                    <A href={m.href}>{m.year}</A>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </Section>
-
-      <Section width="measure" className="pb-14 md:pb-20">
+        </P>
+        <Table
+            head={['Company', 'Margin', 'Period and source']}
+            rows={margins.map((m) => [
+              <>
+                {m.company}
+                <span className="block font-normal text-ink-muted">{m.sells}</span>
+              </>,
+              m.opm,
+              <A key={m.href} href={m.href}>
+                {m.year}
+              </A>,
+            ])}
+          />
         <H2>How companies actually set prices</H2>
-        <p className="mt-5 text-ink-muted">
+        <P>
           There are three common methods. A{' '}
           <A href="https://hinterhuber.com/wp-content/uploads/2021/03/Customer_value_based_pricing_strategies_obstacles_JoBS_2008-1.pdf">
             review of about two dozen studies by Andreas Hinterhuber (2008)
           </A>{' '}
           measured how much each one influences real pricing. The studies covered many industries, mostly outside food.
-        </p>
-        <ul className="mt-5 space-y-3 text-ink-muted">
+        </P>
+        <ul className="list-disc space-y-3 pl-6 text-[1.125rem] leading-8 text-ink marker:text-forest">
           <li><strong className="text-ink">Competitor-based, 44%.</strong> Look at rival prices and sit above, below or level.</li>
           <li><strong className="text-ink">Cost-plus, 37%.</strong> Add a margin to cost. Simple, but it ignores what buyers will pay.</li>
           <li><strong className="text-ink">Value-based, 17%.</strong> Price on what the product is worth to the buyer.</li>
         </ul>
-        <p className="mt-5 text-ink-muted">
+        <P>
           Value-based pricing is the least used and has the better results in research. A{' '}
           <A href="https://hinterhuber.scrdesign.com/wp-content/uploads/2021/04/Pricing_orientation_pricing_capabilities_firm_performance_MD_2013.pdf">
             2013 survey of 1,812 pricing professionals
           </A>{' '}
           linked it with stronger company performance.
-        </p>
-        <p className="mt-5 text-ink-muted">
+        </P>
+        <P>
           To learn what buyers will pay, ask them four questions, known as the Van Westendorp method. At what price is
           this so cheap that you doubt it? A bargain? Getting expensive? Too expensive to buy? The answers show the
           range that most people accept.
-        </p>
-      </Section>
-
-      <Section tone="surface" className="py-14 md:py-20">
+        </P>
         <H2>Selling-side benchmarks</H2>
-        <p className="mt-4 max-w-measure text-ink-muted">
+        <P>
           Checked on {CHECKED}. Published fees and trade estimates are mixed here, so each row names its source. Fees
           change.
-        </p>
-        <ul className="mt-8 divide-y divide-line">
-          {benchmarks.map((b) => (
-            <li key={b.item} className="grid gap-1 py-4 md:grid-cols-[2fr_2fr_1fr] md:gap-6">
-              <span className="font-semibold text-ink">{b.item}</span>
-              <span className="text-ink-muted">{b.figure}</span>
-              <span className="text-sm">
-                {b.sources.map((s, i) => (
-                  <span key={s.href}>
-                    {i > 0 && ', '}
-                    <A href={s.href}>{s.name}</A>
-                  </span>
-                ))}
-              </span>
-            </li>
-          ))}
-        </ul>
-      </Section>
-
-      <Section width="measure" className="py-14 md:py-20">
+        </P>
+        <Table
+            head={['What', 'Usual figure', 'Source']}
+            rows={benchmarks.map((b) => [
+              b.item,
+              b.figure,
+              b.sources.map((x) => (
+                <A key={x.href} href={x.href}>
+                  {x.name}
+                </A>
+              )),
+            ])}
+          />
         <H2>Costs people forget</H2>
-        <ul className="mt-6 list-disc space-y-2 pl-5 text-ink-muted">
+        <ul className="list-disc space-y-3 pl-6 text-[1.125rem] leading-8 text-ink marker:text-forest">
           <li>Weight lost in cleaning, baking, roasting, grinding and filling.</li>
           <li>Money earned back from oil cake, husk, peel or trimmings.</li>
           <li>Licences, lab reports, trademark fees and plastic-waste (EPR) charges.</li>
@@ -298,26 +260,16 @@ export default function PricingCalculatorPage() {
           <li>Cold storage and chilled transport for perishable goods.</li>
           <li>Your own salary.</li>
         </ul>
-        <p className="mt-5 text-ink-muted">
+        <P>
           Printing rules for MRP and unit sale price are in the{' '}
           <A href="https://www.khaitanco.com/sites/default/files/2026-03/Legal%20Metrology%20(Packaged%20Commodities)%20Rules%202011.pdf">
             Legal Metrology (Packaged Commodities) Rules
           </A>
           . This calculator is a guide, not tax or legal advice.
-        </p>
-      </Section>
-
-      <Section width="measure" className="pb-20 md:pb-28">
-        <H2>Questions people ask</H2>
-        <dl className="mt-8 space-y-7">
-          {faqs.map((f) => (
-            <div key={f.q}>
-              <dt className="font-heading text-base font-bold text-ink">{f.q}</dt>
-              <dd className="mt-2 text-ink-muted">{f.a}</dd>
-            </div>
-          ))}
-        </dl>
-      </Section>
-    </MarketingShell>
+        </P>
+        <Questions title="Questions people ask" className="!mt-12" items={faqs} />
+        </div>
+      </div>
+    </StoryShell>
   );
 }

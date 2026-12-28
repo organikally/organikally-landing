@@ -1,40 +1,60 @@
 import Link from 'next/link';
-import { ArrowRight } from 'lucide-react';
-import SiteHeader from '@/components/layout/SiteHeader';
-import SiteFooter from '@/components/layout/SiteFooter';
+import { lookOf } from '@/components/market/data';
+import StoryShell from '@/components/story/StoryShell';
+import { departments } from '@/lib/site';
+import { categoryHref } from '@/lib/store/categories';
 
-// Branded 404 — a dead link should land somewhere warm, with routes back into
-// the store instead of a bare error screen.
+// A dead link lands somewhere cheerful, with the shop's departments one tap away.
 export default function NotFound() {
   return (
-    <>
-      <SiteHeader />
-      <main id="main" className="flex min-h-dvh flex-col items-center justify-center bg-paper px-5 py-40 text-center">
-        <p className="eyebrow justify-center">Nothing on this shelf</p>
-        <h1 className="t-headline mt-6 max-w-xl font-semibold text-ink">
-          This page seems to have wandered off to the fields.
+    <StoryShell>
+      <div className="relative [container-type:inline-size]">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/media/pages/goat.webp"
+          srcSet="/media/pages/goat-800.webp 800w, /media/pages/goat.webp 1536w"
+          sizes="(min-width: 1200px) 1120px, 100vw"
+          alt="A goat on its hind legs eating the corner of a signboard beside a mustard field"
+          width={1536}
+          height={1024}
+          className="aspect-[3/2] w-full rounded-card object-cover md:aspect-[2/1] md:object-top lg:rounded-[40px]"
+        />
+        <h1 className="absolute left-[33%] top-[17%] flex h-[44%] w-[53%] items-center justify-center text-center text-[6.6cqw] !leading-[1.1] !text-forest md:top-[23%] md:h-[55%]">
+          Yeh panna bakri kha gayi.
         </h1>
-        <p className="t-lead mx-auto mt-4 max-w-md">
-          The link may be old, or the page has moved. The pantry, though, is right where you left
-          it.
+      </div>
+      <div className="mt-8 flex flex-wrap items-center justify-between gap-6">
+        <p className="max-w-xl text-pretty text-lead text-ink">
+          The goat ate this page. The link may be old, but the kitchen is still full.
         </p>
-        <div className="mt-9 flex flex-wrap items-center justify-center gap-x-6 gap-y-3">
-          <Link
-            href="/store/"
-            className="inline-flex items-center gap-2 rounded-full bg-yellow px-6 py-3 text-[0.95rem] font-semibold text-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.5)] transition duration-300 ease-brand hover:-translate-y-[2px] hover:bg-yellow-deep"
-          >
-            Browse the store
-          </Link>
-          <Link
-            href="/recipes/"
-            className="group inline-flex items-center gap-1.5 text-[0.95rem] font-semibold text-forest transition-colors hover:text-forest-deep"
-          >
-            Or read a recipe
-            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-          </Link>
-        </div>
-      </main>
-      <SiteFooter />
-    </>
+        <Link
+          href="/store/"
+          className="inline-flex h-14 items-center rounded-full bg-yellow px-8 text-copy font-semibold text-ink transition hover:bg-yellow-deep active:scale-[0.98]"
+        >
+          Go to the shop
+        </Link>
+      </div>
+      <ul className="mt-10 flex flex-wrap justify-center gap-y-6 md:justify-between">
+        {departments
+          .filter((d) => d.key !== 'Snacks')
+          .map((d) => (
+            <li key={d.key} className="w-1/3 px-2 md:w-auto md:px-0">
+              <Link href={categoryHref(d.key)} className="group flex flex-col items-center text-center">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={lookOf(d.key).art}
+                  alt=""
+                  width={120}
+                  height={112}
+                  className="h-20 w-auto object-contain transition-transform duration-300 ease-brand group-hover:-translate-y-1 md:h-24"
+                />
+                <span className="mt-2 text-copy font-semibold text-ink underline-offset-4 group-hover:underline">
+                  {d.label}
+                </span>
+              </Link>
+            </li>
+          ))}
+      </ul>
+    </StoryShell>
   );
 }

@@ -22,6 +22,12 @@ export default async function RefundPolicyPage() {
       title="Cancellation & refund policy"
       updated="2026-12-23"
       intro="We sell food, so our return rules follow food-safety practice: fair to you, safe for every other kitchen we ship to."
+      short={[
+        { big: 'Any time', small: 'cancel yourself, until it ships' },
+        { big: windowLabel, small: 'after delivery to ask for a return' },
+        { big: 'Photos', small: 'of the food and its packing, sent from your order page' },
+        { big: '5–7 days', small: 'for the money to reach your bank' },
+      ]}
       sections={[
         {
           heading: 'Cancelling an order',
@@ -29,7 +35,7 @@ export default async function RefundPolicyPage() {
             <>
               <p>
                 You can cancel an order yourself from your{' '}
-                <Link href="/store/orders/" className="font-medium text-forest hover:text-forest-deep">
+                <Link href="/store/orders/" className="font-semibold text-forest underline underline-offset-4 hover:text-forest-deep">
                   orders page
                 </Link>
                 , any time before it ships. If you have not paid, nothing is charged. If you have

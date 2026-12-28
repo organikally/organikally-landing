@@ -1,18 +1,14 @@
 import type { ReactNode } from 'react';
-import SiteHeader from '@/components/layout/SiteHeader';
-import SiteFooter from '@/components/layout/SiteFooter';
+import PolicyTabs from '@/components/policies/PolicyTabs';
+import StoryShell from '@/components/story/StoryShell';
 
-// Policy pages — marketing chrome, quiet reading layout. Content lives per-page;
-// legal facts that need founder confirmation are marked and tracked in
-// MANUAL_STEPS.md (never invented).
+// The four policies share one row of tabs. A detail only the owner can give (business name,
+// address, grievance officer) is described in words until it is filled in; it is never invented.
 export default function PoliciesLayout({ children }: { children: ReactNode }) {
   return (
-    <>
-      <SiteHeader />
-      <main id="main" className="min-h-dvh bg-paper pt-10 md:pt-14">
-        <div className="mx-auto max-w-measure px-5 pb-28 md:px-0">{children}</div>
-      </main>
-      <SiteFooter />
-    </>
+    <StoryShell>
+      <PolicyTabs />
+      {children}
+    </StoryShell>
   );
 }

@@ -101,11 +101,6 @@
   /* Tuned for Chelsea Market (wide, chunky casual face): zero tracking, a little
      more leading, and slightly eased max sizes so the heavier letterforms don't
      overwhelm. No variation settings — it's a single-weight, non-variable face. */
-  .t-display {
-    font-size: clamp(2.5rem, 5.6vw, 4.4rem);
-    line-height: 1.04;
-    letter-spacing: 0;
-  }
   .t-headline {
     font-size: clamp(2.1rem, 4.4vw, 3.4rem);
     line-height: 1.07;
@@ -138,32 +133,11 @@
     text-transform: uppercase;
     color: rgb(var(--gold-ink));
   }
-  /* A short tick before the label, so it reads as editorial kicker not a tag. */
-  .eyebrow::before {
-    content: '';
-    width: 1.6rem;
-    height: 1px;
-    background: currentColor;
-    opacity: 0.6;
-  }
-  .eyebrow.eyebrow-bare::before {
-    display: none;
-  }
-
   /* Hairline divider between editorial blocks. */
   .rule {
     height: 1px;
     border: 0;
     background: rgb(var(--line));
-  }
-
-  /* Big tabular index numeral for sequenced steps (01 / 02 / 03). */
-  .index-num {
-    font-family: var(--font-sans), system-ui, sans-serif;
-    font-feature-settings: 'tnum' 1, 'lnum' 1;
-    font-variant-numeric: tabular-nums lining-nums;
-    color: rgb(var(--ink-faint));
-    line-height: 1;
   }
 
   /* The ONE solid panel treatment (warm raised paper), used where a block
@@ -573,31 +547,6 @@
     }
   }
 
-  /* ── Reveal on scroll ──
-     Communicates reading order: content settles in, then stays. IntersectionObserver
-     driven (see Reveal.tsx), never a scroll listener, so it never fights the scrub. */
-  .reveal {
-    opacity: 0;
-    transform: translateY(22px);
-    transition:
-      opacity var(--dur-slow) var(--ease),
-      transform var(--dur-slow) var(--ease);
-    will-change: opacity, transform;
-  }
-  .reveal-up {
-    transform: translateY(22px);
-  }
-  .reveal-left {
-    transform: translateX(-26px);
-  }
-  .reveal-right {
-    transform: translateX(26px);
-  }
-  .reveal-in {
-    opacity: 1;
-    transform: none;
-  }
-
   /* Hide the native scrollbar on horizontal scroll-snap tracks (the carousel). */
   .no-scrollbar {
     -ms-overflow-style: none;
@@ -606,132 +555,9 @@
   .no-scrollbar::-webkit-scrollbar {
     display: none;
   }
-
-  /* Hero entrance: establishes reading order on first paint (eyebrow, headline,
-     subhead, actions). Each child sets its own --i. Motion-gated. */
-  @media (prefers-reduced-motion: no-preference) {
-    .hero-enter > * {
-      opacity: 0;
-      transform: translateY(16px);
-      animation: hero-rise 0.85s var(--ease) forwards;
-      animation-delay: calc(120ms + var(--i, 0) * 110ms);
-    }
-  }
-  @keyframes hero-rise {
-    to {
-      opacity: 1;
-      transform: none;
-    }
-  }
-
-  /* Hero film loading state: a warm paper wash with a soft gold shimmer sweep and
-     an oil-drop ripple at the centre. Holds the frame while the video buffers,
-     then fades out (see HeroFilm: .is-ready) the instant it can play. */
-  .hero-loader {
-    position: absolute;
-    inset: 0;
-    z-index: 10;
-    display: grid;
-    place-items: center;
-    overflow: hidden;
-    background: radial-gradient(
-      135% 95% at 50% 26%,
-      rgb(var(--surface)) 0%,
-      rgb(var(--paper)) 62%,
-      rgb(var(--paper)) 100%
-    );
-    transition: opacity 0.7s var(--ease);
-  }
-  .hero-loader.is-ready {
-    opacity: 0;
-    pointer-events: none;
-  }
-  /* A slow diagonal sheen drifting across the wash. */
-  .hero-loader::after {
-    content: '';
-    position: absolute;
-    inset: -20% -40%;
-    background: linear-gradient(
-      105deg,
-      transparent 38%,
-      rgb(var(--yellow) / 0.1) 50%,
-      transparent 62%
-    );
-    transform: translateX(-60%);
-    animation: hero-sheen 2.6s var(--ease) infinite;
-  }
-  .hero-loader-ripple {
-    position: relative;
-    height: 76px;
-    width: 76px;
-  }
-  .hero-loader-ripple .ring {
-    position: absolute;
-    inset: 0;
-    border-radius: 9999px;
-    border: 1.5px solid rgb(var(--yellow-deep) / 0.5);
-    animation: hero-ripple 1.9s var(--ease) infinite;
-  }
-  .hero-loader-ripple .ring:nth-child(2) {
-    animation-delay: 0.63s;
-  }
-  .hero-loader-ripple .ring:nth-child(3) {
-    animation-delay: 1.26s;
-  }
-  .hero-loader-ripple .dot {
-    position: absolute;
-    inset: 0;
-    margin: auto;
-    height: 14px;
-    width: 14px;
-    border-radius: 9999px;
-    background: rgb(var(--yellow));
-    box-shadow: 0 0 0 7px rgb(var(--yellow) / 0.16);
-    animation: hero-breathe 1.9s var(--ease) infinite;
-  }
-  @keyframes hero-sheen {
-    to {
-      transform: translateX(60%);
-    }
-  }
-  @keyframes hero-ripple {
-    0% {
-      transform: scale(0.25);
-      opacity: 0.7;
-    }
-    100% {
-      transform: scale(1);
-      opacity: 0;
-    }
-  }
-  @keyframes hero-breathe {
-    0%,
-    100% {
-      transform: scale(0.82);
-      opacity: 0.7;
-    }
-    50% {
-      transform: scale(1);
-      opacity: 1;
-    }
-  }
-}
-
-/* Lenis smooth-scroll baseline */
-html.lenis,
-html.lenis body {
-  height: auto;
-}
-.lenis.lenis-smooth {
-  scroll-behavior: auto !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .reveal {
-    opacity: 1;
-    transform: none;
-    transition: none;
-  }
   *,
   *::before,
   *::after {

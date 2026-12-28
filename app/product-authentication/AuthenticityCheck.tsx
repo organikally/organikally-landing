@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
-import { Search, ArrowRight } from 'lucide-react';
+import { BTN_PRIMARY, FIELD, LABEL, LINK } from '@/components/store/ui/styles';
 import { DEFAULT_SUPPORT_EMAIL } from '@/lib/legal';
 
 // A friendly, honest helper. It does NOT query a live database. It reads what the
@@ -65,56 +65,55 @@ export default function AuthenticityCheck() {
   }
 
   return (
-    <div className="rounded-card border border-forest/12 bg-paper p-6 shadow-sm md:p-8">
-      <form onSubmit={onSubmit} noValidate>
-        <label htmlFor="auth-marker" className="block font-heading text-base font-bold uppercase tracking-[-0.01em] text-forest">
-          What does it say?
-        </label>
-        <p id="auth-help" className="mt-2 text-sm leading-relaxed text-ink-muted">
-          Type the batch number or a date from your pack. This explains what it means. It does not
-          look the pack up, so write to us with any question about it.
+    <section
+      aria-labelledby="read"
+      className="grid gap-8 rounded-[32px] bg-market-wheat p-6 md:p-12 lg:grid-cols-2 lg:gap-16 lg:rounded-[40px]"
+    >
+      <div>
+        <h2 id="read" className="text-head">
+          What does yours say?
+        </h2>
+        <p id="auth-help" className="mt-4 text-pretty text-copy text-ink">
+          Type the batch number or a date from your pack and we will explain it. This does not look
+          the pack up, so write to us with any question about it.
         </p>
-        <div className="mt-4 flex flex-col gap-3 sm:flex-row">
-          <input
-            id="auth-marker"
-            type="text"
-            inputMode="text"
-            autoComplete="off"
-            value={value}
-            onChange={(e) => setValue(e.target.value)}
-            aria-describedby="auth-help"
-            aria-invalid={error ? true : undefined}
-            placeholder="e.g. batch B2409 or 12 Sep 2026"
-            className="min-h-11 flex-1 rounded-chip border border-line bg-paper px-4 text-ink placeholder:text-ink-faint focus:border-yellow-ink focus:outline-none focus:ring-2 focus:ring-yellow-ink/20"
-          />
-          <button
-            type="submit"
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-forest px-6 py-3 font-semibold text-cream transition hover:bg-forest-deep active:scale-[.98]"
-          >
-            <Search className="h-4 w-4" strokeWidth={1.8} aria-hidden="true" />
-            Explain it
-          </button>
-        </div>
-      </form>
-
-      <div aria-live="polite" className="mt-5">
-        {error && <p className="text-sm font-medium text-rust">{error}</p>}
-        {result && (
-          <div className="rounded-chip border-l-4 border-yellow bg-surface p-5">
-            <p className="font-heading text-sm font-bold uppercase tracking-[-0.01em] text-forest">
-              {result.heading}
-            </p>
-            <p className="mt-2 text-sm leading-relaxed text-ink-muted">{result.body}</p>
-            <a
-              href={verifyMailto(entered)}
-              className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-forest hover:text-forest-deep"
-            >
-              Write to us about this pack
-              <ArrowRight className="h-4 w-4" strokeWidth={1.8} aria-hidden="true" />
-            </a>
-          </div>
-        )}
       </div>
-    </div>
+      <div>
+        <form onSubmit={onSubmit} noValidate>
+          <label htmlFor="auth-marker" className={LABEL}>
+            Batch number or date
+          </label>
+          <div className="flex flex-col gap-3 sm:flex-row">
+            <input
+              id="auth-marker"
+              type="text"
+              inputMode="text"
+              autoComplete="off"
+              value={value}
+              onChange={(e) => setValue(e.target.value)}
+              aria-describedby="auth-help"
+              aria-invalid={error ? true : undefined}
+              placeholder="B2409 or 12 Sep 2026"
+              className={`${FIELD} flex-1`}
+            />
+            <button type="submit" className={BTN_PRIMARY}>
+              Explain it
+            </button>
+          </div>
+        </form>
+        <div aria-live="polite">
+          {error && <p className="mt-3 text-copy font-medium text-red-800">{error}</p>}
+          {result && (
+            <div className="mt-6 rounded-2xl bg-white p-6">
+              <p className="text-copy font-semibold text-ink">{result.heading}</p>
+              <p className="mt-2 text-copy text-ink">{result.body}</p>
+              <a href={verifyMailto(entered)} className={`${LINK} mt-3 inline-block py-1`}>
+                Write to us about this pack
+              </a>
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
   );
 }

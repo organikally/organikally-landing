@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import PolicyPage from '@/components/policies/PolicyPage';
 import { getPolicyNumbers } from '@/lib/store/api';
-import { areaSentence, shippingSentence } from '@/lib/store/policy-values';
+import { areaSentence, rupees, shippingSentence } from '@/lib/store/policy-values';
 
 // The fee and the free-shipping line are read from the store settings (refreshed every 5
 // minutes), so this page never says something the checkout does not do.
@@ -23,6 +23,14 @@ export default async function ShippingPolicyPage() {
       title="Shipping policy"
       updated="2026-12-23"
       intro="Everything we ship is packed to order from our fulfilment centre and sent by tracked courier."
+      short={[
+        { big: rupees(policy.flatFeePaise), small: 'delivery on every order' },
+        ...(policy.flatFeePaise > 0 && policy.freeShippingThresholdPaise > 0
+          ? [{ big: `${rupees(policy.freeShippingThresholdPaise)}+`, small: 'and delivery is free' }]
+          : []),
+        { big: '1–2 days', small: 'to pack and hand over, on working days' },
+        { big: '2–7 days', small: 'with the courier, on working days' },
+      ]}
       sections={[
         {
           heading: 'Shipping charges',
@@ -71,12 +79,12 @@ export default async function ShippingPolicyPage() {
               <p>
                 If your parcel arrives damaged, items are missing, or tracking has been stuck for
                 more than 7 days, send us a request from your{' '}
-                <Link href="/store/support/" className="font-medium text-forest hover:text-forest-deep">
+                <Link href="/store/support/" className="font-semibold text-forest underline underline-offset-4 hover:text-forest-deep">
                   support page
                 </Link>{' '}
                 (or use “Return or replace an item” on the order, with photos, for damage). We’ll investigate with the courier and make it right with a
                 replacement or refund as per our{' '}
-                <a href="/policies/refunds/" className="font-medium text-forest hover:text-forest-deep">
+                <a href="/policies/refunds/" className="font-semibold text-forest underline underline-offset-4 hover:text-forest-deep">
                   refund policy
                 </a>
                 .

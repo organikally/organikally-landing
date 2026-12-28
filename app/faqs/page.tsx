@@ -1,10 +1,10 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ArrowRight } from 'lucide-react';
-import MarketingShell, { Section, PageHero } from '@/components/marketing/MarketingShell';
-import Reveal from '@/components/ui/Reveal';
+import SeeAll from '@/components/market/SeeAll';
+import StoryShell, { StoryTitle } from '@/components/story/StoryShell';
 import JsonLd from '@/components/seo/JsonLd';
 import FaqAccordion, { type FaqGroup } from './FaqAccordion';
+import { LINK_IN_TEXT } from '@/components/read/Prose';
 import { faqs } from '@/content/faqs';
 import { faqSchema } from '@/lib/schema';
 import { getPolicyNumbers } from '@/lib/store/api';
@@ -24,9 +24,8 @@ export const metadata: Metadata = {
 // FAQs. The product answers are the shared, claim-checked set from content/faqs.ts
 // (reused verbatim). A second group answers store, delivery and membership questions,
 // with real links to the pages that own each policy. The FAQPage JSON-LD combines
-// both groups so the structured data matches exactly what is on the page. A link
-// styled inside an <a> class helper keeps the store answers clickable.
-const linkCls = 'font-semibold text-forest underline-offset-2 hover:text-forest-deep hover:underline';
+// both groups so the structured data matches exactly what is on the page.
+const linkCls = LINK_IN_TEXT;
 
 // Store/membership answers: plain-text `a` feeds the JSON-LD, `body` renders on the
 // page with live links. Both say the same thing, honestly.
@@ -106,11 +105,31 @@ function buildStoreFaqs(policy: PolicyNumbers) {
   ];
 }
 
+const kindOf = (q: string): 'orders' | 'cooking' | 'body' | 'oil' =>
+  /order|deliver|buy|wholesale|price/i.test(q)
+    ? 'orders'
+    : /cook|dish|achaar|pickl|store it|smoke point/i.test(q)
+      ? 'cooking'
+      : /cholesterol|omega|massage|banned/i.test(q)
+        ? 'body'
+        : 'oil';
+
 export default async function FaqsPage() {
   const storeFaqs = buildStoreFaqs(await getPolicyNumbers());
+  // The oil questions, sorted by what the reader is doing. One nobody has sorted yet is about the oil.
+  const oil = faqs.map((f) => ({ q: f.q, a: f.a, text: f.a, kind: kindOf(f.q) }));
   const groups: FaqGroup[] = [
-    { title: 'About our oil', items: faqs.map((f) => ({ q: f.q, a: f.a })) },
-    { title: 'Ordering, delivery and membership', items: storeFaqs.map((f) => ({ q: f.q, a: f.body })) },
+    {
+      id: 'orders',
+      title: 'Orders and the Club',
+      items: [
+        ...storeFaqs.map((f) => ({ q: f.q, a: f.body, text: f.a })),
+        ...oil.filter((f) => f.kind === 'orders'),
+      ],
+    },
+    { id: 'cooking', title: 'Cooking and keeping', items: oil.filter((f) => f.kind === 'cooking') },
+    { id: 'oil', title: 'About the oil', items: oil.filter((f) => f.kind === 'oil') },
+    { id: 'body', title: 'Food facts', items: oil.filter((f) => f.kind === 'body') },
   ];
 
   // FAQPage structured data: reuse the shared faqSchema() for the product set, then
@@ -129,41 +148,19 @@ export default async function FaqsPage() {
   };
 
   return (
-    <MarketingShell>
+    <StoryShell>
       <JsonLd data={faqPageSchema} />
-
-      <Section className="pb-16 md:pb-24">
-        <PageHero
-          eyebrow="Good to know"
-          title="Frequently asked questions"
-          lead="Honest answers to what buyers actually ask us, about the oil itself and about ordering from the store."
-        />
-      </Section>
-
-      <Section width="measure" className="pb-16 md:pb-24">
-        <FaqAccordion groups={groups} />
-      </Section>
-
-      {/* Closing CTA: an open door for anything not covered. */}
-      <Section tone="forest" className="py-16 md:py-20">
-        <Reveal className="text-center">
-          <h2 className="font-heading text-2xl font-extrabold uppercase leading-tight tracking-[-0.01em] text-cream md:text-3xl">
-            Still have a question?
-          </h2>
-          <p className="mx-auto mt-3 max-w-xl leading-relaxed text-cream/80">
-            If your question is not here, write in. A real person reads every message.
-          </p>
-          <div className="mt-7 flex justify-center">
-            <Link
-              href="/contact/"
-              className="inline-flex items-center gap-2 rounded-full bg-yellow px-6 py-3 font-semibold text-ink transition hover:bg-yellow-deep"
-            >
-              Contact us
-              <ArrowRight className="h-4 w-4" strokeWidth={1.8} aria-hidden="true" />
-            </Link>
-          </div>
-        </Reveal>
-      </Section>
-    </MarketingShell>
+      <StoryTitle title="Poochhiye">
+        What people ask us about orders, the oil and cooking with it.
+      </StoryTitle>
+      <FaqAccordion groups={groups} />
+      <section className="mt-16 flex flex-wrap items-center justify-between gap-6 rounded-[32px] bg-market-haldi p-6 md:p-12 lg:mt-24 lg:rounded-[40px]">
+        <div>
+          <h2 className="text-head">Not here?</h2>
+          <p className="mt-3 text-copy text-ink md:text-lead">Write in. A real person reads every message.</p>
+        </div>
+        <SeeAll href="/contact/" label="Contact us" />
+      </section>
+    </StoryShell>
   );
 }

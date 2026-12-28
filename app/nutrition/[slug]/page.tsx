@@ -1,3 +1,5 @@
+import { existsSync } from 'node:fs';
+import path from 'node:path';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -5,6 +7,12 @@ import { getNutrition, nutritionPath, nutritionSlugs } from '@/lib/nutrition';
 
 // The page a pack's code opens. The address is printed on packs, so it must not change.
 export const dynamicParams = false;
+
+/** The pack's own picture, when we have one. Read while the page is built. */
+const pictureOf = (slug: string) =>
+  [`/media/home2/cards/${slug}.webp`, `/media/products/${slug}/pack.webp`].find((p) =>
+    existsSync(path.join(process.cwd(), 'public', p)),
+  );
 
 type Params = { params: Promise<{ slug: string }> };
 
@@ -32,56 +40,68 @@ export default async function NutritionPage({ params }: Params) {
   const item = getNutrition(slug);
   if (!item) notFound();
 
+  const picture = pictureOf(slug);
+
   return (
-    <div className="min-h-dvh bg-paper">
-      <header className="border-b border-line">
-        <div className="mx-auto max-w-xl px-5 py-4">
-          <Link href="/" className="inline-block">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/brand/organikally-wordmark.webp" alt="Organikally" className="h-9 w-auto" />
-          </Link>
-        </div>
+    <div className="min-h-dvh bg-market-ground">
+      <header className="mx-auto max-w-xl px-5 pt-6">
+        <Link href="/" className="inline-block">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/brand/organikally-wordmark.webp" alt="Organikally" width={161} height={40} className="h-10 w-auto" />
+        </Link>
       </header>
 
-      <main id="main" className="mx-auto max-w-xl px-5 pb-20 pt-10">
-        <h1 className="t-title text-ink">{item.name}</h1>
+      <main id="main" className="mx-auto max-w-xl px-5 pb-16 pt-6">
+        <div className="flex items-stretch justify-between gap-4 overflow-hidden rounded-card bg-market-haldi">
+          <h1 className="self-center p-6 text-[2rem] !leading-10">{item.name}</h1>
+          {picture && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={picture} alt="" width={176} height={176} className="min-h-36 w-36 shrink-0 object-cover sm:w-44" />
+          )}
+        </div>
 
-        <table className="mt-8 w-full border-collapse text-left">
-          <caption className="pb-3 text-left text-ink-muted">
-            <span className="block text-lg font-semibold text-ink">Nutrition facts</span>
-            Per {item.per}, approximate values
-          </caption>
-          <tbody className="border-t-2 border-ink">
-            {item.rows.map((r) => (
-              <tr key={r.label} className="border-b border-line">
-                <th
-                  scope="row"
-                  className={`py-3 pr-4 ${r.sub ? 'pl-5 font-normal text-ink-muted' : 'font-semibold text-ink'}`}
-                >
-                  {r.label}
-                </th>
-                <td className="tnum whitespace-nowrap py-3 text-right text-ink">{r.value}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <div className="mt-4 rounded-card bg-white p-6">
+          <table className="w-full border-collapse text-left text-copy text-ink">
+            <caption className="pb-4 text-left">
+              <span className="block font-display text-title">Nutrition facts</span>
+              Per {item.per}, approximate values
+            </caption>
+            <tbody>
+              {item.rows.map((r) => (
+                <tr key={r.label} className={r.sub ? '' : 'border-t border-line'}>
+                  <th scope="row" className={`py-3 pr-4 ${r.sub ? 'pl-6 pt-0 font-normal' : 'font-semibold'}`}>
+                    {r.label}
+                  </th>
+                  <td className={`tnum whitespace-nowrap py-3 text-right ${r.sub ? 'pt-0' : 'font-semibold'}`}>
+                    {r.value}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {item.ingredients && (
+            <p className="mt-6 text-copy text-ink">
+              <strong className="font-semibold">Ingredients:</strong> {item.ingredients}
+            </p>
+          )}
+          {item.allergen && <p className="mt-2 text-copy font-semibold text-ink">{item.allergen}</p>}
+          <p className="mt-4 text-note text-ink-muted">Figures can vary a little from batch to batch.</p>
+        </div>
 
-        {item.ingredients && (
-          <p className="mt-8 text-ink-muted">
-            <strong className="font-semibold text-ink">Ingredients:</strong> {item.ingredients}
-          </p>
-        )}
-        {item.allergen && <p className="mt-2 font-semibold text-ink">{item.allergen}</p>}
-
-        <p className="mt-8 text-sm text-ink-muted">
-          Figures can vary a little from batch to batch.
-        </p>
-        <Link
-          href="/store/"
-          className="mt-8 inline-flex min-h-11 items-center rounded-full bg-forest px-6 font-semibold text-paper transition-colors hover:bg-forest-deep"
-        >
-          Visit the store
-        </Link>
+        <div className="mt-6 flex flex-wrap gap-3">
+          <Link
+            href="/store/"
+            className="inline-flex min-h-14 items-center rounded-full bg-forest px-8 text-copy font-semibold text-paper transition hover:bg-forest-deep active:scale-[0.98]"
+          >
+            Visit the shop
+          </Link>
+          <Link
+            href="/recipes/"
+            className="inline-flex min-h-14 items-center rounded-full bg-white px-8 text-copy font-semibold text-ink transition hover:bg-market-pista"
+          >
+            See recipes
+          </Link>
+        </div>
       </main>
     </div>
   );

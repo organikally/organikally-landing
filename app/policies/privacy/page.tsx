@@ -20,6 +20,12 @@ export default async function PrivacyPage() {
       title="Privacy policy"
       updated="2026-12-24"
       intro="We collect the minimum needed to run a store: your account, your orders, and how the site is used. We don’t sell personal data."
+      short={[
+        { big: 'Never sold', small: 'couriers and the payment company get only what they need' },
+        { big: 'Yours', small: 'download or erase your details from your account' },
+        { big: `${days} days`, small: 'at most, to answer any request about your data' },
+        { big: 'No card', small: 'numbers are ever kept on our servers' },
+      ]}
       sections={[
         {
           heading: 'What we collect',
@@ -104,7 +110,7 @@ export default async function PrivacyPage() {
               <li>
                 <strong className="text-ink">Correct your details</strong> — change your name, phone,
                 email, password and saved addresses on your{' '}
-                <Link href="/store/account/" className="font-medium text-forest hover:text-forest-deep">
+                <Link href="/store/account/" className="font-semibold text-forest underline underline-offset-4 hover:text-forest-deep">
                   account page
                 </Link>
                 .
@@ -123,7 +129,7 @@ export default async function PrivacyPage() {
                 <strong className="text-ink">Cannot sign in?</strong> Use the{' '}
                 <Link
                   href="/store/privacy-request/"
-                  className="font-medium text-forest hover:text-forest-deep"
+                  className="font-semibold text-forest underline underline-offset-4 hover:text-forest-deep"
                 >
                   privacy request form
                 </Link>
@@ -154,7 +160,7 @@ export default async function PrivacyPage() {
           body: (
             <p>
               Data questions and requests: {email}. Data fiduciary details:{' '}
-              {entity ?? '[legal entity name and registered address to be confirmed]'}.
+              {entity ?? 'Organikally. Our registered name and address are being added'}.
             </p>
           ),
         },

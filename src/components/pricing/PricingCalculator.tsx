@@ -11,6 +11,7 @@ import {
   type ChannelId,
   type PricingInput,
 } from '@/lib/pricing';
+import { FIELD } from '@/components/store/ui/styles';
 
 type Key = keyof PricingInput;
 type Field = { key: Key; label: string; unit: string; hint?: string };
@@ -113,8 +114,7 @@ const toRaw = (i: PricingInput) =>
 const toInput = (r: Raw) =>
   Object.fromEntries(Object.entries(r).map(([k, v]) => [k, Number(v) || 0])) as PricingInput;
 
-const control =
-  'w-full rounded-chip border border-line bg-paper px-3 py-2.5 text-ink focus:border-forest focus:outline-none';
+const control = FIELD;
 
 export default function PricingCalculator() {
   const [productId, setProductId] = useState('biscuit');
@@ -143,9 +143,13 @@ export default function PricingCalculator() {
   return (
     <div>
       <div className="grid gap-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
-        <form onSubmit={(e) => e.preventDefault()} aria-label="Your costs">
+        <form
+          onSubmit={(e) => e.preventDefault()}
+          aria-label="Your costs"
+          className="rounded-[32px] bg-white p-6 md:p-10 lg:rounded-[40px]"
+        >
           <div className="grid gap-4 sm:grid-cols-2">
-            <label className="block text-sm font-semibold text-ink">
+            <label className="block text-note font-semibold text-ink">
               Start from an example
               <select className={`${control} mt-1.5`} value={productId} onChange={(e) => pickProduct(e.target.value)}>
                 {products.map((p) => (
@@ -153,7 +157,7 @@ export default function PricingCalculator() {
                 ))}
               </select>
             </label>
-            <label className="block text-sm font-semibold text-ink">
+            <label className="block text-note font-semibold text-ink">
               Where you sell it
               <select className={`${control} mt-1.5`} value={channelId} onChange={(e) => pickChannel(e.target.value as ChannelId)}>
                 {channels.map((c) => (
@@ -162,23 +166,23 @@ export default function PricingCalculator() {
               </select>
             </label>
           </div>
-          <p className="mt-3 text-sm text-ink-muted">
+          <p className="mt-3 text-note text-ink-muted">
             {channel.note} The example numbers are made up to show the method. Replace them with your own,
             without GST if you claim it back.
           </p>
           <button
             type="button"
             onClick={() => setRaw(toRaw(exampleInput(productId, channelId)))}
-            className="mt-2 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-forest hover:underline"
+            className="mt-2 inline-flex min-h-11 items-center gap-2 text-copy font-semibold text-forest underline-offset-4 hover:underline"
           >
             <RotateCcw className="h-4 w-4" strokeWidth={1.7} aria-hidden />
             Reset to the example
           </button>
 
-          <div className="mt-2 divide-y divide-line border-y border-line">
+          <div className="mt-4 divide-y divide-line">
             {groups.map((g) => (
               <details key={g.title} open={g.open} className="group">
-                <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 py-3 font-heading text-base font-bold text-forest [&::-webkit-details-marker]:hidden">
+                <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 py-3 font-display text-lead text-ink [&::-webkit-details-marker]:hidden">
                   {g.title}
                   <ChevronDown className="h-5 w-5 shrink-0 transition-transform group-open:rotate-180" strokeWidth={1.7} aria-hidden />
                 </summary>
@@ -186,21 +190,21 @@ export default function PricingCalculator() {
                   {g.fields.map((f) => {
                     const unit = f.key === 'packSize' ? product.packUnit : f.unit;
                     return (
-                      <label key={f.key} className="flex flex-col text-sm text-ink">
+                      <label key={f.key} className="flex flex-col text-copy text-ink">
                         <span className="font-medium">{f.label}</span>
-                        <span className="text-xs text-ink-muted">{unit}</span>
+                        <span className="text-note text-ink-muted">{unit}</span>
                         <input
                           type="number"
                           inputMode="decimal"
                           min="0"
                           step="any"
-                          className={`${control} tnum mt-auto`}
+                          className={`${control} tnum mt-1`}
                           value={raw[f.key]}
                           onChange={(e) => setRaw((r) => ({ ...r, [f.key]: e.target.value }))}
                           aria-describedby={f.hint ? `${f.key}-hint` : undefined}
                         />
                         {f.hint && (
-                          <span id={`${f.key}-hint`} className="mt-1 text-xs text-ink-muted">{f.hint}</span>
+                          <span id={`${f.key}-hint`} className="mt-1 text-note text-ink-muted">{f.hint}</span>
                         )}
                       </label>
                     );
@@ -211,18 +215,18 @@ export default function PricingCalculator() {
           </div>
         </form>
 
-        <aside aria-label="Your price" className="lg:sticky lg:top-28 lg:self-start" id="your-price">
-          <div className="rounded-card bg-forest-deep p-6 text-cream md:p-8">
+        <aside aria-label="Your price" className="scroll-mt-28 lg:sticky lg:top-40 lg:self-start" id="your-price">
+          <div className="rounded-[32px] bg-forest p-6 text-paper md:p-8 lg:rounded-[40px]">
             {result ? (
               <>
-                <p className="text-sm text-cream/80">Print this MRP (including all taxes)</p>
-                <p className="tnum mt-1 font-heading text-5xl font-extrabold text-yellow" aria-live="polite">
+                <p className="text-copy text-paper">Print this MRP (including all taxes)</p>
+                <p className="tnum mt-1 font-display text-[4rem] leading-none text-market-haldi" aria-live="polite">
                   {inr(result.mrp)}
                 </p>
-                <p className="tnum mt-1 text-sm text-cream/80">
+                <p className="tnum mt-1 text-copy text-paper">
                   ₹{result.unitSalePrice.toFixed(2)} per {product.packUnit}
                 </p>
-                <dl className="tnum mt-6 space-y-2.5 text-sm">
+                <dl className="tnum mt-6 space-y-3 text-copy">
                   {[
                     ['Lowest MRP before you lose money', inr(Math.ceil(result.breakEvenMrp))],
                     ['Your full cost per pack', inr(result.costPerPack + result.perPackSelling)],
@@ -235,22 +239,22 @@ export default function PricingCalculator() {
                     ],
                   ].map(([k, v]) => (
                     <div key={k} className="flex items-baseline justify-between gap-4">
-                      <dt className="text-cream/80">{k}</dt>
+                      <dt>{k}</dt>
                       <dd className="font-semibold">{v}</dd>
                     </div>
                   ))}
                 </dl>
               </>
             ) : (
-              <p role="alert" className="text-base leading-relaxed">
+              <p role="alert" className="text-copy">
                 No price can work with these numbers. Profit, marketing, returns and fees together take 100% or
                 more of each sale. Lower one of them.
               </p>
             )}
           </div>
 
-          <div className="mt-4 rounded-card border border-line bg-paper p-6">
-            <label className="block text-sm font-semibold text-ink">
+          <div className="mt-4 rounded-card bg-market-wheat p-6">
+            <label className="block text-note font-semibold text-ink">
               Test a price, yours or a rival&apos;s
               <input
                 type="number"
@@ -263,7 +267,7 @@ export default function PricingCalculator() {
                 onChange={(e) => setTestMrp(e.target.value)}
               />
             </label>
-            <p className="tnum mt-3 text-sm text-ink-muted" aria-live="polite">
+            <p className="tnum mt-3 text-note text-ink-muted" aria-live="polite">
               {!tested
                 ? 'See the profit or loss on each pack at that MRP.'
                 : `${tested.profitPerPack >= 0 ? 'Profit' : 'Loss'} of ${inr(Math.abs(tested.profitPerPack))} a pack (${tested.marginPct.toFixed(1)}% of your sales).`}
@@ -273,21 +277,21 @@ export default function PricingCalculator() {
       </div>
 
       {result && (
-        <div className="mt-14 grid gap-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+        <div className="mt-16 grid gap-12 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
           <section aria-labelledby="split">
-            <h2 id="split" className="t-subtitle text-forest">Where the buyer&apos;s {inr(result.sellingPrice)} goes</h2>
-            <ul className="tnum mt-5 space-y-2.5 text-sm">
+            <h2 id="split" className="text-title">Where the buyer&apos;s money goes</h2>
+            <ul className="tnum mt-6 space-y-3 text-copy">
               {result.lines
                 .filter((l) => Math.abs(l.value) >= 0.05)
                 .map((l) => (
                   <li key={l.label}>
                     <div className="flex justify-between gap-4">
-                      <span className={l.label === 'Your profit' ? 'font-semibold text-ink' : 'text-ink-muted'}>{l.label}</span>
+                      <span className={l.label === 'Your profit' ? 'font-semibold text-ink' : 'text-ink'}>{l.label}</span>
                       <span className="font-semibold text-ink">{inr(l.value)}</span>
                     </div>
-                    <div className="mt-1 h-1.5 rounded-full bg-surface" aria-hidden>
+                    <div className="mt-1 h-2 rounded-full bg-white" aria-hidden>
                       <div
-                        className={`h-full rounded-full ${l.label === 'Your profit' ? 'bg-yellow' : 'bg-forest/60'}`}
+                        className={`h-full rounded-full ${l.label === 'Your profit' ? 'bg-market-haldi' : 'bg-forest'}`}
                         style={{ width: `${(Math.max(l.value, 0) / biggest) * 100}%` }}
                       />
                     </div>
@@ -297,26 +301,26 @@ export default function PricingCalculator() {
           </section>
 
           <section aria-labelledby="volume">
-            <h2 id="volume" className="t-subtitle text-forest">The same product at other volumes</h2>
-            <table className="tnum mt-5 w-full text-sm">
+            <h2 id="volume" className="text-title">The same product at other volumes</h2>
+            <table className="tnum mt-6 w-full text-copy">
               <thead>
-                <tr className="border-b border-line text-left text-ink-muted">
-                  <th scope="col" className="py-2 font-medium">Packs a month</th>
-                  <th scope="col" className="py-2 text-right font-medium">MRP needed</th>
+                <tr className="text-left text-ink">
+                  <th scope="col" className="py-2 font-semibold">Packs a month</th>
+                  <th scope="col" className="py-2 text-right font-semibold">MRP needed</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-line">
                 {[500, 1000, 5000, 10000, 50000].map((units) => (
                   <tr key={units}>
-                    <td className="py-2.5 text-ink">{units.toLocaleString('en-IN')}</td>
-                    <td className="py-2.5 text-right font-semibold text-ink">
+                    <td className="py-3 text-ink">{units.toLocaleString('en-IN')}</td>
+                    <td className="py-3 text-right font-semibold text-ink">
                       {inr(price({ ...input, unitsPerMonth: units })!.mrp)}
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
-            <p className="mt-3 text-sm text-ink-muted">
+            <p className="mt-3 text-note text-ink-muted">
               This keeps wages, rent and machines the same at every volume. Very large volumes need more of all
               three.
             </p>
@@ -327,10 +331,10 @@ export default function PricingCalculator() {
       {result && (
         <a
           href="#your-price"
-          className="tnum sticky bottom-3 z-10 mt-8 flex min-h-12 items-center justify-between rounded-full bg-forest-deep px-5 text-sm text-cream shadow-lg lg:hidden"
+          className="tnum sticky bottom-3 z-10 mt-8 flex min-h-12 items-center justify-between rounded-full bg-forest px-6 text-copy text-paper shadow-lg lg:hidden"
         >
           <span>MRP for your numbers</span>
-          <span className="font-heading text-xl font-extrabold text-yellow">{inr(result.mrp)}</span>
+          <span className="font-display text-title text-market-haldi">{inr(result.mrp)}</span>
         </a>
       )}
     </div>

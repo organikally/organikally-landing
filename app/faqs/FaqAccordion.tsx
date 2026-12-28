@@ -1,80 +1,77 @@
 'use client';
 
 import { useState, type ReactNode } from 'react';
-import { Plus } from 'lucide-react';
+import { Search } from 'lucide-react';
+import { Questions } from '@/components/read/Prose';
+import { FIELD } from '@/components/store/ui/styles';
 
-export type FaqItem = { q: string; a: ReactNode };
-export type FaqGroup = { title: string; items: FaqItem[] };
+export type FaqItem = { q: string; a: ReactNode; /** The answer in plain words, for the search. */ text: string };
+export type FaqGroup = { id: string; title: string; items: FaqItem[] };
 
-// On-brand accordion, modelled on the homepage FAQ (src/components/sections/Faq.tsx):
-// one open at a time is not enforced, aria-expanded / aria-controls wired, motion
-// gated by the global reduced-motion rule. Content is grouped, with a stable global
-// index per item so keys and panel ids stay unique across groups.
+/** Every question, grouped, with a box that narrows them as you type. */
 export default function FaqAccordion({ groups }: { groups: FaqGroup[] }) {
-  const [open, setOpen] = useState<Set<number>>(new Set([0]));
-
-  const toggle = (i: number) =>
-    setOpen((prev) => {
-      const next = new Set(prev);
-      if (next.has(i)) next.delete(i);
-      else next.add(i);
-      return next;
-    });
-
-  let index = -1;
+  const [find, setFind] = useState('');
+  const words = find.toLowerCase().split(/\s+/).filter(Boolean);
+  const shown = groups
+    .map((g) => ({
+      ...g,
+      items: g.items.filter((i) => {
+        const all = `${i.q} ${i.text}`.toLowerCase();
+        return words.every((w) => all.includes(w));
+      }),
+    }))
+    .filter((g) => g.items.length > 0);
 
   return (
-    <div className="space-y-14">
-      {groups.map((group) => (
-        <div key={group.title}>
-          <h2 className="font-heading text-xl font-extrabold uppercase tracking-[-0.01em] text-forest">
-            {group.title}
-          </h2>
-          <dl className="mt-6 border-t border-forest/15">
-            {group.items.map((item) => {
-              index += 1;
-              const i = index;
-              const isOpen = open.has(i);
-              return (
-                <div key={i} className="border-b border-forest/15">
-                  <dt>
-                    <button
-                      type="button"
-                      onClick={() => toggle(i)}
-                      aria-expanded={isOpen}
-                      aria-controls={`faq-panel-${i}`}
-                      className="group/faq flex w-full items-center justify-between gap-4 py-5 text-left"
-                    >
-                      <span className="text-lg font-semibold text-forest transition-colors duration-300 group-hover/faq:text-forest-deep md:text-xl">
-                        {item.q}
-                      </span>
-                      <span
-                        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-all duration-500 ease-brand ${
-                          isOpen
-                            ? 'rotate-45 bg-forest text-cream'
-                            : 'bg-yellow/25 text-yellow-ink group-hover/faq:bg-yellow/40'
-                        }`}
-                      >
-                        <Plus className="h-4 w-4" aria-hidden="true" />
-                      </span>
-                    </button>
-                  </dt>
-                  <dd
-                    id={`faq-panel-${i}`}
-                    className={`grid overflow-hidden text-ink-muted transition-all duration-300 ease-brand ${
-                      isOpen ? 'grid-rows-[1fr] pb-6 opacity-100' : 'grid-rows-[0fr] opacity-0'
-                    }`}
-                  >
-                    <div className="min-h-0">
-                      <p className="max-w-measure leading-relaxed">{item.a}</p>
-                    </div>
-                  </dd>
-                </div>
-              );
-            })}
-          </dl>
+    <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[280px_minmax(0,1fr)] lg:gap-16">
+      <div className="min-w-0 lg:sticky lg:top-40">
+        <label htmlFor="find" className="sr-only">
+          Find a question
+        </label>
+        <div className="relative">
+          <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-forest" aria-hidden="true" />
+          <input
+            id="find"
+            type="search"
+            value={find}
+            onChange={(e) => setFind(e.target.value)}
+            placeholder="Find a question"
+            className={`${FIELD} pl-12`}
+          />
         </div>
-      ))}
+        <nav aria-label="Question groups" className="no-scrollbar -mx-5 mt-4 overflow-x-auto px-5 lg:mx-0 lg:px-0">
+          <ul className="flex gap-2 lg:flex-col lg:gap-1">
+            {groups.map((g) => (
+              <li key={g.id} className="shrink-0">
+                <a
+                  href={`#${g.id}`}
+                  onClick={() => setFind('')}
+                  className="flex min-h-12 items-center whitespace-nowrap rounded-full bg-white px-5 text-copy font-semibold text-ink transition-colors hover:bg-market-haldi lg:bg-transparent lg:hover:bg-market-pista"
+                >
+                  {g.title}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </div>
+
+      <div className="min-w-0 space-y-12">
+        <p className="sr-only" aria-live="polite">
+          {words.length > 0 ? `${shown.reduce((n, g) => n + g.items.length, 0)} questions found` : ''}
+        </p>
+        {shown.map((g) => (
+          <section key={g.id} id={g.id} className="scroll-mt-40">
+            <h2 className="mb-6 text-title md:text-[2rem] md:!leading-10">{g.title}</h2>
+            <Questions items={g.items} label={g.title} />
+          </section>
+        ))}
+        {shown.length === 0 && (
+          <p className="rounded-card bg-market-wheat p-6 text-copy text-ink">
+            Nothing here has those words. Try one word, or write to us from the bottom of this page.
+          </p>
+        )}
+      </div>
     </div>
   );
 }
