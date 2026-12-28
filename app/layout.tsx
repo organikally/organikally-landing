@@ -52,6 +52,8 @@ export const metadata: Metadata = {
   description:
     'Cold-pressed organic yellow mustard oil (शुद्ध सरसों तेल), pulses and khand, made from organically grown seed, nothing refined out. Pure · Natural · Trusted.',
   applicationName: 'Organikaly',
+  // Lets Google show the large cover photo beside a result.
+  robots: { index: true, follow: true, googleBot: { index: true, follow: true, 'max-image-preview': 'large' } },
   keywords: [
     'cold-pressed mustard oil',
     'organic mustard oil',
@@ -76,7 +78,6 @@ export const metadata: Metadata = {
     description: 'Made from organically grown seed, cold-pressed the slow way.',
     images: ['/hero/poster.jpg'],
   },
-  robots: { index: true, follow: true },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

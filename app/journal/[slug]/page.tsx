@@ -29,13 +29,13 @@ export async function generateMetadata({
   const post = getPost(slug);
   if (!post) return {};
   return {
-    title: post.title,
-    description: post.excerpt,
+    title: post.seoTitle ?? post.title,
+    description: post.seoDescription ?? post.excerpt,
     alternates: { canonical: `/journal/${post.slug}/` },
     openGraph: {
       type: 'article',
-      title: post.title,
-      description: post.excerpt,
+      title: post.seoTitle ?? post.title,
+      description: post.seoDescription ?? post.excerpt,
       publishedTime: post.date,
       images: [{ url: `/media/${post.cover}.jpg`, width: 1300, height: 866, alt: post.coverAlt }],
     },

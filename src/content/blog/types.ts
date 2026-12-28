@@ -8,6 +8,7 @@ export type Block =
   | { type: 'h3'; text: string }
   | { type: 'ul'; items: string[] }
   | { type: 'quote'; text: string }
+  | { type: 'table'; caption?: string; head: string[]; rows: string[][] }
   /** People-Also-Ask block: visible Q&A, also emits a per-post FAQPage. */
   | { type: 'faq'; items: FaqItem[] }
   /** Internal-link module (cluster → pillar → product), rendered as a card. */
@@ -20,6 +21,9 @@ export type Post = {
   slug: string;
   title: string;
   excerpt: string;
+  /** Search result title and description, when they should differ from the on-page ones. */
+  seoTitle?: string;
+  seoDescription?: string;
   date: string; // ISO (YYYY-MM-DD)
   /** ISO (YYYY-MM-DD). When set, drives schema `dateModified` (freshness signal). */
   updated?: string;

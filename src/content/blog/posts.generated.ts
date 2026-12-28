@@ -7,8 +7,10 @@ export const generatedPosts: Post[] = [
   "slug": "mustard-oil-price-india",
   "title": "Mustard Oil Price in India: What Really Moves It",
   "excerpt": "There's no single mustard oil price in India: it moves with the sarson crop, pack size, extraction and GST. Here's what drives the rate and how to compare.",
+  "seoTitle": "Why Mustard Oil Price Is High in India (December 2026)",
+  "seoDescription": "What pushed mustard oil up, what changed in December 2026, and how to compare a 1 litre bottle, 5 litre jar and 15 kg tin so you do not overpay.",
   "date": "2026-07-18",
-  "updated": "2026-07-18",
+  "updated": "2026-12-28",
   "readingMinutes": 6,
   "author": "The Organikaly Kitchen",
   "tags": [
@@ -24,6 +26,26 @@ export const generatedPosts: Post[] = [
     {
       "type": "p",
       "text": "There is no single \"mustard oil price in India\" — and any listing that quotes one flat number is quietly hiding the details that actually decide what you pay. The price moves with three things: what's in the bottle, how much is in it, and what the mandi is doing that week. A traditional kachi ghani (cold-pressed) or certified-organic oil costs more than a refined, expeller or \"double-filtered\" one, because slow cold-pressing yields less oil per kilo of sarson. A 15-litre tin works out far cheaper per litre than a 1-litre bottle. And the underlying rate rises and falls with the rabi mustard crop, edible-oil import duties and festival demand. Edible mustard oil sits in India's 5% GST slab, so tax is a small slice and already built into the MRP. The cheapest loose oil is always tempting, but buying on price alone is how you end up with the wrong oil in your kadhai. Below is what really moves the number — and how to compare like for like."
+    },
+    {
+      "type": "h2",
+      "text": "What is happening to the price now (28 December 2026)"
+    },
+    {
+      "type": "p",
+      "text": "Mustard oil is still costly, but the market has started to soften. A trade report put the wholesale rate near ₹190 a kg on 2 December, close to a record for the month. By 22 December, mustard seed in Jaipur was easing because oil mills were buying less."
+    },
+    {
+      "type": "ul",
+      "items": [
+        "Why it is high: old mustard stocks are limited, and prices ran up strongly earlier in the season.",
+        "What is pulling it down: mills are buying slowly, and imported palm and soybean oils cost much less.",
+        "What to watch: more mustard has been sown this season, and the new crop is harvested around February and March. A good crop usually eases prices."
+      ]
+    },
+    {
+      "type": "p",
+      "text": "Shop prices move more slowly than wholesale ones, so a softer mandi rate can take time to show on the bottle."
     },
     {
       "type": "h2",
@@ -77,6 +99,42 @@ export const generatedPosts: Post[] = [
         "A \"15 kg\" tin is about 16.5 litres; a \"15-litre\" tin is about 13.6 kg — the two labels are not the same quantity.",
         "Bigger packs — a 5-litre jar or a 15-litre or 15-kg tin — almost always cost less per litre than a 1-litre bottle or a small 500 ml or 200 ml bottle.",
         "Read the unit price (per litre or per 100 ml), not just the sticker price, when you compare brands or offers."
+      ]
+    },
+    {
+      "type": "table",
+      "caption": "Compare packs fairly",
+      "head": [
+        "Pack",
+        "What it holds",
+        "How to compare"
+      ],
+      "rows": [
+        [
+          "1 litre bottle",
+          "about 0.91 kg",
+          "Divide the price by 0.91 for the price per kg"
+        ],
+        [
+          "1 kg pack",
+          "about 1.1 litres",
+          "Divide the price by 1.1 for the price per litre"
+        ],
+        [
+          "5 litre jar",
+          "about 4.55 kg",
+          "Divide the price by 5 for the price per litre"
+        ],
+        [
+          "15 kg tin",
+          "about 16.5 litres",
+          "Divide the price by 16.5 for the price per litre"
+        ],
+        [
+          "15 litre tin",
+          "about 13.6 kg",
+          "Divide the price by 15 for the price per litre"
+        ]
       ]
     },
     {
@@ -182,6 +240,14 @@ export const generatedPosts: Post[] = [
   ],
   "sources": [
     {
+      "label": "CMB News, 23 December 2026: mustard seed prices ease in Jaipur",
+      "url": "https://commodity-board.com/mustard-prices-ease-in-india-as-mill-buying-slows"
+    },
+    {
+      "label": "CMB News, 3 December 2026: mustard oil wholesale price and demand",
+      "url": "https://commodity-board.com/india-s-mustard-oil-under-pressure-despite-high-spot-prices"
+    },
+    {
       "label": "FSSAI — India's food safety regulator (mustard oil purity and no-blending rule)",
       "url": "https://www.fssai.gov.in/"
     },
@@ -203,8 +269,10 @@ export const generatedPosts: Post[] = [
   "slug": "best-mustard-oil-how-to-choose",
   "title": "Best Mustard Oil in India: How to Choose",
   "excerpt": "The best mustard oil in India is cold-pressed (kachi ghani), single-source and honestly packaged. Here's how to judge one and where to buy it.",
+  "seoTitle": "Best Mustard Oil in India: 5 Label Checks Before Buying",
+  "seoDescription": "Skip the brand rankings. Five things to check on the label, which type of oil suits cooking, achaar, frying or a diya, and the warning signs of a poor bottle.",
   "date": "2026-07-18",
-  "updated": "2026-07-18",
+  "updated": "2026-12-28",
   "readingMinutes": 6,
   "author": "The Organikaly Kitchen",
   "tags": [
@@ -237,6 +305,46 @@ export const generatedPosts: Post[] = [
         "An FSSAI licence number printed on the pack (packaged edible oils in India must carry it)",
         "Traceable sourcing — a named region, farm or supply chain, not a mystery origin",
         "Dark glass or a sealed tin, with a clear packing and best-before date"
+      ]
+    },
+    {
+      "type": "h2",
+      "text": "Which type should you buy for your use?"
+    },
+    {
+      "type": "table",
+      "caption": "Match the bottle to the job",
+      "head": [
+        "You want it for",
+        "Look for",
+        "Pack size"
+      ],
+      "rows": [
+        [
+          "Daily sabzi and tadka",
+          "Kachi ghani, sealed, recent packing date",
+          "What you finish in 2 to 3 months"
+        ],
+        [
+          "Achaar",
+          "Kachi ghani with a strong, sharp smell",
+          "Enough to keep the pieces covered in oil"
+        ],
+        [
+          "Deep frying",
+          "Any pure mustard oil you like the taste of",
+          "Larger pack, lower cost per litre"
+        ],
+        [
+          "Hair or massage",
+          "Pure, unrefined oil; patch test first",
+          "Small bottle"
+        ],
+        [
+          "Diya",
+          "Pure mustard oil; it need not be your costliest one",
+          "Small bottle or pouch"
+        ]
       ]
     },
     {
@@ -383,8 +491,10 @@ export const generatedPosts: Post[] = [
   "slug": "mustard-oil-vs-other-oils",
   "title": "Mustard oil vs refined oil (and every other cooking oil)",
   "excerpt": "Mustard oil vs refined oil, sunflower, olive, sesame, canola, ghee and more: how they compare on flavour, smoke point, fat and the erucic-acid caveat.",
+  "seoTitle": "Mustard Oil vs Refined Oil: Which to Use for What",
+  "seoDescription": "See mustard and refined oil side by side, then pick the right one for tadka, frying, achaar or baking. Also covers sunflower, olive, sesame, rice bran and ghee.",
   "date": "2026-07-18",
-  "updated": "2026-07-18",
+  "updated": "2026-12-28",
   "readingMinutes": 6,
   "author": "The Organikaly Kitchen",
   "tags": [
@@ -417,6 +527,47 @@ export const generatedPosts: Post[] = [
         "Smoke point: mustard oil is high (about 250 degrees Celsius), suiting high-heat Indian cooking; most refined oils sit a little lower.",
         "Fat profile: mustard oil is high in MUFA with some omega-3 ALA and omega-6; refined oils vary by seed (sunflower leans heavily to omega-6).",
         "The caveat: traditional mustard oil is naturally high in erucic acid; refined oils are not."
+      ]
+    },
+    {
+      "type": "table",
+      "caption": "Mustard oil and refined oil side by side",
+      "head": [
+        "Point",
+        "Kachi ghani mustard oil",
+        "Refined oil"
+      ],
+      "rows": [
+        [
+          "How it is made",
+          "Pressed without added heat or solvent",
+          "Extracted, then bleached and deodorised"
+        ],
+        [
+          "Smell and taste",
+          "Sharp and strong",
+          "Neutral"
+        ],
+        [
+          "Best for",
+          "Tadka, achaar, fish, robust sabzi, frying",
+          "Baking, mild dishes, neutral frying"
+        ],
+        [
+          "Main fat",
+          "Mostly monounsaturated, with some omega-3",
+          "Depends on the seed"
+        ],
+        [
+          "Erucic acid",
+          "Naturally high in traditional varieties",
+          "Little, in most common oils"
+        ],
+        [
+          "Not the right pick when",
+          "You do not want its flavour to show",
+          "You want the sarson taste"
+        ]
       ]
     },
     {
@@ -754,8 +905,10 @@ export const generatedPosts: Post[] = [
   "slug": "is-mustard-oil-banned-in-the-us",
   "title": "Is Mustard Oil Banned in the US? Erucic Acid Explained",
   "excerpt": "Mustard oil isn't banned in India — it's an FSSAI-regulated staple. The US limits it to 'external use only' over its natural erucic acid content.",
+  "seoTitle": "Is Mustard Oil Banned in the US? Why India Allows It",
+  "seoDescription": "What the \"external use only\" label really means, why the US and India treat the same bottle differently, and where Europe stands on erucic acid.",
   "date": "2026-07-18",
-  "updated": "2026-07-18",
+  "updated": "2026-12-28",
   "readingMinutes": 6,
   "author": "The Organikaly Kitchen",
   "tags": [
@@ -947,8 +1100,10 @@ export const generatedPosts: Post[] = [
   "slug": "mustard-oil-nutrition",
   "title": "Mustard Oil Nutrition: Calories, Fats & What's Inside",
   "excerpt": "Mustard oil is nearly all fat: about 884 kcal per 100g, high in MUFA, with omega-3 ALA and omega-6 linoleic acid, low saturated fat and no cholesterol.",
+  "seoTitle": "Mustard Oil Calories Chart: 1 tsp, 1 tbsp, 5 g, 100 g",
+  "seoDescription": "Find the calories in the exact amount you use, from 1 teaspoon to 1 kg, in one chart. Then see how mustard oil compares with ghee, and what kind of fat it has.",
   "date": "2026-07-18",
-  "updated": "2026-07-18",
+  "updated": "2026-12-28",
   "readingMinutes": 6,
   "author": "The Organikaly Kitchen",
   "tags": [
@@ -985,6 +1140,66 @@ export const generatedPosts: Post[] = [
     {
       "type": "p",
       "text": "Wondering how mustard oil compares with ghee on calories? They are almost twins. Both are close to pure fat, so both land near 880-900 kcal per 100 g and about 120 kcal a tablespoon. The real difference is the type of fat, not the count: mustard oil is mostly unsaturated and has no cholesterol, while ghee is mostly saturated fat and, being an animal fat, does contain cholesterol. Neither is a low-calorie ingredient, so portion still matters."
+    },
+    {
+      "type": "table",
+      "caption": "Calories in mustard oil, by amount",
+      "head": [
+        "Amount",
+        "Weight",
+        "Calories"
+      ],
+      "rows": [
+        [
+          "1 teaspoon",
+          "4.5 g",
+          "about 40 kcal"
+        ],
+        [
+          "5 g",
+          "5 g",
+          "about 44 kcal"
+        ],
+        [
+          "10 g",
+          "10 g",
+          "about 88 kcal"
+        ],
+        [
+          "1 tablespoon",
+          "14 g",
+          "about 124 kcal"
+        ],
+        [
+          "20 g",
+          "20 g",
+          "about 177 kcal"
+        ],
+        [
+          "2 tablespoons",
+          "28 g",
+          "about 248 kcal"
+        ],
+        [
+          "100 g",
+          "100 g",
+          "884 kcal"
+        ],
+        [
+          "1 litre",
+          "about 910 g",
+          "about 8,040 kcal"
+        ],
+        [
+          "1 kg",
+          "1,000 g",
+          "8,840 kcal"
+        ]
+      ]
+    },
+    {
+      "type": "p",
+      "text": "Worked out from 884 kcal per 100 g. Household spoons vary, so weigh the oil if you are counting closely."
     },
     {
       "type": "h2",
@@ -1326,8 +1541,10 @@ export const generatedPosts: Post[] = [
   "slug": "how-to-use-mustard-oil-in-cooking",
   "title": "How to Use Mustard Oil in Cooking: A Simple Guide",
   "excerpt": "Yes, you can cook with mustard oil. Here's how Indian kitchens heat it, when to use it, whether to smoke it first, and how to pick a good kachi ghani.",
+  "seoTitle": "How to Cook with Mustard Oil Without the Raw Smell",
+  "seoDescription": "How long to heat mustard oil, the signs that it is ready, and when to lower the flame. With tips for tadka, deep frying, fish and everyday sabzi.",
   "date": "2026-07-18",
-  "updated": "2026-07-18",
+  "updated": "2026-12-28",
   "readingMinutes": 5,
   "author": "The Organikaly Kitchen",
   "tags": [
@@ -1520,8 +1737,10 @@ export const generatedPosts: Post[] = [
   "slug": "mustard-oil-for-hair",
   "title": "Mustard Oil for Hair: Benefits and How to Use It",
   "excerpt": "Yes, mustard oil conditions and protects hair. Here's how to apply it, honest answers on hair fall and growth, plus aloe, lemon, curd and coconut masks.",
+  "seoTitle": "Mustard Oil for Hair: How to Apply It and How Long",
+  "seoDescription": "Warm it, massage, wait, wash: how much mustard oil to use for your hair length, how long to leave it on, and honest answers on hair fall, growth and dandruff.",
   "date": "2026-07-18",
-  "updated": "2026-07-18",
+  "updated": "2026-12-28",
   "readingMinutes": 7,
   "author": "The Organikaly Kitchen",
   "tags": [
@@ -2040,8 +2259,10 @@ export const generatedPosts: Post[] = [
   "slug": "mustard-oil-for-skin",
   "title": "Mustard Oil for Skin and Face: Benefits and How to Use",
   "excerpt": "Mustard oil for skin: a plain-spoken guide to the real benefits, using it on your face, the navel myth, turmeric mixes, and why it isn't a sunscreen.",
+  "seoTitle": "Mustard Oil on Face and Skin: How to Use It Safely",
+  "seoDescription": "Does it darken skin? Can you leave it on your face overnight? See how to patch test, how much to use, and which skin types should leave mustard oil alone.",
   "date": "2026-07-18",
-  "updated": "2026-07-18",
+  "updated": "2026-12-28",
   "readingMinutes": 6,
   "author": "The Organikaly Kitchen",
   "tags": [
@@ -2421,8 +2642,10 @@ export const generatedPosts: Post[] = [
   "slug": "mustard-oil-in-pooja",
   "title": "Mustard Oil for Pooja: Diyas, Shani Dev & Hanuman",
   "excerpt": "Pure kachi ghani mustard oil is used for pooja diyas and offered to Shani Dev and Hanuman on Saturdays. Buying, donating and Navratri fast customs.",
+  "seoTitle": "Mustard Oil for Pooja: Which Oil for Which God and Day",
+  "seoDescription": "Which oil to light for Shani Dev, Hanuman and daily pooja, in one chart by day. Plus how to light a mustard oil diya and what to know about buying on Saturday.",
   "date": "2026-07-18",
-  "updated": "2026-07-18",
+  "updated": "2026-12-28",
   "readingMinutes": 6,
   "author": "The Organikaly Kitchen",
   "tags": [
@@ -2438,6 +2661,44 @@ export const generatedPosts: Post[] = [
     {
       "type": "p",
       "text": "Yes — pure kachi ghani mustard oil (sarson ka tel) is widely used for pooja, above all as the fuel for a diya. Across much of North India it is the classic oil for a Saturday lamp offered to Shani Dev, and it is lit for Lord Hanuman on Tuesdays and Saturdays, so many families keep a small bottle aside just for the mandir. Tradition holds that a mustard-oil diya pleases Shani and clears heavy, negative energy from a home; more practically, the oil burns with a steady, bright flame and is stocked in every Indian kitchen, which is how it became the everyday lamp oil. The finer customs — which day to buy it, whether to donate it on Shanivar, and whether to cook with it during a vrat — vary by region, community and family. None is a fixed rule that binds everyone, so the surest guide is what your own elders keep."
+    },
+    {
+      "type": "h2",
+      "text": "Which oil to use, by deity and day"
+    },
+    {
+      "type": "table",
+      "caption": "Lamp and offering oils by custom",
+      "head": [
+        "Pooja",
+        "Usual day",
+        "Lamp oil",
+        "Good to know"
+      ],
+      "rows": [
+        [
+          "Shani Dev",
+          "Saturday",
+          "Mustard or sesame (til) oil",
+          "Mustard is more common in the North, sesame in many other regions"
+        ],
+        [
+          "Hanuman",
+          "Tuesday and Saturday",
+          "Mustard or sesame oil",
+          "Jasmine (chameli) oil with sindoor is for the idol, not the lamp"
+        ],
+        [
+          "Daily home pooja",
+          "Any day",
+          "Ghee, sesame or mustard oil",
+          "Follow your family custom"
+        ]
+      ]
+    },
+    {
+      "type": "p",
+      "text": "These are customs, and they differ by region and family. If your household or temple does it another way, follow that."
     },
     {
       "type": "h2",
@@ -2614,8 +2875,10 @@ export const generatedPosts: Post[] = [
   "slug": "how-to-store-mustard-oil",
   "title": "How to Store Mustard Oil and How Long It Lasts",
   "excerpt": "Store mustard oil in a cool, dark, airtight cupboard away from heat and light. Learn how long it keeps and how to tell if it has gone rancid.",
+  "seoTitle": "Does Mustard Oil Expire? Shelf Life and Spoilage Signs",
+  "seoDescription": "How long mustard oil keeps once opened, whether you can use it after the date on the pack, and the smell, taste and texture that tell you to throw it away.",
   "date": "2026-07-18",
-  "updated": "2026-07-18",
+  "updated": "2026-12-28",
   "readingMinutes": 5,
   "author": "The Organikaly Kitchen",
   "tags": [
@@ -2997,8 +3260,10 @@ export const generatedPosts: Post[] = [
   "slug": "mustard-oil-names-across-india",
   "title": "Mustard Oil in Hindi: Sarson Ka Tel & Names Across India",
   "excerpt": "Mustard oil in Hindi is sarson ka tel. Here are its names in Bengali, Tamil, Telugu, Kannada, Gujarati and more, plus what the oil actually is.",
+  "seoTitle": "Mustard Oil in Hindi and 11 More Indian Languages",
+  "seoDescription": "Sarson ka tel, kadugu ennai, shorishar tel: see mustard oil in 12 Indian languages, each in its own script with the pronunciation, so you can ask for it in any shop.",
   "date": "2026-07-18",
-  "updated": "2026-07-18",
+  "updated": "2026-12-28",
   "readingMinutes": 5,
   "author": "The Organikaly Kitchen",
   "tags": [
