@@ -7,6 +7,7 @@ import { pagePath, releasedPages } from '@/lib/library';
 import { coverMedia, pageFigures } from '@/lib/library/media';
 import { releaseDate } from '@/lib/library/release';
 import { topics } from '@/lib/library/topics';
+import { sitemapVideos } from '@/lib/videos';
 import { made, madeHref } from '@/lib/story/made';
 
 // ISR with a 1h floor; the fetches below are tagged (`store-products`, `recipes`)
@@ -45,6 +46,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     lastModified: p.date,
     changeFrequency: 'yearly',
     priority: 0.6,
+    ...sitemapVideos(`/journal/${p.slug}/`),
   }));
 
   // Every published product + recipe, slug-based with the trailing slash
@@ -88,6 +90,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       images: [coverMedia(e.slug), ...pageFigures(e.slug).all].flatMap((f) =>
         f ? [f.src.startsWith('http') ? f.src : `${SITE_URL}${f.src}`] : [],
       ),
+      ...sitemapVideos(pagePath(e)),
     })),
   ];
 
