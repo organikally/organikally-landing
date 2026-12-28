@@ -10,7 +10,7 @@ import { entityLine, supportEmail } from '@/lib/legal';
 import { storeBreadcrumbSchema } from '@/lib/schema';
 import { departments } from '@/lib/site';
 import { categoryHref } from '@/lib/store/categories';
-import { getLegal } from '@/lib/store/api';
+import { getCategories, getLegal } from '@/lib/store/api';
 
 export const revalidate = 3600;
 
@@ -30,7 +30,9 @@ const SHELF: readonly ShelfItem[] = [
 ];
 
 export default async function AboutPage() {
-  const legal = await getLegal();
+  const [legal, live] = await Promise.all([getLegal(), getCategories()]);
+  // Only shelves with something on them, unless the shop could not be reached.
+  const range = departments.filter((d) => live.length === 0 || live.some((c) => c.key === d.key));
   const entity = entityLine(legal);
   const email = supportEmail(legal);
 
@@ -85,8 +87,8 @@ export default async function AboutPage() {
           <SeeAll href="/store/" label="Shop everything" />
         </div>
         <ul className="mt-8 grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-6">
-          {departments.map((d, i) => (
-            <li key={d.key} className={i === 0 ? 'col-span-2' : ''}>
+          {range.map((d, i) => (
+            <li key={d.key} className={i === 0 && range.length % 2 === 1 ? 'col-span-2' : ''}>
               <Link
                 href={categoryHref(d.key)}
                 className={`group flex h-full flex-col items-center justify-between rounded-card p-4 text-center md:p-6 ${lookOf(d.key).panel}`}
