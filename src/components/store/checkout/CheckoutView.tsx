@@ -259,7 +259,8 @@ export default function CheckoutView({ policy }: { policy: PolicyNumbers }) {
   const fixSaved = () => {
     if (!selectedAddress) return;
     const { id: _id, is_default: _default, label: _label, ...rest } = selectedAddress;
-    setForm({ ...rest, line2: rest.line2 ?? '' });
+    const copy = { ...rest, line2: rest.line2 ?? '' };
+    setForm(place ? fillFromPincode(copy, place) : copy);
     setSelectedId('');
     setTried(true);
   };
@@ -979,7 +980,7 @@ export default function CheckoutView({ policy }: { policy: PolicyNumbers }) {
               Refund policy
             </a>
           </p>
-          <VerifyEmailNotice />
+          <VerifyEmailNotice forOrder />
         </div>
       </div>
     </div>

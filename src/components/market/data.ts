@@ -99,21 +99,37 @@ export const meals = [
     key: 'dal',
     label: 'Dal chawal',
     image: '/media/home2/meal-dal.webp',
-    slugs: ['organic-moong-dal-split-1kg', 'organic-chana-dal-1kg', 'organic-urad-dal-whole-black-1kg', 'masoor-malka-1kg', 'organic-toor-arhar-dal-1kg'],
+    slugs: [
+      'organic-moong-dal-split-1kg',
+      'organic-chana-dal-1kg',
+      'organic-urad-dal-whole-black-1kg',
+      'masoor-malka-1kg',
+      'organic-toor-arhar-dal-1kg',
+    ],
     href: '/store/category/pulses/',
   },
   {
     key: 'rajma',
     label: 'Rajma',
     image: '/media/home2/meal-rajma.webp',
-    slugs: ['organic-rajma-kidney-beans-1kg', 'rajma-chitra-1kg', 'rajma-red-small-jammu-1kg', 'lobiya-1kg', 'kala-chana-whole-1kg'],
+    slugs: [
+      'organic-rajma-kidney-beans-1kg',
+      'rajma-chitra-1kg',
+      'rajma-red-small-jammu-1kg',
+      'lobiya-1kg',
+      'kala-chana-whole-1kg',
+    ],
     href: '/store/category/pulses/',
   },
   {
     key: 'roti',
     label: 'Roti',
     image: '/media/home2/meal-roti.webp',
-    slugs: ['maharashtra-khapli-atta-5kg', 'maharashtra-khapli-atta-2kg', 'organic-jaggery-gur-1kg'],
+    slugs: [
+      'maharashtra-khapli-atta-5kg',
+      'maharashtra-khapli-atta-2kg',
+      'organic-jaggery-gur-1kg',
+    ],
     href: '/store/category/grains-flours/',
   },
   {
@@ -127,7 +143,11 @@ export const meals = [
     key: 'tadka',
     label: 'Tadka',
     image: '/media/home2/meal-tadka.webp',
-    slugs: ['cold-pressed-yellow-mustard-oil-1l', 'cold-pressed-yellow-mustard-oil-5l', 'organic-toor-arhar-dal-1kg'],
+    slugs: [
+      'cold-pressed-yellow-mustard-oil-1l',
+      'cold-pressed-yellow-mustard-oil-5l',
+      'organic-toor-arhar-dal-1kg',
+    ],
     href: '/store/category/oils/',
   },
 ];
@@ -165,7 +185,8 @@ export const photoOf = (slug: string, fallback: string) =>
   photos.has(slug) ? `/media/home2/cards/${slug}.webp` : ours(fallback);
 
 /** Our own product pictures arrive with the live address in front. Read them from this site. */
-export const ours = (src: string) => src.replace(/^https:\/\/(www\.)?organikaly\.com(?=\/media\/)/, '');
+export const ours = (src: string | null | undefined) =>
+  (src ?? '').replace(/^https:\/\/(www\.)?organikaly\.com(?=\/media\/)/, '');
 
 /** The short kitchen names used on cards. The product page keeps the full name. */
 const shortNames: Record<string, string> = {
@@ -232,8 +253,12 @@ const looks: Record<string, Look> = {
   Sweeteners: { art: '/media/home2/cat/cat-sweeteners.webp', panel: 'bg-market-geru' },
   'Ghee & Honey': { art: '/media/home2/cat/cat-ghee-honey.webp', panel: 'bg-market-maida' },
   'Spices & Masala': { art: '/media/home2/cat/cat-spices-masala.webp', panel: 'bg-market-geru' },
-  'Pickles & Preserves': { art: '/media/home2/cat/cat-pickles-preserves.webp', panel: 'bg-market-pista' },
+  'Pickles & Preserves': {
+    art: '/media/home2/cat/cat-pickles-preserves.webp',
+    panel: 'bg-market-pista',
+  },
   Snacks: { art: '/media/home2/cat/cat-snacks.webp', panel: 'bg-market-maida' },
 };
 
-export const lookOf = (key: string): Look => looks[key] ?? { art: '/media/home2/cat/cat-pulses.webp', panel: 'bg-market-wheat' };
+export const lookOf = (key: string): Look =>
+  looks[key] ?? { art: '/media/home2/cat/cat-pulses.webp', panel: 'bg-market-wheat' };
