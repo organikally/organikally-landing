@@ -14,14 +14,24 @@ export type Banner = {
   title: string;
   body: string;
   cta: { label: string; href: string };
+  /**
+   * A silent film that starts and ends on the still picture. Browsers keep media for a year, so a
+   * new cut needs a new file name.
+   */
+  film?: { wide: string; phone: string; phoneStill: string };
 };
 
 export const banners: Banner[] = [
   {
     key: 'range',
-    image: '/media/home2/banner-range.webp',
-    width: 1914,
-    height: 822,
+    image: '/media/home2/film/khet-se-rasoi-wide-v1.webp',
+    width: 1920,
+    height: 768,
+    film: {
+      wide: '/media/home2/film/khet-se-rasoi-wide-v1.mp4',
+      phone: '/media/home2/film/khet-se-rasoi-phone-v1.mp4',
+      phoneStill: '/media/home2/film/khet-se-rasoi-phone-v1.webp',
+    },
     ground: '#E9DCCB',
     alt: 'Khapli atta, toor dal, rajma, masoor malka, desi khand and mustard oil on a carved wooden table',
     title: 'Poori rasoi, ek hi jagah.',

@@ -3,19 +3,29 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { Pause, Play } from 'lucide-react';
+import BannerFilm from './BannerFilm';
 import { banners } from './data';
 
 const EVERY = 6000;
 
-/** The banner stage. It slides by itself until someone touches it or presses pause. */
+/**
+ * The banner stage. It slides by itself until someone touches it or presses pause. A banner with a
+ * film stays until the film ends.
+ */
 export default function Banners() {
   const track = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
+  /** Slides change by themselves. Touching the stage or picking a slide stops this. */
   const [playing, setPlaying] = useState(false);
+  /** Anything may move at all. Only the pause button and reduced motion stop this. */
+  const [moving, setMoving] = useState(false);
   const [resting, setResting] = useState(false);
+  const [filming, setFilming] = useState(false);
 
   useEffect(() => {
-    setPlaying(!window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    const motion = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    setPlaying(motion);
+    setMoving(motion);
   }, []);
 
   const go = useCallback((i: number, smooth = true) => {
@@ -24,12 +34,18 @@ export default function Banners() {
   }, []);
 
   useEffect(() => {
-    if (!playing || resting) return;
+    if (!playing || !moving || resting || (banners[index]?.film && filming)) return;
     const id = window.setInterval(() => {
       if (!document.hidden) go((index + 1) % banners.length);
     }, EVERY);
     return () => window.clearInterval(id);
-  }, [playing, resting, index, go]);
+  }, [playing, moving, resting, filming, index, go]);
+
+  const filmEnded = () => {
+    if (!playing || resting) return false;
+    go((index + 1) % banners.length);
+    return true;
+  };
 
   return (
     <section
@@ -71,16 +87,28 @@ export default function Banners() {
                   {b.cta.label}
                 </Link>
               </div>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={b.image}
-                alt={b.alt}
-                width={b.width}
-                height={b.height}
-                loading={i === 0 ? 'eager' : 'lazy'}
-                fetchPriority={i === 0 ? 'high' : 'auto'}
-                className="aspect-[4/3] w-full flex-1 object-cover object-right md:aspect-[5/2]"
-              />
+              <div className="relative aspect-[4/3] w-full flex-1 md:aspect-[5/2]">
+                <picture>
+                  {b.film && <source media="(max-width: 767px)" srcSet={b.film.phoneStill} />}
+                  <img
+                    src={b.image}
+                    alt={b.alt}
+                    width={b.width}
+                    height={b.height}
+                    loading={i === 0 ? 'eager' : 'lazy'}
+                    fetchPriority={i === 0 ? 'high' : 'auto'}
+                    className="absolute inset-0 h-full w-full object-cover object-right"
+                  />
+                </picture>
+                {b.film && (
+                  <BannerFilm
+                    film={b.film}
+                    run={moving && i === index}
+                    onRunning={setFilming}
+                    onEnd={filmEnded}
+                  />
+                )}
+              </div>
             </div>
           );
         })}
@@ -105,11 +133,14 @@ export default function Banners() {
         ))}
         <button
           type="button"
-          aria-label={playing ? 'Pause the banners' : 'Play the banners'}
-          onClick={() => setPlaying((p) => !p)}
+          aria-label={moving ? 'Pause the banners' : 'Play the banners'}
+          onClick={() => {
+            setMoving(!moving);
+            setPlaying(!moving);
+          }}
           className="flex h-8 w-8 items-center justify-center text-white"
         >
-          {playing ? (
+          {moving ? (
             <Pause className="h-3.5 w-3.5 fill-current" />
           ) : (
             <Play className="h-3.5 w-3.5 fill-current" />
