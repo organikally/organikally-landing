@@ -12,6 +12,7 @@ import {
   canWithdrawReturn,
   emailRepliesReach,
 } from '@/lib/store/return-rules';
+import { useLiveRefresh } from '@/lib/store/use-live-refresh';
 import { formatDateTime } from '@/lib/format';
 import { rupees } from '@/components/market/money';
 import ConfirmDialog from '@/components/store/ui/ConfirmDialog';
@@ -19,6 +20,8 @@ import { ErrorPanel, LoadingBlock, Notice, Pill } from '@/components/store/ui/No
 import BackLink from '@/components/store/ui/BackLink';
 import { BTN_SECONDARY, CARD, PAGE } from '@/components/store/ui/styles';
 import type { ReturnView } from '@/lib/store/types';
+
+const REFRESH_MS = 60_000;
 
 export default function ReturnDetailView({ code, justSent }: { code: string; justSent: boolean }) {
   const { customer } = useAuth();
@@ -70,6 +73,9 @@ export default function ReturnDetailView({ code, justSent }: { code: string; jus
       seq.current += 1;
     };
   }, [load]);
+
+  // Approved, picked up, refunded: staff move this along while the page is open.
+  useLiveRefresh(() => (working.current ? undefined : load()), REFRESH_MS);
 
   // "Request sent" is shown once: take ?new=1 off the address so a refresh does not repeat it.
   useEffect(() => {

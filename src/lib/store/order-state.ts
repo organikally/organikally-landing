@@ -95,6 +95,40 @@ export function pollDelayMs(attempt: number): number | null {
   return attempt < delays.length ? (delays[attempt] ?? null) : null;
 }
 
+const WAITING_FOR_MONEY_MS = 10_000;
+const ON_ITS_WAY_MS = 20_000;
+const REFUND_OR_RETURN_MS = 60_000;
+
+/**
+ * How often an open order screen asks the server for news (see useLiveRefresh), or null
+ * when nothing more is expected. Quick while money is moving, calmer while the parcel is.
+ * Costs one small request each time, so 100 shoppers watching is about 5 requests a second.
+ */
+export function orderRefreshMs(
+  order:
+    | (Pick<StoreOrderView, 'status' | 'cancel_requested'> &
+        Partial<Pick<StoreOrderView, 'refund_pending_paise' | 'returns'>>)
+    | null,
+): number | null {
+  if (!order) return null;
+  if (order.cancel_requested) return WAITING_FOR_MONEY_MS;
+  if (order.status === 'created' || order.status === 'pending_payment' || order.status === 'payment_failed') {
+    return WAITING_FOR_MONEY_MS;
+  }
+  if (order.status === 'delivered' || order.status === 'cancelled' || order.status === 'refunded') {
+    return (order.refund_pending_paise ?? 0) > 0 || openReturnCount(order) > 0
+      ? REFUND_OR_RETURN_MS
+      : null;
+  }
+  return ON_ITS_WAY_MS; // paid, confirmed, packed, shipped, or a status added later
+}
+
+/** For a list of orders: as often as the busiest one needs. */
+export function ordersRefreshMs(orders: Parameters<typeof orderRefreshMs>[0][]): number | null {
+  const waits = orders.map(orderRefreshMs).filter((ms): ms is number => ms !== null);
+  return waits.length ? Math.max(ON_ITS_WAY_MS, Math.min(...waits)) : null;
+}
+
 // `awaiting_payment` is the server's group for every order still waiting for money: just
 // placed, being paid, or whose last payment failed.
 export const ORDER_FILTERS = [
@@ -214,7 +248,7 @@ export function canRequestReturn(order: StoreOrderView): boolean {
 }
 
 /** Open (not finished) return requests on this order. */
-export function openReturnCount(order: StoreOrderView): number {
+export function openReturnCount(order: Partial<Pick<StoreOrderView, 'returns'>>): number {
   return (order.returns ?? []).filter((r) => r.status === 'requested' || r.status === 'approved' || r.status === 'received').length;
 }
 

@@ -6,6 +6,8 @@ import {
   canRequestReturn,
   confirmationState,
   orderFilterFrom,
+  orderRefreshMs,
+  ordersRefreshMs,
   pollDelayMs,
   progressSteps,
   refundLine,
@@ -183,4 +185,26 @@ test('the progress strip and timeline work from the cut-down tracking view', () 
   };
   assert.equal(progressSteps(tracked)?.[3]?.state, 'current');
   assert.equal(timelineItems(tracked)[0]?.title, 'Shipped');
+});
+
+test('an open order keeps asking for news until nothing more can happen', () => {
+  assert.equal(orderRefreshMs(null), null);
+  for (const status of ['created', 'pending_payment', 'payment_failed'] as const) {
+    assert.equal(orderRefreshMs(order({ status })), 10_000, status);
+  }
+  for (const status of ['paid', 'confirmed', 'packed', 'shipped'] as const) {
+    assert.equal(orderRefreshMs(order({ status })), 20_000, status);
+  }
+  for (const status of ['delivered', 'cancelled', 'refunded'] as const) {
+    assert.equal(orderRefreshMs(order({ status })), null, status);
+    assert.equal(orderRefreshMs(order({ status, refund_pending_paise: 100 })), 60_000, status);
+  }
+  assert.equal(orderRefreshMs(order({ status: 'shipped', cancel_requested: true })), 10_000);
+});
+
+test('a list refreshes as often as its busiest order, but never faster than every 20 seconds', () => {
+  assert.equal(ordersRefreshMs([]), null);
+  assert.equal(ordersRefreshMs([order({ status: 'delivered' })]), null);
+  assert.equal(ordersRefreshMs([order({ status: 'delivered' }), order({ status: 'shipped' })]), 20_000);
+  assert.equal(ordersRefreshMs([order({ status: 'pending_payment' })]), 20_000);
 });

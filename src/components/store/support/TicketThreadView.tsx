@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { Loader2 } from 'lucide-react';
 import { ApiError, errorMessage, storeApi } from '@/lib/store/client';
 import { MAX_TICKET_BODY, TICKET_CATEGORIES, TICKET_STATUS } from '@/lib/store/return-rules';
+import { useLiveRefresh } from '@/lib/store/use-live-refresh';
 import { formatDateTime } from '@/lib/format';
 import ConfirmDialog from '@/components/store/ui/ConfirmDialog';
 import { ErrorPanel, LoadingBlock, Notice, Pill } from '@/components/store/ui/Notice';
@@ -12,7 +13,7 @@ import BackLink from '@/components/store/ui/BackLink';
 import { BTN_PRIMARY, BTN_SECONDARY, CARD, FIELD, LABEL, PAGE } from '@/components/store/ui/styles';
 import type { TicketView } from '@/lib/store/types';
 
-const REFRESH_MS = 60_000;
+const REFRESH_MS = 30_000;
 
 export default function TicketThreadView({ code }: { code: string }) {
   const [ticket, setTicket] = useState<TicketView | null>(null);
@@ -58,17 +59,7 @@ export default function TicketThreadView({ code }: { code: string }) {
   }, [load]);
 
   // Pick up a staff reply while the page is open, but only while it is visible.
-  useEffect(() => {
-    const tick = () => {
-      if (document.visibilityState === 'visible' && !sendingRef.current) void load();
-    };
-    const id = setInterval(tick, REFRESH_MS);
-    document.addEventListener('visibilitychange', tick);
-    return () => {
-      clearInterval(id);
-      document.removeEventListener('visibilitychange', tick);
-    };
-  }, [load]);
+  useLiveRefresh(() => (sendingRef.current ? undefined : load()), REFRESH_MS);
 
   const count = ticket?.messages.length ?? 0;
   useEffect(() => {

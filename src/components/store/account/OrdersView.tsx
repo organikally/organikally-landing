@@ -9,10 +9,12 @@ import EmptyPanel from '@/components/store/ui/EmptyPanel';
 import { BTN_PRIMARY, BTN_SECONDARY } from '@/components/store/ui/styles';
 import AccountShell from './AccountShell';
 import OrderRow from './OrderRow';
-import { ORDER_FILTERS, orderFilterFrom } from '@/lib/store/order-state';
+import { ORDER_FILTERS, orderFilterFrom, ordersRefreshMs } from '@/lib/store/order-state';
+import { useLiveRefresh } from '@/lib/store/use-live-refresh';
 import type { StoreOrderView } from '@/lib/store/types';
 
 const PAGE_SIZE = 20;
+const MAX_PAGE_SIZE = 100; // the server's limit
 
 export default function OrdersView({ initialFilter = '' }: { initialFilter?: string }) {
   const [filter, setFilter] = useState<string>(orderFilterFrom(initialFilter));
@@ -52,6 +54,27 @@ export default function OrdersView({ initialFilter = '' }: { initialFilter?: str
   useEffect(() => {
     void load(filter);
   }, [filter, load]);
+
+  // Quietly bring the orders on screen up to date: no spinner, and no lost "show more" pages.
+  const refreshShown = useCallback(async () => {
+    if (loading || loadingMore || error) return;
+    const mine = seq.current;
+    const res = await storeApi.orders({
+      status: filter || undefined,
+      page: 1,
+      page_size: Math.min(MAX_PAGE_SIZE, Math.max(PAGE_SIZE, orders.length)),
+    });
+    if (mine !== seq.current) return;
+    setOrders((prev) => {
+      const fresh = new Set(res.items.map((o) => o.id));
+      // Older rows past the first 100 stay as they are.
+      return prev.length > MAX_PAGE_SIZE
+        ? [...res.items, ...prev.slice(MAX_PAGE_SIZE).filter((o) => !fresh.has(o.id))]
+        : res.items;
+    });
+    setTotal(res.total);
+  }, [filter, loading, loadingMore, error, orders.length]);
+  useLiveRefresh(refreshShown, ordersRefreshMs(orders));
 
   const loadMore = async () => {
     if (loadingMore) return;

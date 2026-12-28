@@ -1,10 +1,14 @@
 'use client';
 
-// Loads one order and keeps it fresh. A failed refresh never blanks a page that already
+// Loads one order and keeps it fresh: while something can still change it refreshes by
+// itself (useLiveRefresh), so a payment, a dispatch or a delivery shows without a reload.
+// A failed refresh never blanks a page that already
 // has an order: the last good copy stays and `staleError` says the refresh failed.
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { storeApi, errorMessage } from './client';
+import { orderRefreshMs } from './order-state';
+import { useLiveRefresh } from './use-live-refresh';
 import type { StoreOrderView } from './types';
 
 export function useOrder(code: string) {
@@ -16,6 +20,8 @@ export function useOrder(code: string) {
   const have = useRef(false);
 
   const setOrder = useCallback((o: StoreOrderView) => {
+    seq.current += 1; // a refresh already on its way is older than this answer
+    setLoading(false);
     have.current = true;
     setOrderState(o);
   }, []);
@@ -54,6 +60,8 @@ export function useOrder(code: string) {
       seq.current += 1; // drop answers that arrive after we left
     };
   }, [reload]);
+
+  useLiveRefresh(reload, orderRefreshMs(order));
 
   return { order, loading, error, staleError, reload, setOrder };
 }

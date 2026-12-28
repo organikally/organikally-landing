@@ -10,6 +10,8 @@ import OrderTimeline from '@/components/store/order/OrderTimeline';
 import { ErrorPanel, LoadingBlock, Notice } from '@/components/store/ui/Notice';
 import { BTN_PRIMARY, BTN_SECONDARY, CARD, PAGE } from '@/components/store/ui/styles';
 import { formatDateTime } from '@/lib/format';
+import { orderRefreshMs } from '@/lib/store/order-state';
+import { useLiveRefresh } from '@/lib/store/use-live-refresh';
 import { useAuth } from '@/lib/store/auth-context';
 import type { PublicTrackOrder } from '@/lib/store/types';
 
@@ -52,6 +54,10 @@ export default function PublicTrackView({ token }: { token: string | null }) {
       seq.current += 1;
     };
   }, [load]);
+
+  // The public link has a tighter request limit, so it refreshes at half the pace.
+  const every = orderRefreshMs(order);
+  useLiveRefresh(load, every === null ? null : every * 2);
 
   if (!token) {
     return (

@@ -9,6 +9,7 @@
 // Server-only by convention: reads the server-only `API_BASE` and is imported solely
 // from server components / route handlers (never from a `'use client'` module).
 
+import { cache } from 'react';
 import { named } from './named.ts';
 import type {
   Paginated,
@@ -37,6 +38,8 @@ export const API_BASE =
   process.env.API_BASE ?? process.env.NEXT_PUBLIC_API_BASE ?? 'http://localhost:8000/api/v1';
 
 const PRODUCTS_TAG = 'store-products';
+/** Delivery fee, legal details, the Club plan. The server refreshes this tag when staff save them. */
+const SETTINGS_TAG = 'store-settings';
 
 type FetchOpts = RequestInit & { next?: { tags?: string[]; revalidate?: number } };
 
@@ -70,6 +73,13 @@ function assertBaseUsable(): void {
     throw new StoreUnavailableError(`Store server address is wrong. ${problems[0]}`);
 }
 
+/** A server that hangs must not hang the page with it. A build reads many pages at once, so it waits longer. */
+const read = (path: string, opts: FetchOpts): Promise<Response> =>
+  fetch(`${API_BASE}${path}`, {
+    ...opts,
+    signal: AbortSignal.timeout(isBuildPhase() ? 20_000 : 6_000),
+  });
+
 /** Like getJson, but a failure throws (a 404 can map to null when `notFoundIsNull`). */
 async function getJsonStrict<T>(
   path: string,
@@ -79,7 +89,7 @@ async function getJsonStrict<T>(
   assertBaseUsable();
   let res: Response;
   try {
-    res = await fetch(`${API_BASE}${path}`, opts);
+    res = await read(path, opts);
   } catch {
     throw new StoreUnavailableError('The store server could not be reached.');
   }
@@ -98,7 +108,7 @@ async function getJsonStrict<T>(
 
 async function getJson<T>(path: string, opts: FetchOpts, fallback: T): Promise<T> {
   try {
-    const res = await fetch(`${API_BASE}${path}`, opts);
+    const res = await read(path, opts);
     if (!res.ok) return fallback;
     return named((await res.json()) as T);
   } catch {
@@ -151,14 +161,16 @@ export async function getProducts(query: ProductQuery = {}): Promise<Paginated<S
  * §5.2 PDP — request-time SSR; product fetch is `no-store` so stock/price are fresh.
  * Null only when the server says the product does not exist (404). Any other failure
  * throws, so a server hiccup is never shown to people and search engines as "not found".
+ * `cache` makes the page and its title share one read.
  */
-export async function getProduct(slug: string): Promise<StorefrontProductDetail | null> {
-  return getJsonStrict<StorefrontProductDetail>(
-    `/store/products/${encodeURIComponent(slug)}`,
-    { cache: 'no-store' },
-    true,
-  );
-}
+export const getProduct = cache(
+  (slug: string): Promise<StorefrontProductDetail | null> =>
+    getJsonStrict<StorefrontProductDetail>(
+      `/store/products/${encodeURIComponent(slug)}`,
+      { cache: 'no-store' },
+      true,
+    ),
+);
 
 export async function getRelated(slug: string): Promise<StorefrontProduct[]> {
   const data = await getJson<{ items: StorefrontProduct[] }>(
@@ -207,7 +219,7 @@ export async function getCategoriesStrict(): Promise<StoreCategory[]> {
 export async function getStoreConfig(): Promise<StoreConfig | null> {
   return getJson<StoreConfig | null>(
     `/store/config`,
-    { next: { tags: [PRODUCTS_TAG], revalidate: 300 } },
+    { next: { tags: [SETTINGS_TAG], revalidate: 300 } },
     null,
   );
 }
@@ -245,17 +257,17 @@ export async function getSitemapCategories(): Promise<SitemapCategory[]> {
 export async function getPolicyNumbers(): Promise<PolicyNumbers> {
   const raw = await getJson<PolicyValues | null>(
     `/store/policy-values`,
-    { next: { tags: [PRODUCTS_TAG], revalidate: 300 } },
+    { next: { tags: [SETTINGS_TAG], revalidate: 300 } },
     null,
   );
   return readPolicy(raw, FALLBACK_POLICY);
 }
 
-/** Reviews for a PDP — fresh like the product itself (no-store, §2.2 idiom). */
+/** Reviews for a PDP. Staff approve them first, so a minute's delay is fine. */
 export function getProductReviews(slug: string, page = 1): Promise<ReviewsPage> {
   return getJson(
     `/store/products/${encodeURIComponent(slug)}/reviews?page=${page}&page_size=10`,
-    { cache: 'no-store' },
+    { next: { tags: [PRODUCTS_TAG], revalidate: 60 } },
     {
       items: [],
       total: 0,
@@ -356,7 +368,7 @@ export const DEFAULT_MEMBERSHIP_PLAN: MembershipPlan = {
 export async function getMembershipPlan(): Promise<MembershipPlan> {
   const view = await getJson<MembershipView | null>(
     `/store/membership`,
-    { next: { revalidate: 300 } },
+    { next: { tags: [SETTINGS_TAG], revalidate: 300 } },
     null,
   );
   return view?.plan ?? DEFAULT_MEMBERSHIP_PLAN;
@@ -369,5 +381,5 @@ export async function getMembershipPlan(): Promise<MembershipPlan> {
  * placeholder text.
  */
 export function getLegal(): Promise<LegalDetails | null> {
-  return getJson<LegalDetails | null>('/store/legal', { next: { revalidate: 300 } }, null);
+  return getJson<LegalDetails | null>('/store/legal', { next: { tags: [SETTINGS_TAG], revalidate: 300 } }, null);
 }
