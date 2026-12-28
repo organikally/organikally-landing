@@ -20,6 +20,10 @@ export const revalidate = 300;
 
 type Params = { slug: string };
 
+// None are built ahead, but this line is what lets a recipe be kept after its first visit
+// instead of being made again for everyone.
+export const generateStaticParams = (): Params[] => [];
+
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
   const { slug } = await params;
   if (getPage('recipes', slug)) return libraryMetadata('recipes', slug);

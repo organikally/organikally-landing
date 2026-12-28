@@ -123,7 +123,7 @@ export default function Household({ products }: { products: Record<string, Store
         <ul className="mt-6 grid content-start gap-x-4 gap-y-4 sm:min-h-[248px] sm:grid-cols-2">
           {home.bag.map(({ product: p, qty }) => (
             <li key={p.id}>
-              <Link href={`/store/${p.slug}/`} className="group flex items-center gap-4">
+              <Link href={`/store/${p.slug}/`} prefetch={false} className="group flex items-center gap-4">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={photoOf(p.slug, p.images[2] ?? p.primary_image)}

@@ -23,12 +23,20 @@ export function getEntry(slug: string): ManifestEntry | undefined {
   return e && isLive(e) ? e : undefined;
 }
 
+const bodies = new Map<string, LibraryPage>();
+
 export function getPage(section: Section, slug: string): LibraryPage | null {
   const e = getEntry(slug);
   if (!e || e.section !== section) return null;
-  return JSON.parse(
-    readFileSync(path.join(process.cwd(), 'content', 'library', `${e.slug}.json`), 'utf8'),
-  ) as LibraryPage;
+  // The files only change with a new release, so each is read once and then kept.
+  let page = bodies.get(e.slug);
+  if (!page) {
+    page = JSON.parse(
+      readFileSync(path.join(process.cwd(), 'content', 'library', `${e.slug}.json`), 'utf8'),
+    ) as LibraryPage;
+    bodies.set(e.slug, page);
+  }
+  return page;
 }
 
 /**

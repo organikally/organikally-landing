@@ -15,7 +15,7 @@ export type Banner = {
   body: string;
   cta: { label: string; href: string };
   /**
-   * A silent film that starts and ends on the still picture. Browsers keep media for a year, so a
+   * A silent film that starts and ends on the still picture. Browsers keep media for a week, so a
    * new cut needs a new file name.
    */
   film?: { wide: string; phone: string; phoneStill: string };

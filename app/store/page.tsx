@@ -184,6 +184,8 @@ export default async function StoreListingPage({ searchParams }: { searchParams:
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/media/home2/banner-shop.webp"
+              srcSet="/media/home2/banner-shop-960.webp 960w, /media/home2/banner-shop.webp 1914w"
+              sizes="(min-width: 1296px) 1248px, 100vw"
               alt="A kirana counter with a brass scale, sacks of rajma, chana dal and wheat, and shelves of Organikally packs"
               width={1914}
               height={822}

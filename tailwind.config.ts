@@ -39,9 +39,7 @@ const config: Config = {
       },
       fontFamily: {
         display: ['var(--font-display)', 'Georgia', 'serif'],
-        heading: ['var(--font-heading)', 'Poppins', 'system-ui', 'sans-serif'],
         sans: ['var(--font-sans)', 'system-ui', 'sans-serif'],
-        deva: ['var(--font-deva)', 'serif'],
       },
       maxWidth: { container: '1200px', measure: '65ch' },
       // The type scale. Six sizes, nothing in between. Line heights sit on the 8px grid.

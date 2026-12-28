@@ -13,7 +13,7 @@ export default function ProductCard({ product }: { product: StorefrontProduct })
   const href = `/store/${product.slug}/`;
   return (
     <article className="group flex flex-col overflow-hidden rounded-card border border-line bg-paper shadow-sm transition duration-300 ease-brand hover:-translate-y-1 hover:shadow-md">
-      <Link href={href} className="relative block" aria-label={product.name}>
+      <Link href={href} prefetch={false} className="relative block" aria-label={product.name}>
         <StoreImage
           src={product.primary_image}
           alt={product.name}
@@ -49,7 +49,7 @@ export default function ProductCard({ product }: { product: StorefrontProduct })
       <div className="flex flex-1 flex-col p-4 md:p-5">
         <p className="eyebrow text-ink-faint">{product.category}</p>
         <h3 className="mt-1.5 font-display text-lg leading-snug text-ink">
-          <Link href={href} className="transition-colors hover:text-yellow-ink">
+          <Link href={href} prefetch={false} className="transition-colors hover:text-yellow-ink">
             {product.name}
           </Link>
         </h3>

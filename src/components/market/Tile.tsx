@@ -53,7 +53,8 @@ export default function Tile({
   return (
     <article className="group relative">
       <div className="relative overflow-hidden rounded-[20px] bg-market-wheat">
-        <Link href={href} aria-label={p.name} className="block">
+        {/* Product pages are made fresh for each visit, so loading them ahead only costs the server. */}
+        <Link href={href} prefetch={false} aria-label={p.name} className="block">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={photoOf(p.slug, p.images[2] ?? p.primary_image)}
@@ -80,7 +81,7 @@ export default function Tile({
             {added ? 'Added' : 'Add'}
           </button>
         ) : (
-          <Link href={href} className={`${button} hover:bg-market-maida`}>
+          <Link href={href} prefetch={false} className={`${button} hover:bg-market-maida`}>
             {p.in_stock ? 'Members only' : 'Notify me'}
           </Link>
         )}
@@ -93,7 +94,7 @@ export default function Tile({
           </p>
         )}
         <h3 className="font-sans text-copy font-semibold !leading-6 !text-current">
-          <Link href={href} className="underline-offset-4 hover:underline">
+          <Link href={href} prefetch={false} className="underline-offset-4 hover:underline">
             {nameOf(p)}
           </Link>
           {p.pack_size && <span className="font-normal">, {p.pack_size}</span>}

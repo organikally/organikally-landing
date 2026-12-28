@@ -33,7 +33,7 @@ an excuse for a generic result.
 ## Stack (locked)
 
 Next.js (App Router, Vercel server — marketing static, `/store/**` SSR/ISR) · Tailwind
-(tokenised) · GSAP + ScrollTrigger · Lenis · TypeScript strict · AVIF/WebP assets ·
+(tokenised) · TypeScript strict · AVIF/WebP assets ·
 Cloudflare via `@opennextjs/cloudflare` as best-effort fallback. Self-hosted subset
 fonts, `font-display: swap`. Per-file < 25 MiB, < 20,000 files per deploy.
 
@@ -56,8 +56,8 @@ fonts, `font-display: swap`. Per-file < 25 MiB, < 20,000 files per deploy.
 ## Performance budget (enforced)
 
 LCP < 2.0s (static poster is the LCP element, painted instantly — never the video) ·
-CLS < 0.1 · TBT < 200ms · Lighthouse Perf ≥ 95 · A11y ≥ 95 · SEO = 100. Hero frame
-transfer (desktop) ≤ 3–4 MB, progressive, immutably cached. Mobile materially lighter.
+CLS < 0.1 · TBT < 200ms · Lighthouse Perf ≥ 95 · A11y ≥ 95 · SEO = 100. How pages are kept, refreshed and
+measured: `docs/PERFORMANCE.md`.
 
 ## Hero technique
 

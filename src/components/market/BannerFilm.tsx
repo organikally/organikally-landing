@@ -16,7 +16,7 @@ type Props = {
 /**
  * A silent film over the banner's still picture. The still loads first, as it always did. The film
  * is fetched after the page has loaded, starts on the same picture, and stays away for people who
- * save data or ask for less motion.
+ * save data, are on a slow line or ask for less motion.
  */
 export default function BannerFilm({ film, run, onRunning, onEnd }: Props) {
   const video = useRef<HTMLVideoElement>(null);
@@ -25,8 +25,10 @@ export default function BannerFilm({ film, run, onRunning, onEnd }: Props) {
 
   useEffect(() => {
     if (!run || src) return;
-    const saver = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
-    if (saver?.saveData) return;
+    const line = (
+      navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }
+    ).connection;
+    if (line?.saveData || /2g|3g/.test(line?.effectiveType ?? '')) return;
     const pick = () =>
       setSrc(window.matchMedia('(min-width: 768px)').matches ? film.wide : film.phone);
     if (document.readyState === 'complete') {

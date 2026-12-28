@@ -28,7 +28,7 @@ export default function SameBasket({
       <ul className="tnum mt-8 grid grid-cols-2 gap-4 lg:grid-cols-4 lg:gap-6">
         {products.map((p) => (
           <li key={p.id}>
-            <Link href={`/store/${p.slug}/`} className="group block">
+            <Link href={`/store/${p.slug}/`} prefetch={false} className="group block">
               <span className="relative block overflow-hidden rounded-card bg-market-wheat">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img

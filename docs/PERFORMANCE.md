@@ -1,72 +1,36 @@
 # Performance
 
-Owner: `performance-optimizer`. Status: **hero pipeline built & proven (Phase 3); full
-Lighthouse hardening in Phase 5.**
+Rules shared by every app are in the project folder's `docs/PERFORMANCE_AND_AUDIT_STANDARDS.md`. This page is how the website meets them.
 
-## Budget (enforced in Phase 5, mobile profile)
+## Targets (phone)
 
-| Metric | Target | Notes |
+LCP under 2.0 s · CLS under 0.1 · TBT under 200 ms · first byte under 0.3 s.
+
+## Where pages are made
+
+Functions run in Mumbai (`regions` in `vercel.json`), beside the server and most visitors. Before 29 December 2026 they ran in Washington, and every fresh page paid for the trip twice.
+
+| Pages | How | Why |
 |---|---|---|
-| LCP | < 2.0 s | LCP element = static poster `<img>`, painted instantly — never the video/frames |
-| CLS | < 0.1 | hero box reserves full viewport; poster has fixed object-cover |
-| TBT | < 200 ms | motion libs dynamically imported; lean main thread |
-| Lighthouse Perf | ≥ 95 | |
-| Hero frame transfer (desktop) | ≤ 3–4 MB | progressive, immutably cached |
+| Home, story, policies, library, recipes | kept, made again after 5 minutes | the same for everyone |
+| Product, khapli atta | made for each visit, product read fresh | price and stock on the page and in Google's data are never old |
+| Shop, category | made for each visit, data kept 5 minutes | filters are in the address |
+| Cart, checkout, account, orders | made for each visit, data read in the browser | personal |
 
-## Hero asset pipeline (`scripts/build-hero.sh`)
+Product pages could be kept as well, for a first byte near 0.05 s. That needs the server to be able to say "this product changed" (`REVALIDATE_SECRET` equal on both sides). Without it the first visitor after a quiet week could see an old price.
 
-Source: `Product_animation_Organikally.mp4` (1920×1080, 24 fps, 240 frames, ~9.5 MB, audio).
-Encoder choice (benchmarked on a worst-case frame): **AVIF via libsvtav1** beat WebP (cwebp)
-and AVIF via libaom on size-at-quality and speed.
+## Reading from the server (`src/lib/store/api.ts`)
 
-| Output | Spec | Size |
-|---|---|---|
-| Desktop frames | 240 × AVIF, 1280px, crf 48 | **3.9 MB** |
-| Mobile frames | 80 × AVIF (every 3rd), 900px, crf 50 | **756 KB** |
-| Poster | AVIF / WebP / JPG (LCP + fallbacks) | 11 / 26 / 60 KB |
-| Fallback scrub mp4 | H.264, no audio, dense keyframes, faststart, 1280px | 2.8 MB |
+- Every read gives up after 6 s (20 s in a build).
+- Shop reads throw on failure, so a good kept page is not replaced by an empty one.
+- Tags: `store-products`, `store-settings` (delivery fee, legal details, Club plan), `recipes`.
 
-Raw PNG intermediates live in `assets/hero-work/` (git-ignored); the optimised AVIF set is
-committed because Cloudflare's build environment has no ffmpeg.
+## Live screens
 
-## LCP & loading strategy
+`useLiveRefresh` with the intervals in `order-state.ts`. Use it for anything staff, a courier or the bank can change.
 
-- Poster `<img fetchpriority="high">` (`<picture>` avif→webp→jpg) is the LCP element.
-- Canvas paints the poster as its baseline, then **progressively** loads frames: a 24-frame
-  prime batch first (smooth early scroll), then the rest in the background.
-- Device-appropriate set chosen at init: `<768px` → mobile (80f / 756 KB), else desktop.
-- `prefers-reduced-motion: reduce` → static poster only, no scrub, no frame preload.
-- GSAP/Lenis dynamically imported → initial First Load JS ~107 kB.
+## Pictures and films
 
-## Verified in Phase 3
-
-Build green; no console errors; canvas frame demonstrably tracks scroll (light poster frame →
-deep-gold oil frame); mobile correctly requests only the 80-frame set.
-
-## Phase 5 — Lighthouse results (mobile, brotli = Cloudflare-equivalent)
-
-Home page: **Performance 100 · Accessibility 100 · Best Practices 100 · SEO 100** ·
-**LCP 1.4s · FCP 0.8s · CLS 0 · TBT 20ms · SI 1.2s**. Journal posts: Perf ~94 (text-LCP bound),
-all other categories 100.
-
-### Critical finding — compression is decisive
-
-Served **uncompressed**, the home page scored Perf **80 / LCP 5.4s** — the #1 opportunity was
-"Enable text compression" (the 119KB HTML downloads slowly on throttled 4G). Served with brotli
-(home HTML → **12.9KB**), it scored **100 / LCP 1.4s**. **Cloudflare Pages auto-compresses text
-assets (brotli/gzip)**, so production matches the compressed result. Never benchmark against an
-uncompressed static server.
-
-### Fixes applied this phase
-
-- Optimised the product bottle **908KB PNG → 27KB WebP** (it was being auto-preloaded, hogging
-  the network); removed the unused PNG.
-- Added a high-priority **poster preload**; set Tiro Devanagari `preload: false` (frees the LCP path).
-- **Deferred frame streaming + GSAP/Lenis until after `load`** so they never compete with the LCP.
-- Added a **favicon** (emblem crop) — removed the 404 console error.
-- Fixed footer text contrast → Accessibility 100.
-
-## Open (Phase 6)
-
-- Cloudflare `_headers`: immutable long-cache for `/hero/*`, `/_next/static/*`; short for HTML.
-- Re-run Lighthouse on the live URL; cross-browser + real-device (iOS scrub, reduced-motion) pass.
+- `/media`, `/hero` and `/brand` are kept by browsers for a week, then checked in the background. A changed file still needs a new name to show at once.
+- The banner film loads after the page and not on a slow line, with data saving or with reduced motion.
+- Product links have `prefetch={false}`: those pages are made per visit, so loading them ahead only costs the server.

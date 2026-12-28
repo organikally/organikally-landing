@@ -18,14 +18,6 @@ const nextConfig = {
   images: { unoptimized: true },
   // Library page bodies are read from disk at request time (ISR).
   outputFileTracingIncludes: { '/**': ['./content/library/**'] },
-  async headers() {
-    return [
-      {
-        source: '/media/library/:path*',
-        headers: [{ key: 'Cache-Control', value: 'public, max-age=604800, stale-while-revalidate=2592000' }],
-      },
-    ];
-  },
   async redirects() {
     return [
       // One hostname in the index: www is a duplicate of the apex.

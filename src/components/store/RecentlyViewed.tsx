@@ -69,6 +69,7 @@ export default function RecentlyViewed({ excludeSlug }: { excludeSlug?: string }
           <Link
             key={r.slug}
             href={`/store/${r.slug}/`}
+            prefetch={false}
             className="group w-40 shrink-0 snap-start sm:w-44"
           >
             <span className="block overflow-hidden rounded-[20px] bg-market-wheat transition duration-300 ease-brand group-hover:-translate-y-1">
