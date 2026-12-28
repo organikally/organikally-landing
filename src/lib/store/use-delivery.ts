@@ -36,8 +36,8 @@ export function useDeliveryTerms(): Terms | null {
 }
 
 /** The delivery charge the cart can expect. Checkout asks the server for the real one. */
-export function expectedFee(terms: Terms | null, paidPaise: number, isMember: boolean) {
+export function expectedFee(terms: Terms | null, paidPaise: number, isFree: boolean) {
+  if (isFree) return 0;
   if (!terms) return null;
-  if (isMember) return 0;
   return terms.freeFromPaise != null && paidPaise >= terms.freeFromPaise ? 0 : terms.flatPaise;
 }

@@ -49,6 +49,7 @@ export default function CartPageView({ picks }: { picks: StorefrontProduct[] }) 
     couponDiscountPaise,
     isMember,
     memberSavingsPaise,
+    couponFreeDelivery,
     notices,
     updateQty,
     remove,
@@ -94,7 +95,8 @@ export default function CartPageView({ picks }: { picks: StorefrontProduct[] }) 
   }
 
   const saved = isMember ? memberSavingsPaise : 0;
-  const fee = expectedFee(terms, subtotalPaise - couponDiscountPaise, isMember);
+  const shipsFree = isMember || couponFreeDelivery;
+  const fee = expectedFee(terms, subtotalPaise - couponDiscountPaise, shipsFree);
   const total = Math.max(0, subtotalPaise - saved - couponDiscountPaise) + (fee ?? 0);
   const soldOut = items.some((l) => !l.in_stock);
   const locked = !isMember && items.some((l) => l.members_only);
@@ -123,7 +125,7 @@ export default function CartPageView({ picks }: { picks: StorefrontProduct[] }) 
 
       <div className="mt-8 grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-8">
         <section aria-label="Items in your cart" className="rounded-card bg-white p-4 md:p-6">
-          <FreeShippingNudge paidPaise={subtotalPaise - couponDiscountPaise} isMember={isMember} />
+          <FreeShippingNudge paidPaise={subtotalPaise - couponDiscountPaise} isFree={shipsFree} />
           <ul className="mt-2 divide-y divide-line">
             {items.map((line) => {
               const price = isMember && line.member_line_total_paise ? line.member_line_total_paise : line.line_total_paise;

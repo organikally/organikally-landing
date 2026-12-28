@@ -61,6 +61,8 @@ type CartContextValue = {
   subtotalPaise: number;
   couponCode: string | null;
   couponDiscountPaise: number;
+  /** The applied code takes the delivery charge off. */
+  couponFreeDelivery: boolean;
   notices: CartNotice[];
   ready: boolean;
   busy: boolean;
@@ -379,6 +381,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       subtotalPaise,
       couponCode: token && server ? (server.coupon_code ?? null) : null,
       couponDiscountPaise: token && server ? server.coupon_discount_paise : 0,
+      couponFreeDelivery: Boolean(token && server?.coupon_free_delivery),
       notices: token && server ? (server.notices ?? []) : [],
       ready: ready && authReady && (!token || synced),
       busy,

@@ -276,6 +276,7 @@ export type CartView = {
   subtotal: number;
   coupon_code?: string | null;
   coupon_discount_paise: number;
+  coupon_free_delivery?: boolean;
   coupon_discount: number;
   item_count: number;
   currency: string;

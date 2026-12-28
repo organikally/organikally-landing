@@ -14,7 +14,7 @@ import QuantityStepper from './QuantityStepper';
 import FreeShippingNudge from './FreeShippingNudge';
 
 export default function CartDrawer() {
-  const { isMember, memberSavingsPaise, isOpen, closeCart, items, subtotalPaise, couponDiscountPaise, itemCount, notices, error, updateQty, remove } =
+  const { isMember, memberSavingsPaise, isOpen, closeCart, items, subtotalPaise, couponDiscountPaise, couponFreeDelivery, itemCount, notices, error, updateQty, remove } =
     useCart();
   const { isAuthed } = useAuth();
   const router = useRouter();
@@ -105,7 +105,7 @@ export default function CartDrawer() {
           <>
             <FreeShippingNudge
               paidPaise={subtotalPaise - couponDiscountPaise}
-              isMember={isMember}
+              isFree={isMember || couponFreeDelivery}
               className="mx-4"
             />
             <ul className="mt-2 flex-1 divide-y divide-line overflow-y-auto px-6">

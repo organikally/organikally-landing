@@ -11,7 +11,7 @@ import { rupees } from '@/components/market/money';
 // Coupon entry (STORE_CONTRACT §5.3). Validation is server-side: this only shows the
 // server's `coupon_discount_paise` and never works out a discount itself.
 export default function CouponField() {
-  const { couponCode, couponDiscountPaise, applyCoupon, removeCoupon, busy } = useCart();
+  const { couponCode, couponDiscountPaise, couponFreeDelivery, applyCoupon, removeCoupon, busy } = useCart();
   const { isAuthed } = useAuth();
   const [code, setCode] = useState('');
   const [refusal, setRefusal] = useState<string | null>(null);
@@ -35,6 +35,7 @@ export default function CouponField() {
           <Tag className="h-4 w-4 shrink-0" aria-hidden="true" />
           <span className="truncate">{couponCode}</span>
           {couponDiscountPaise > 0 && <span className="shrink-0">saves {rupees(couponDiscountPaise)}</span>}
+          {couponFreeDelivery && <span className="shrink-0">free delivery</span>}
         </span>
         <button
           type="button"

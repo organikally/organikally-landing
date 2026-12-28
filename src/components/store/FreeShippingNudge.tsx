@@ -4,21 +4,21 @@ import { Truck } from 'lucide-react';
 import { useDeliveryTerms } from '@/lib/store/use-delivery';
 import { rupees } from '@/components/market/money';
 
-/** How close this cart is to free delivery. Club members already have it. */
+/** How close this cart is to free delivery. Club members and free delivery codes already have it. */
 export default function FreeShippingNudge({
   paidPaise,
-  isMember = false,
+  isFree = false,
   className = '',
 }: {
   /** The cart after any coupon, which is what the free delivery limit is checked against. */
   paidPaise: number;
-  isMember?: boolean;
+  isFree?: boolean;
   className?: string;
 }) {
   const limit = useDeliveryTerms()?.freeFromPaise;
-  if (paidPaise <= 0 || (!limit && !isMember)) return null;
-  const left = isMember || !limit ? 0 : Math.max(0, limit - paidPaise);
-  const pct = isMember || !limit ? 100 : Math.min(100, Math.round((paidPaise / limit) * 100));
+  if (paidPaise <= 0 || (!limit && !isFree)) return null;
+  const left = isFree || !limit ? 0 : Math.max(0, limit - paidPaise);
+  const pct = isFree || !limit ? 100 : Math.min(100, Math.round((paidPaise / limit) * 100));
 
   return (
     <div className={`rounded-2xl bg-market-pista p-4 ${className}`}>
