@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import { LINK_IN_TEXT } from '@/components/read/Prose';
 import { isLinkable } from '@/lib/library';
 
 const LINK = /\[([^\]]+)\]\(([^)\s]+)\)/g;
@@ -16,7 +17,7 @@ export default function RichText({ text }: { text: string }) {
         <Link
           key={m.index}
           href={href!}
-          className="font-semibold text-yellow-ink underline-offset-2 hover:underline"
+          className={LINK_IN_TEXT}
         >
           {label}
         </Link>

@@ -1,13 +1,14 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import SiteHeader from '@/components/layout/SiteHeader';
-import SiteFooter from '@/components/layout/SiteFooter';
 import JsonLd from '@/components/seo/JsonLd';
-import PageList from '@/components/library/PageList';
-import ProductCallout from '@/components/library/ProductCallout';
+import PageList, { ReadLinks } from '@/components/library/PageList';
+import TopicShelf from '@/components/library/TopicShelf';
+import StoryShell from '@/components/story/StoryShell';
 import { posts } from '@/content/blog/posts';
+import { photoOfPost } from '@/lib/journal';
 import { pagePath, releasedPages, sections } from '@/lib/library';
+import { topicLook } from '@/lib/library/look';
 import { getTopic, topics } from '@/lib/library/topics';
 import type { Section } from '@/lib/library/types';
 import { breadcrumbSchema } from '@/lib/schema';
@@ -45,8 +46,10 @@ export default async function TopicPage({ params }: Props) {
   const pages = releasedPages(t.slug);
   const journal = t.slug === 'mustard-oil' ? posts.filter((p) => p.tags.join(' ').toLowerCase().includes('mustard')) : [];
 
+  const { art, panel } = topicLook(t.slug);
+
   return (
-    <>
+    <StoryShell>
       <JsonLd
         data={[
           breadcrumbSchema([
@@ -68,35 +71,40 @@ export default async function TopicPage({ params }: Props) {
           },
         ]}
       />
-      <SiteHeader />
-      <main id="main" className="min-h-dvh bg-paper pt-10 md:pt-14">
-        <div className="mx-auto max-w-4xl px-5 pb-28 md:px-10">
-          <Link href="/topics/" className="text-sm font-semibold text-yellow-ink hover:underline">
-            All topics
+      <header
+        className={`flex items-center gap-6 overflow-hidden rounded-[32px] p-6 md:p-12 lg:rounded-[40px] ${panel}`}
+      >
+        <div className="min-w-0 flex-1">
+          <Link
+            href="/topics/"
+            className="inline-block py-2 text-copy font-semibold text-ink underline underline-offset-4"
+          >
+            All guides
           </Link>
-          <h1 className="t-headline mt-4 font-semibold text-ink">{t.title}</h1>
-          <p className="t-lead mt-5 max-w-measure">{t.intro}</p>
-          {sections.map((s) => (
-            <PageList key={s} title={HEADINGS[s]} pages={pages.filter((p) => p.section === s)} />
-          ))}
-          {journal.length > 0 && (
-            <section className="mt-14">
-              <h2 className="text-2xl font-semibold text-ink">From the journal</h2>
-              <ul className="mt-5 grid gap-x-8 gap-y-3 sm:grid-cols-2">
-                {journal.map((p) => (
-                  <li key={p.slug}>
-                    <Link href={`/journal/${p.slug}/`} className="text-ink underline-offset-2 hover:underline">
-                      {p.title}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-          <ProductCallout product={t.product} title="From our shelf" />
+          <h1 className="mt-2 max-w-2xl text-head">{t.title}</h1>
+          <p className="mt-6 max-w-xl text-pretty text-copy text-ink md:text-lead">{t.intro}</p>
         </div>
-      </main>
-      <SiteFooter />
-    </>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={art}
+          alt=""
+          width={340}
+          height={320}
+          className="hidden h-64 w-auto shrink-0 object-contain md:block lg:h-72"
+        />
+      </header>
+      {sections.map((s) => (
+        <PageList key={s} title={HEADINGS[s]} pages={pages.filter((p) => p.section === s)} />
+      ))}
+      <ReadLinks
+        title="From the journal"
+        links={journal.map((p) => ({
+          href: `/journal/${p.slug}/`,
+          title: p.title,
+          image: photoOfPost(p).small,
+        }))}
+      />
+      <TopicShelf topic={t.slug} />
+    </StoryShell>
   );
 }

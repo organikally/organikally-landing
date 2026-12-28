@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import SiteHeader from '@/components/layout/SiteHeader';
-import SiteFooter from '@/components/layout/SiteFooter';
 import JsonLd from '@/components/seo/JsonLd';
+import StoryShell, { StoryTitle } from '@/components/story/StoryShell';
 import { releasedPages } from '@/lib/library';
+import { topicLook } from '@/lib/library/look';
 import { topics } from '@/lib/library/topics';
 import { breadcrumbSchema } from '@/lib/schema';
 
@@ -19,29 +19,41 @@ export const metadata: Metadata = {
 export default function TopicsPage() {
   const live = releasedPages();
   return (
-    <>
+    <StoryShell>
       <JsonLd data={breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Guides', path: '/topics/' }])} />
-      <SiteHeader />
-      <main id="main" className="min-h-dvh bg-paper pt-10 md:pt-14">
-        <div className="mx-auto max-w-container px-5 pb-28 md:px-10">
-          <h1 className="t-headline max-w-2xl font-semibold text-ink">Guides by topic</h1>
-          <ul className="mt-12 grid gap-6 md:grid-cols-2">
-            {topics.map((t) => {
-              const n = live.filter((e) => e.topic === t.slug).length;
-              return (
-                <li key={t.slug}>
-                  <Link href={`/topics/${t.slug}/`} className="block h-full rounded-card bg-surface p-6 md:p-8">
-                    <h2 className="text-2xl font-semibold text-ink">{t.name}</h2>
-                    <p className="mt-3 leading-relaxed text-ink-muted">{t.intro}</p>
-                    {n > 0 && <p className="tnum mt-4 text-sm font-semibold text-forest">{n} pages</p>}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-      </main>
-      <SiteFooter />
-    </>
+      <StoryTitle title="Kitchen guides">
+        Pick what is in your hand. We will tell you how to choose it, keep it and cook it.
+      </StoryTitle>
+      <ul className="grid gap-4 md:grid-cols-2 md:gap-6">
+        {topics.map((t) => {
+          const n = live.filter((e) => e.topic === t.slug).length;
+          const { art, panel } = topicLook(t.slug);
+          return (
+            <li key={t.slug}>
+              <Link
+                href={`/topics/${t.slug}/`}
+                className={`group flex h-full items-center gap-4 rounded-card p-6 md:gap-8 md:p-8 ${panel}`}
+              >
+                <span className="min-w-0 flex-1">
+                  <h2 className="text-title underline-offset-4 group-hover:underline md:text-[2rem] md:!leading-10">
+                    {t.name}
+                  </h2>
+                  <span className="mt-3 block text-pretty text-copy text-ink">{t.intro}</span>
+                  {n > 0 && <span className="tnum mt-3 block text-copy font-semibold text-ink">{n} guides</span>}
+                </span>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={art}
+                  alt=""
+                  width={200}
+                  height={180}
+                  className="h-24 w-24 shrink-0 object-contain transition-transform duration-300 ease-brand group-hover:-translate-y-1 md:h-40 md:w-44"
+                />
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </StoryShell>
   );
 }

@@ -1,3 +1,4 @@
+import { photoOfPost } from '@/lib/journal';
 import { SITE_URL, site } from './site';
 import { faqs } from '@/content/faqs';
 import type { Post } from '@/content/blog/types';
@@ -72,7 +73,7 @@ export function articleSchema(post: Post) {
     '@type': 'BlogPosting',
     headline: post.title,
     description: post.excerpt,
-    image: abs(`/media/${post.cover}.jpg`),
+    image: abs(photoOfPost(post).jpg),
     datePublished: post.date,
     dateModified: post.updated ?? post.date,
     author: { '@type': 'Organization', name: site.name },

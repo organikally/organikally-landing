@@ -33,7 +33,7 @@ export function libraryMetadata(section: Section, slug: string): Metadata {
   const path = pagePath(page);
   const cover = coverFor(page);
   // Social cards cannot render SVG placeholders.
-  const image = cover.endsWith('.svg') ? '/hero/poster.jpg' : cover;
+  const image = cover.endsWith('.svg') ? '/share/home.jpg' : cover;
   return {
     title: page.seoTitle,
     description: page.description,

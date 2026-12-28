@@ -1,12 +1,11 @@
 import Link from 'next/link';
-import { Plus } from 'lucide-react';
 import JsonLd from '@/components/seo/JsonLd';
 import LibraryBody from '@/components/library/LibraryBody';
 import PageList from '@/components/library/PageList';
 import Picture from '@/components/library/Picture';
 import ProductCallout from '@/components/library/ProductCallout';
 import RichText, { plainText } from '@/components/library/RichText';
-import { CARD } from '@/components/store/ui/styles';
+import { Questions } from '@/components/read/Prose';
 import { formatDate } from '@/lib/format';
 import { getEntry, getSources, neighbours, pagePath, relatedPages } from '@/lib/library';
 import { coverMedia, pageFigures } from '@/lib/library/media';
@@ -88,29 +87,10 @@ export default async function GuideRecipe({
             ))}
           </div>
           <aside className="space-y-6 lg:sticky lg:top-40">
-            {page.faq.length > 0 && (
-              <section aria-labelledby="questions" className={CARD}>
-                <h2 id="questions" className="text-title">
-                  Questions
-                </h2>
-                <div className="mt-2 divide-y divide-line">
-                  {page.faq.map((f) => (
-                    <details key={f.q} className="group">
-                      <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-4 text-copy font-semibold text-ink [&::-webkit-details-marker]:hidden">
-                        {f.q}
-                        <Plus
-                          className="h-5 w-5 shrink-0 text-forest transition-transform duration-300 group-open:rotate-45"
-                          aria-hidden="true"
-                        />
-                      </summary>
-                      <p className="pb-6 text-copy text-ink">
-                        <RichText text={f.a} />
-                      </p>
-                    </details>
-                  ))}
-                </div>
-              </section>
-            )}
+            <Questions
+              title="Questions"
+              items={page.faq.map((f) => ({ q: f.q, a: <RichText text={f.a} /> }))}
+            />
             <div className="space-y-3 px-6 text-note text-ink-muted md:px-8">
               <p>The Organikally Kitchen, {formatDate(published)}</p>
               {sources.length > 0 && (

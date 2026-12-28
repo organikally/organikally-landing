@@ -1,18 +1,17 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeft } from 'lucide-react';
-import SiteHeader from '@/components/layout/SiteHeader';
-import SiteFooter from '@/components/layout/SiteFooter';
-import PostBody from '@/components/blog/PostBody';
+import PostBody, { headingsOf } from '@/components/blog/PostBody';
 import KeepReading from '@/components/library/KeepReading';
-import { topicFor } from '@/lib/library/topicFor';
-import Media from '@/components/ui/Media';
+import TopicShelf from '@/components/library/TopicShelf';
+import PageVideo from '@/components/read/PageVideo';
+import ReadingPage, { SourceNote } from '@/components/read/ReadingPage';
 import JsonLd from '@/components/seo/JsonLd';
 import { posts, getPost } from '@/content/blog/posts';
 import { formatDate } from '@/lib/format';
+import { photoOfPost } from '@/lib/journal';
+import { topicFor } from '@/lib/library/topicFor';
 import { articleSchema, breadcrumbSchema, faqPageSchema } from '@/lib/schema';
-import { whatsapp } from '@/lib/site';
+import { videoFor, videoSchema } from '@/lib/videos';
 
 export const revalidate = 3600;
 
@@ -37,7 +36,7 @@ export async function generateMetadata({
       title: post.seoTitle ?? post.title,
       description: post.seoDescription ?? post.excerpt,
       publishedTime: post.date,
-      images: [{ url: `/media/${post.cover}.jpg`, width: 1300, height: 866, alt: post.coverAlt }],
+      images: [{ url: photoOfPost(post).jpg, width: 1200, height: 800, alt: photoOfPost(post).alt }],
     },
   };
 }
@@ -49,6 +48,9 @@ export default async function JournalPost({ params }: { params: Promise<{ slug: 
 
   // Per-post FAQPage from any `faq` blocks (entity/AEO signal; mirrors visible text).
   const faqItems = post.body.flatMap((b) => (b.type === 'faq' ? b.items : []));
+  const photo = photoOfPost(post);
+  const video = videoFor(`/journal/${post.slug}/`);
+  const topic = topicFor(`${post.title} ${post.tags.join(' ')}`);
 
   return (
     <>
@@ -61,90 +63,39 @@ export default async function JournalPost({ params }: { params: Promise<{ slug: 
             { name: post.title, path: `/journal/${post.slug}/` },
           ]),
           ...(faqItems.length ? [faqPageSchema(faqItems)] : []),
+          ...(video ? [videoSchema(video)] : []),
         ]}
       />
-      <SiteHeader />
-      <main id="main" className="min-h-dvh bg-paper pt-10 md:pt-14">
-        <article className="mx-auto max-w-[52rem] px-5 pb-24 md:px-10">
-          <Link
-            href="/journal/"
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-yellow-ink hover:text-ink"
-          >
-            <ArrowLeft className="h-4 w-4" /> Journal
-          </Link>
-          <p className="mt-8 flex flex-wrap gap-x-3 gap-y-1 text-sm font-medium text-yellow-ink">
-            {post.tags.map((t) => (
-              <span key={t}>{t}</span>
-            ))}
-          </p>
-          <h1 className="mt-3 text-[clamp(2.2rem,5vw,3.4rem)] font-semibold leading-tight text-ink">
-            {post.title}
-          </h1>
-          <p className="mt-4 text-ink-muted">
-            {post.author} · {formatDate(post.date)} · {post.readingMinutes} min read
-            {post.updated && post.updated !== post.date && (
-              <span className="text-ink-faint"> · Updated {formatDate(post.updated)}</span>
-            )}
-          </p>
-          <Media
-            name={post.cover}
-            alt={post.coverAlt}
-            width={1300}
-            height={866}
-            eager
-            className="mt-8 aspect-[3/2] w-full rounded-media shadow-media"
-            sizes="(min-width: 832px) 47rem, 100vw"
+      <ReadingPage
+        crumbs={[{ href: '/journal/', label: 'Journal' }]}
+        title={post.title}
+        meta={`${post.author}, ${formatDate(post.updated ?? post.date)}. ${post.readingMinutes} minute read`}
+        lead={post.excerpt}
+        picture={
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={photo.src}
+            srcSet={`${photo.small} 640w, ${photo.src} 1200w`}
+            sizes="(min-width: 1024px) 460px, 100vw"
+            alt={photo.alt}
+            width={1200}
+            height={800}
+            fetchPriority="high"
+            className="aspect-[3/2] w-full rounded-card object-cover lg:aspect-[5/4]"
           />
-          <hr className="my-10 border-line" />
-          <PostBody blocks={post.body} />
-
-          {post.sources && post.sources.length > 0 && (
-            <section className="mt-14 border-t border-line pt-8">
-              <h2 className="text-sm font-semibold uppercase tracking-wide text-ink-faint">
-                Sources
-              </h2>
-              <ul className="mt-4 space-y-2 text-sm text-ink-muted">
-                {post.sources.map((s, i) => (
-                  <li key={i} className="flex gap-3">
-                    <span className="text-ink-faint tnum">{i + 1}.</span>
-                    <a
-                      href={s.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-yellow-ink underline-offset-2 hover:underline"
-                    >
-                      {s.label}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-              <p className="mt-6 text-xs leading-relaxed text-ink-faint">
-                This article is general information about food and traditional use, not medical
-                advice. For any health concern, consult a qualified doctor or dietitian.
-              </p>
-            </section>
-          )}
-
-          <KeepReading topic={topicFor(`${post.title} ${post.tags.join(' ')}`)} about={post.title} />
-
-          <div className="mt-16 overflow-hidden rounded-card bg-ink p-8 text-center shadow-panel md:p-10">
-            <p className="text-2xl font-semibold text-paper">
-              Taste the difference for yourself.
-            </p>
-            <div className="mt-6 flex justify-center">
-              <a
-                href={whatsapp()}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-full bg-yellow px-7 py-3.5 font-semibold text-ink transition duration-300 ease-brand hover:bg-yellow-deep"
-              >
-                Order on WhatsApp
-              </a>
-            </div>
-          </div>
-        </article>
-      </main>
-      <SiteFooter />
+        }
+        stops={headingsOf(post.body)}
+        after={
+          <>
+            <TopicShelf topic={topic} />
+            <KeepReading topic={topic} about={post.title} />
+          </>
+        }
+      >
+        {video && <PageVideo video={video} />}
+        <PostBody blocks={post.body} />
+        <SourceNote sources={post.sources ?? []} />
+      </ReadingPage>
     </>
   );
 }

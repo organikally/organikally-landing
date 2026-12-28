@@ -1,112 +1,62 @@
 import Link from 'next/link';
 import type { Block } from '@/content/blog/types';
+import { H2, H3, LINK_IN_TEXT, List, P, Questions, Table, stopsOf } from '@/components/read/Prose';
 
-/** Internal (site-relative) hrefs use next/link; external open in a new tab. */
+/** Pages of this site open here; anyone else's open in a new tab. */
 function BodyLink({ href, label }: { href: string; label: string }) {
-  if (href.startsWith('http')) {
-    return (
-      <a href={href} target="_blank" rel="noopener noreferrer" className="font-semibold text-yellow-ink underline-offset-2 hover:underline">
-        {label}
-      </a>
-    );
-  }
+  const outside = href.startsWith('http');
   return (
-    <Link href={href} className="font-semibold text-yellow-ink underline-offset-2 hover:underline">
+    <Link
+      href={href}
+      {...(outside ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+      className={LINK_IN_TEXT}
+    >
       {label}
     </Link>
   );
 }
 
+export const headingsOf = (blocks: Block[]) =>
+  stopsOf(blocks.flatMap((b) => (b.type === 'h2' ? [b.text] : [])));
+
 export default function PostBody({ blocks }: { blocks: Block[] }) {
+  const ids = headingsOf(blocks);
+  let h = -1;
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 [&>:first-child]:pt-0">
       {blocks.map((b, i) => {
         switch (b.type) {
           case 'h2':
+            h += 1;
             return (
-              <h2 key={i} className="pt-4 text-3xl font-semibold text-ink">
+              <H2 key={i} id={ids[h]!.id}>
                 {b.text}
-              </h2>
+              </H2>
             );
           case 'h3':
-            return (
-              <h3 key={i} className="pt-2 text-2xl font-semibold text-ink">
-                {b.text}
-              </h3>
-            );
+            return <H3 key={i}>{b.text}</H3>;
           case 'ul':
-            return (
-              <ul key={i} className="space-y-2.5 pl-1">
-                {b.items.map((it, j) => (
-                  <li key={j} className="flex gap-3 text-lg leading-relaxed text-ink">
-                    <span className="mt-3 h-1.5 w-1.5 shrink-0 rounded-full bg-yellow-deep" />
-                    {it}
-                  </li>
-                ))}
-              </ul>
-            );
+            return <List key={i} items={b.items} />;
           case 'quote':
             return (
               <blockquote
                 key={i}
-                className="my-4 text-[1.6rem] italic leading-snug tracking-[-0.01em] text-ink"
+                className="py-4 text-pretty font-display text-[1.75rem] leading-10 text-forest"
               >
                 {b.text}
               </blockquote>
             );
           case 'table':
-            return (
-              <div key={i} className="overflow-x-auto rounded-card border border-line bg-surface">
-                <table className="w-full min-w-[30rem] text-left text-[0.95rem]">
-                  {b.caption && (
-                    <caption className="px-5 pt-4 text-left font-semibold text-ink">{b.caption}</caption>
-                  )}
-                  <thead>
-                    <tr className="border-b border-line">
-                      {b.head.map((h, j) => (
-                        <th key={j} scope="col" className="px-5 py-3 font-semibold text-ink">
-                          {h}
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {b.rows.map((r, j) => (
-                      <tr key={j} className="border-b border-line align-top last:border-0">
-                        {r.map((c, k) => (
-                          <td key={k} className="px-5 py-3 text-ink">
-                            {c}
-                          </td>
-                        ))}
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            );
+            return <Table key={i} caption={b.caption} head={b.head} rows={b.rows} />;
           case 'faq':
-            return (
-              <div key={i} className="my-4 space-y-5 rounded-card border border-line bg-surface p-6 md:p-8">
-                {b.items.map((it, j) => (
-                  <div key={j} className="border-b border-line pb-5 last:border-0 last:pb-0">
-                    <p className="text-lg font-semibold text-ink">{it.q}</p>
-                    <p className="mt-2 leading-relaxed text-ink-muted">{it.a}</p>
-                  </div>
-                ))}
-              </div>
-            );
+            return <Questions key={i} items={b.items} />;
           case 'links':
             return (
-              <div key={i} className="my-4 rounded-card border border-line bg-surface p-6 md:p-7">
-                {b.heading && (
-                  <p className="text-sm font-semibold uppercase tracking-wide text-yellow-ink">
-                    {b.heading}
-                  </p>
-                )}
-                <ul className="mt-3 space-y-2">
-                  {b.items.map((it, j) => (
-                    <li key={j} className="flex gap-3 leading-relaxed text-ink">
-                      <span className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-yellow-deep" />
+              <div key={i} className="rounded-card bg-market-pista p-6">
+                {b.heading && <p className="text-copy font-semibold text-ink">{b.heading}</p>}
+                <ul className="mt-2">
+                  {b.items.map((it) => (
+                    <li key={it.href} className="py-1 text-copy">
                       <BodyLink href={it.href} label={it.label} />
                     </li>
                   ))}
@@ -114,11 +64,7 @@ export default function PostBody({ blocks }: { blocks: Block[] }) {
               </div>
             );
           default:
-            return (
-              <p key={i} className="text-lg leading-relaxed text-ink">
-                {b.text}
-              </p>
-            );
+            return <P key={i}>{b.text}</P>;
         }
       })}
     </div>
