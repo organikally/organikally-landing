@@ -57,7 +57,7 @@ export default function Tile({
         <Link href={href} prefetch={false} aria-label={p.name} className="block">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={photoOf(p.slug, p.images[2] ?? p.primary_image)}
+            src={photoOf(p.slug, p.images[2] ?? p.primary_image) || undefined}
             alt=""
             width={640}
             height={640}
