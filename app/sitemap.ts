@@ -3,6 +3,7 @@ import { SITE_URL } from '@/lib/site';
 import { posts } from '@/content/blog/posts';
 import { getSitemapEntries, getSitemapCategories, getRecipeSitemapEntries } from '@/lib/store/api';
 import { categoryHref } from '@/lib/store/categories';
+import { KHAPLI_PATH } from '@/lib/store/khapli';
 import { pagePath, releasedPages } from '@/lib/library';
 import { coverMedia, pageFigures } from '@/lib/library/media';
 import { releaseDate } from '@/lib/library/release';
@@ -32,6 +33,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_URL}/journal/`, lastModified: now, changeFrequency: 'weekly', priority: 0.7 },
     // Storefront listing. Cart/checkout/account are intentionally excluded (noindex).
     { url: `${SITE_URL}/store/`, lastModified: now, changeFrequency: 'daily', priority: 0.9 },
+    { url: `${SITE_URL}${KHAPLI_PATH}`, changeFrequency: 'daily', priority: 0.9 },
     { url: `${SITE_URL}/recipes/`, lastModified: now, changeFrequency: 'weekly', priority: 0.7 },
     ...marketing.map((path) => ({
       url: `${SITE_URL}${path}`,

@@ -62,7 +62,10 @@ export function Table({
   caption,
   head,
   rows,
+  fit = false,
 }: {
+  /** Three or four short columns that must all show on a phone, with no sideways slide. */
+  fit?: boolean;
   caption?: string;
   head: ReactNode[];
   rows: ReactNode[][];
@@ -71,11 +74,17 @@ export function Table({
     <div className="overflow-hidden rounded-card bg-white">
       {caption && <p className="px-6 pb-2 pt-6 text-copy font-semibold text-ink">{caption}</p>}
       <div className="overflow-x-auto pb-2" tabIndex={0} role="region" aria-label={caption ?? 'Table'}>
-        <table className="w-full min-w-[30rem] text-left text-copy text-ink">
+        <table
+          className={`w-full text-left text-ink ${fit ? 'text-note md:text-copy' : 'min-w-[30rem] text-copy'}`}
+        >
           <thead>
             <tr>
               {head.map((h, i) => (
-                <th key={i} scope="col" className="bg-market-pista px-6 py-3 font-semibold">
+                <th
+                  key={i}
+                  scope="col"
+                  className={`bg-market-pista py-3 font-semibold ${fit ? 'px-3 md:px-6' : 'px-6'}`}
+                >
                   {h}
                 </th>
               ))}
@@ -85,7 +94,10 @@ export function Table({
             {rows.map((r, i) => (
               <tr key={i} className="align-top even:bg-market-ground">
                 {r.map((c, j) => (
-                  <td key={j} className={`px-6 py-3 ${j === 0 ? 'font-semibold' : ''}`}>
+                  <td
+                    key={j}
+                    className={`py-3 ${fit ? 'px-3 md:px-6' : 'px-6'} ${j === 0 ? 'font-semibold' : ''}`}
+                  >
                     {c}
                   </td>
                 ))}
