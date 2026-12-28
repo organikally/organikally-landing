@@ -8,7 +8,7 @@ import { useAuth } from '@/lib/store/auth-context';
 import { ApiError } from '@/lib/store/client';
 import { safeNext } from '@/lib/store/safe-next';
 import { LIMITS } from '@/lib/store/limits';
-import { passwordOk, PASSWORD_HELP } from '@/lib/store/account-rules';
+import { emailSuggestion, passwordOk, PASSWORD_HELP } from '@/lib/store/account-rules';
 import ConsentLine from '@/components/store/ConsentLine';
 import { BTN_PRIMARY, FIELD, LABEL, LINK } from '@/components/store/ui/styles';
 import { Notice } from '@/components/store/ui/Notice';
@@ -35,6 +35,8 @@ export default function SignupForm() {
   useEffect(() => {
     if (ready && isAuthed) router.replace(next);
   }, [ready, isAuthed, router, next]);
+
+  const suggested = emailSuggestion(email);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -123,6 +125,15 @@ export default function SignupForm() {
             onChange={(e) => setEmail(e.target.value)}
             className={FIELD}
           />
+          {suggested && (
+            <p className="mt-2 text-note text-ink" role="status">
+              Did you mean{' '}
+              <button type="button" onClick={() => setEmail(suggested)} className={LINK}>
+                {suggested}
+              </button>
+              ?
+            </p>
+          )}
         </div>
         <div>
           <label htmlFor="phone" className={LABEL}>

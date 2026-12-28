@@ -22,6 +22,7 @@ import {
   ShipmentCard,
 } from '@/components/store/order/OrderBody';
 import OrderTimeline from '@/components/store/order/OrderTimeline';
+import BuyAgain from '@/components/store/order/BuyAgain';
 import DocumentsCard from '@/components/store/order/DocumentsCard';
 import RateDelivery from '@/components/store/order/RateDelivery';
 import ReturnsCard from '@/components/store/order/ReturnsCard';
@@ -236,6 +237,11 @@ export default function OrderDetailView({
         Order <span className="break-all font-semibold">{order.code}</span>, placed{' '}
         {formatDateTime(order.created_at)}
       </p>
+      {!unpaid && !order.is_replacement && (
+        <div className="mt-4">
+          <BuyAgain order={order} />
+        </div>
+      )}
 
       <div className="mt-6 space-y-3" aria-live="polite">
         {flash && (

@@ -2,6 +2,7 @@ import { Check, Circle, Package, Truck, CreditCard, RotateCcw, XCircle, Home } f
 import { formatDateTime } from '@/lib/format';
 import { progressSteps, timelineItems } from '@/lib/store/order-state';
 import { CARD } from '@/components/store/ui/styles';
+import ExpectedDelivery from './ExpectedDelivery';
 import type { OrderEvent, StoreOrderView } from '@/lib/store/types';
 
 // Five-step progress strip, then the full history (status changes, courier scans and
@@ -9,7 +10,7 @@ import type { OrderEvent, StoreOrderView } from '@/lib/store/types';
 export default function OrderTimeline({
   order,
 }: {
-  order: Pick<StoreOrderView, 'status' | 'events' | 'timeline'>;
+  order: Pick<StoreOrderView, 'status' | 'events' | 'timeline' | 'expected_from' | 'expected_by'>;
 }) {
   const steps = progressSteps(order);
   const items = timelineItems(order);
@@ -18,6 +19,7 @@ export default function OrderTimeline({
       <h2 id="timeline-h" className="text-title">
         Order progress
       </h2>
+      <ExpectedDelivery order={order} className="mt-2" />
 
       {steps ? (
         <ol className="mt-5 grid grid-cols-5 gap-1" aria-label="Progress">

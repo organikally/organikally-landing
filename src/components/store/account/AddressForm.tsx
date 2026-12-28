@@ -6,6 +6,8 @@ import AddressFields, { addressGaps, goToGap } from '@/components/store/AddressF
 import { BTN_PRIMARY, BTN_SECONDARY } from '@/components/store/ui/styles';
 import { Notice } from '@/components/store/ui/Notice';
 import { errorMessage } from '@/lib/store/client';
+import { fillFromPincode } from '@/lib/store/address-check';
+import { usePincodePlace } from '@/lib/store/use-pincode-place';
 import type { Address } from '@/lib/store/types';
 
 export const EMPTY_ADDRESS: Address = {
@@ -40,7 +42,10 @@ export default function AddressForm({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const prefix = `addr-${initial.id ?? 'new'}`;
-  const gaps = addressGaps(form);
+  const place = usePincodePlace(form.pincode.trim(), (found) =>
+    setForm((f) => fillFromPincode(f, found)),
+  );
+  const gaps = addressGaps(form, place);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
