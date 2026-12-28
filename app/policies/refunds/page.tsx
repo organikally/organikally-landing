@@ -35,7 +35,10 @@ export default async function RefundPolicyPage() {
             <>
               <p>
                 You can cancel an order yourself from your{' '}
-                <Link href="/store/orders/" className="font-semibold text-forest underline underline-offset-4 hover:text-forest-deep">
+                <Link
+                  href="/store/orders/"
+                  className="font-semibold text-forest underline underline-offset-4 hover:text-forest-deep"
+                >
                   orders page
                 </Link>
                 , any time before it ships. If you have not paid, nothing is charged. If you have
@@ -78,8 +81,8 @@ export default async function RefundPolicyPage() {
               <p>
                 Open the delivered order in your account and choose “Return or replace an item”.
                 Pick the items, tell us what went wrong and add clear photos of the product and its
-                packaging (up to 6). The request window is {windowLabel} from delivery; your order page
-                shows exactly when it closes.
+                packaging (up to 6). The request window is {windowLabel} from delivery; your order
+                page shows exactly when it closes.
               </p>
               <p>
                 We review every request. Updates show on your returns page, where you can follow it
@@ -94,9 +97,9 @@ export default async function RefundPolicyPage() {
           body: (
             <>
               <p>
-                Approved refunds go back to your original payment method through our payment
-                partner (Razorpay). Once the refund is processed, banks typically credit the amount
-                in 5–7 business days. Your order page shows each refund as started and as processed.
+                Approved refunds go back to your original payment method through our payment partner
+                (Razorpay). Once the refund is processed, banks typically credit the amount in 5–7
+                business days. Your order page shows each refund as started and as processed.
               </p>
               <p>
                 Where you’d prefer a replacement over a refund, we’ll ship one at no extra cost,
@@ -109,10 +112,10 @@ export default async function RefundPolicyPage() {
           heading: 'Failed or duplicate payments',
           body: (
             <p>
-              If a payment fails, your order stays saved and you can pay for it again from the
-              order page. If money was debited but no order was created, the payment gateway
-              auto-reverses it, usually within 5–7 business days. If it doesn’t, open a support
-              request with the payment reference and we’ll chase it with Razorpay.
+              If a payment fails, your order stays saved and you can pay for it again from the order
+              page. If money was debited but no order was created, the payment gateway auto-reverses
+              it, usually within 5–7 business days. If it doesn’t, open a support request with the
+              payment reference and we’ll chase it with Razorpay.
             </p>
           ),
         },
@@ -120,7 +123,7 @@ export default async function RefundPolicyPage() {
           heading: 'Invoices and credit notes',
           body: (
             <p>
-              Your GST invoice appears on the order page once your order is packed, and any
+              When the GST invoice for your order is issued, it appears on the order page. Any
               refund after that comes with a credit note.
             </p>
           ),

@@ -3,20 +3,25 @@
 import type { ReactNode } from 'react';
 import { INDIAN_STATES } from '@/lib/store/states';
 import { LIMITS } from '@/lib/store/limits';
-import type { Address } from '@/lib/store/types';
+import { addressClash } from '@/lib/store/address-check';
+import type { Address, PincodePlace } from '@/lib/store/types';
 
 export type AddressTextField = 'name' | 'phone' | 'line1' | 'line2' | 'city' | 'state' | 'pincode';
 export type AddressGaps = Partial<Record<AddressTextField, string>>;
 
 /** What is still wrong with a typed address, in the order the form asks for it. */
-export function addressGaps(a: Address): AddressGaps {
+export function addressGaps(a: Address, place?: PincodePlace | null): AddressGaps {
   const gaps: AddressGaps = {};
+  const clash = addressClash(a, place);
   if (a.pincode.trim().length !== 6) gaps.pincode = 'Enter the 6 digit pincode.';
   if (!a.name.trim()) gaps.name = 'Enter the name for the parcel.';
   if (a.phone.replace(/\D/g, '').length < 10) gaps.phone = 'Enter a 10 digit mobile number.';
   if (!a.line1.trim()) gaps.line1 = 'Enter the flat or house number and street.';
+  else if (clash.line1) gaps.line1 = clash.line1;
   if (!a.city.trim()) gaps.city = 'Enter the city or town.';
+  else if (clash.city) gaps.city = clash.city;
   if (!a.state.trim()) gaps.state = 'Choose the state.';
+  else if (clash.state) gaps.state = clash.state;
   return gaps;
 }
 

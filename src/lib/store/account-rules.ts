@@ -12,7 +12,8 @@ export function passwordOk(pw: string): boolean {
   return classes >= 3;
 }
 
-export const PASSWORD_HELP = 'At least 8 characters, mixing upper and lower case, a number or a symbol.';
+export const PASSWORD_HELP =
+  'At least 8 characters, mixing upper and lower case, a number or a symbol.';
 
 /**
  * The server accepts a blank phone (clears it) or 7 to 15 digits with only + - ( ) and spaces
@@ -31,6 +32,27 @@ export function phoneProblem(raw: string): string | null {
 /** A plain check that an email looks like one (the server checks properly). */
 export function looksLikeEmail(v: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim());
+}
+
+const RIGHT_DOMAINS: [string, RegExp][] = [
+  [
+    'gmail.com',
+    /^(gmail|gmial|gmal|gmai|gamil|gnail|gmaill|gmali|gmall|gmil|gemail)\.(com?|con|cm|om|in)$/,
+  ],
+  ['yahoo.com', /^(yahoo|yaho|yahooo|yhoo|yaoo|yahho)\.(com?|con|cm|om)$/],
+  ['hotmail.com', /^(hotmail|hotmial|hotmal|hotmai|hotmil)\.(com?|con|cm|om)$/],
+  ['outlook.com', /^(outlook|outlok|outloo|outllok)\.(com?|con|cm|om)$/],
+  ['rediffmail.com', /^(rediffmail|redifmail|rediffmial)\.(com?|con|cm|om)$/],
+];
+
+/** "asha@gmial.com" → "asha@gmail.com" when the address looks mistyped, else null. */
+export function emailSuggestion(v: string): string | null {
+  const [name, domain, extra] = v.trim().split('@');
+  if (!name || !domain || extra !== undefined) return null;
+  const typed = domain.toLowerCase();
+  const near = RIGHT_DOMAINS.find(([, slips]) => slips.test(typed));
+  const right = near ? near[0] : typed.replace(/\.(con|vom|cmo|ocm)$/, '.com');
+  return right === typed ? null : `${name}@${right}`;
 }
 
 /** The word a shopper types to confirm closing their account. */

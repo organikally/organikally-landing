@@ -72,7 +72,7 @@ export default function DocumentsCard({ order }: { order: StoreOrderView }) {
       </h2>
       {!hasDocs ? (
         <p className="mt-2 text-note text-ink-muted">
-          Your GST invoice appears here once your order has been packed, and we email you a link to
+          When the GST invoice for this order is issued, it appears here and we email you a link to
           it.
         </p>
       ) : error ? (

@@ -10,6 +10,8 @@ import { outcomeNotice, type OutcomeNotice } from '@/lib/store/payment-flow';
 import { confirmationState, pollDelayMs, shouldKeepPolling } from '@/lib/store/order-state';
 import { rupees } from '@/components/market/money';
 import OrderBody from './OrderBody';
+import ExpectedDelivery from './ExpectedDelivery';
+import VerifyEmailNotice from '@/components/store/VerifyEmailNotice';
 import { ErrorPanel, LoadingBlock, Notice } from '@/components/store/ui/Notice';
 import { BTN_PRIMARY, BTN_SECONDARY, PAGE } from '@/components/store/ui/styles';
 
@@ -130,6 +132,8 @@ export default function OrderConfirmationView({
         <p className="mx-auto mt-4 max-w-xl break-words text-lead text-ink">
           {head.body(order.code)}
         </p>
+        <ExpectedDelivery order={order} className="mt-2 md:!text-lead" />
+        {state === 'paid' && <VerifyEmailNotice forOrder className="mt-6 max-w-xl text-left" />}
 
         {gaveUp && (
           <div className="mx-auto mt-5 max-w-xl text-left">

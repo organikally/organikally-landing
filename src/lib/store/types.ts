@@ -307,7 +307,20 @@ export type ShippingQuote = {
   free_shipping_applied?: boolean;
 };
 
-export type Serviceability = { pincode: string; serviceable: boolean };
+/** What a pincode says about its address. City and state are null when they are not certain. */
+export type PincodePlace = {
+  city: string | null;
+  state: string | null;
+  states: string[];
+  /** Known cities that cannot belong to the pincode, in small letters. */
+  wrong_cities: string[];
+};
+
+export type Serviceability = {
+  pincode: string;
+  serviceable: boolean;
+  place?: PincodePlace | null;
+};
 
 // §5.5 checkout response. `razorpay.order_id` is null for a free order (total 0):
 // there is nothing to pay, so the payment window must not open.
@@ -412,6 +425,9 @@ export type StoreOrderView = {
   invoice_number?: string | null;
   created_at: string;
   paid_at?: string | null;
+  /** The days the parcel should arrive between; null when nothing is on its way. */
+  expected_from?: string | null;
+  expected_by?: string | null;
   // Only on GET /store/orders/{code}:
   returns?: ReturnView[];
   return_window?: ReturnWindow;
@@ -435,6 +451,8 @@ export type PublicTrackOrder = Pick<
   | 'events'
   | 'cancel_requested'
   | 'created_at'
+  | 'expected_from'
+  | 'expected_by'
 >;
 
 // POST /store/orders/{code}/pay

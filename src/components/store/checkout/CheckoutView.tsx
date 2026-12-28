@@ -39,6 +39,8 @@ import StoreImage from '@/components/store/StoreImage';
 import { SummaryRow } from '@/components/store/SummaryRows';
 import { LoadingBlock, Notice } from '@/components/store/ui/Notice';
 import { choice } from '@/components/store/ui/styles';
+import { addressClash, fillFromPincode } from '@/lib/store/address-check';
+import { usePincodePlace } from '@/lib/store/use-pincode-place';
 import type { Address, RazorpayBlock, ShippingQuote } from '@/lib/store/types';
 
 const EMPTY_ADDRESS: Address = {
@@ -243,14 +245,29 @@ export default function CheckoutView({ policy }: { policy: PolicyNumbers }) {
 
   const setField = (k: AddressTextField, v: string) => setForm((f) => ({ ...f, [k]: v }));
 
-  const gaps = usingNew ? addressGaps(form) : {};
+  const place = usePincodePlace(pincode, (found) => {
+    if (usingNew) setForm((f) => fillFromPincode(f, found));
+  });
+  const gaps = usingNew ? addressGaps(form, place) : {};
   const validNewAddress = Object.keys(gaps).length === 0;
   // Gaps are pointed out only after Pay is pressed, not while the shopper is still typing.
   const [tried, setTried] = useState(false);
 
+  const selectedAddress = !usingNew ? addresses.find((a) => a.id === selectedId) : undefined;
+  // Saved before addresses were checked: say what is wrong and let it be fixed right here.
+  const savedProblem = selectedAddress && Object.values(addressClash(selectedAddress, place))[0];
+  const fixSaved = () => {
+    if (!selectedAddress) return;
+    const { id: _id, is_default: _default, label: _label, ...rest } = selectedAddress;
+    setForm({ ...rest, line2: rest.line2 ?? '' });
+    setSelectedId('');
+    setTried(true);
+  };
+
   const canPay =
     items.length > 0 &&
     !hasOOS &&
+    !savedProblem &&
     serviceable === true &&
     priceOk &&
     (usingNew ? validNewAddress : !!selectedId);
@@ -260,6 +277,10 @@ export default function CheckoutView({ policy }: { policy: PolicyNumbers }) {
     if (!canPay) {
       setTried(true);
       if (!validNewAddress) goToGap('ship', gaps);
+      else if (savedProblem)
+        document
+          .getElementById('address-problem')
+          ?.scrollIntoView({ block: 'center', behavior: 'smooth' });
       else if (serviceable !== true) {
         document
           .getElementById('delivery-check')
@@ -269,8 +290,6 @@ export default function CheckoutView({ policy }: { policy: PolicyNumbers }) {
     }
     void placeOrder();
   };
-
-  const selectedAddress = !usingNew ? addresses.find((a) => a.id === selectedId) : undefined;
 
   const finish = (code: string, hint?: 'paid') => {
     forgetAttempt(attemptStorage());
@@ -669,6 +688,16 @@ export default function CheckoutView({ policy }: { policy: PolicyNumbers }) {
                 <span className="text-copy font-semibold text-ink">Use a new address</span>
               </label>
               {!usingNew && deliveryCheck && <div className="pt-1">{deliveryCheck}</div>}
+              {savedProblem && (
+                <div id="address-problem">
+                  <Notice tone="warn">
+                    {savedProblem}{' '}
+                    <button type="button" onClick={fixSaved} className="font-semibold underline">
+                      Fix this address
+                    </button>
+                  </Notice>
+                </div>
+              )}
             </div>
           )}
 

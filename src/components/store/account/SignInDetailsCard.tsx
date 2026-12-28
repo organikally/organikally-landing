@@ -94,7 +94,7 @@ export default function SignInDetailsCard() {
   };
 
   return (
-    <section className={CARD} aria-labelledby="signin-title">
+    <section id="sign-in-details" className={`${CARD} scroll-mt-28`} aria-labelledby="signin-title">
       <h2 id="signin-title" className="text-title">
         Sign-in details
       </h2>
