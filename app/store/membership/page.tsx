@@ -31,7 +31,7 @@ export function generateMetadata(): Metadata {
       description:
         'Free delivery, member savings and Organikally Coins that go further. One annual membership.',
       url: `${SITE_URL}/store/membership/`,
-      images: [{ url: '/hero/poster.jpg', width: 1280, height: 720, alt: 'Organikally Club' }],
+      images: [{ url: '/share/club.jpg', width: 1200, height: 630, alt: 'Organikally Club' }],
     },
   };
 }

@@ -70,13 +70,13 @@ export const metadata: Metadata = {
     title: 'Organikally, Cold-Pressed Organic Mustard Oil & Pantry',
     description:
       'Made from organically grown seed, cold-pressed the slow way. Mustard oil, pulses & khand.',
-    images: [{ url: '/hero/poster.jpg', width: 1280, height: 720, alt: 'Organikally cold-pressed yellow mustard oil' }],
+    images: [{ url: '/share/home.jpg', width: 1200, height: 630, alt: 'Organikally atta, dals, khand and mustard oil on a carved wooden table' }],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'Organikally, Cold-Pressed Organic Mustard Oil & Pantry',
     description: 'Made from organically grown seed, cold-pressed the slow way.',
-    images: ['/hero/poster.jpg'],
+    images: ['/share/home.jpg'],
   },
 };
 

@@ -49,9 +49,9 @@ export function generateMetadata(): Metadata {
       url: `${SITE_URL}/store/`,
       images: [
         {
-          url: '/media/home2/banner-shop.webp',
-          width: 1914,
-          height: 822,
+          url: '/share/shop.jpg',
+          width: 1200,
+          height: 630,
           alt: 'The Organikally shop',
         },
       ],

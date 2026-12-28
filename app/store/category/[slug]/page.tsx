@@ -47,7 +47,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
       description: intro,
       url: `${SITE_URL}${path}`,
       images: [
-        { url: '/hero/poster.jpg', width: 1280, height: 720, alt: `Organikally ${cat.label}` },
+        { url: '/share/shop.jpg', width: 1200, height: 630, alt: `Organikally ${cat.label}` },
       ],
     },
   };

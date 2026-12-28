@@ -144,7 +144,7 @@ export default async function ProductDetailPage({
 
           <div className="flex flex-col">
             <div className="flex flex-wrap items-center gap-2">
-              <p className="eyebrow eyebrow-bare text-ink-faint">{product.category}</p>
+              <p className="eyebrow text-ink-faint">{product.category}</p>
               {product.badges?.map((b) => (
                 <span
                   key={b}
