@@ -97,9 +97,7 @@ const PARTS = [
   'Costs people forget',
 ] as const;
 const stops = PARTS.map((label) => ({ id: slugOf(label), label }));
-const H2 = ({ children }: { children: (typeof PARTS)[number] }) => (
-  <Heading id={slugOf(children)}>{children}</Heading>
-);
+const H2 = ({ part }: { part: (typeof PARTS)[number] }) => <Heading id={slugOf(part)}>{part}</Heading>;
 
 export default function PricingCalculatorPage() {
   return (
@@ -137,9 +135,9 @@ export default function PricingCalculatorPage() {
           </div>
         </div>
         <div className="min-w-0 max-w-[46rem] space-y-6 [&>:first-child]:pt-0">
-        <H2>The pricing formula</H2>
+        <H2 part="The pricing formula" />
         <Table head={['Step', 'How it is worked out']} rows={formula.map(([term, meaning]) => [term, meaning])} />
-        <H2>A worked example</H2>
+        <H2 part="A worked example" />
         <P>
           Take a made-up {input.packSize} g pack of cookies, {input.unitsPerMonth.toLocaleString('en-IN')} packs a
           month, sold through a distributor.
@@ -170,7 +168,7 @@ export default function PricingCalculatorPage() {
           Ingredients are only about {Math.round((ex.material / ex.mrp) * 100)}% of this MRP. Volume, trade margins and
           the cost of selling move the price far more than most new makers expect.
         </P>
-        <H2>What drives the price in each category</H2>
+        <H2 part="What drives the price in each category" />
         <P>
           The formula is the same for every product. What changes is which cost is heaviest. Tax rates are the common
           ones since 22 September 2025, so check your HSN code against the{' '}
@@ -189,7 +187,7 @@ export default function PricingCalculatorPage() {
               c.drivers,
             ])}
           />
-        <H2>What large food companies keep</H2>
+        <H2 part="What large food companies keep" />
         <P>
           Operating margin is profit from running the business as a share of sales, before interest, depreciation and
           tax. It is not the same as the net profit you enter above. Branded products keep far more than commodities.
@@ -207,7 +205,7 @@ export default function PricingCalculatorPage() {
               </A>,
             ])}
           />
-        <H2>How companies actually set prices</H2>
+        <H2 part="How companies actually set prices" />
         <P>
           There are three common methods. A{' '}
           <A href="https://hinterhuber.com/wp-content/uploads/2021/03/Customer_value_based_pricing_strategies_obstacles_JoBS_2008-1.pdf">
@@ -232,7 +230,7 @@ export default function PricingCalculatorPage() {
           this so cheap that you doubt it? A bargain? Getting expensive? Too expensive to buy? The answers show the
           range that most people accept.
         </P>
-        <H2>Selling-side benchmarks</H2>
+        <H2 part="Selling-side benchmarks" />
         <P>
           Checked on {CHECKED}. Published fees and trade estimates are mixed here, so each row names its source. Fees
           change.
@@ -249,7 +247,7 @@ export default function PricingCalculatorPage() {
               )),
             ])}
           />
-        <H2>Costs people forget</H2>
+        <H2 part="Costs people forget" />
         <ul className="list-disc space-y-3 pl-6 text-[1.125rem] leading-8 text-ink marker:text-forest">
           <li>Weight lost in cleaning, baking, roasting, grinding and filling.</li>
           <li>Money earned back from oil cake, husk, peel or trimmings.</li>
