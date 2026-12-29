@@ -40,6 +40,8 @@ export type SignupInput = {
   email: string;
   password: string;
   phone?: string;
+  /** "Email me offers and news". Sent only when ticked. */
+  marketing_opt_in?: boolean;
   /** The consent tick. */
   terms_accepted: boolean;
 };

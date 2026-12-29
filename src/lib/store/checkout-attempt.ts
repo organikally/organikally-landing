@@ -22,6 +22,8 @@ export type FingerprintInput = {
   coupon?: string | null;
   /** Coins the shopper asked to use. The server counts them as part of the request. */
   coins?: number;
+  /** The buyer's note, when there is one. */
+  note?: string | null;
   address: {
     name?: string | null;
     phone?: string | null;
@@ -53,6 +55,8 @@ export function checkoutFingerprint(input: FingerprintInput): string {
     coupon: norm(input.coupon).toUpperCase(),
     coins: Math.max(0, Math.trunc(input.coins ?? 0)),
     address: [a.name, a.phone, a.line1, a.line2, a.city, a.state, a.pincode].map(norm),
+    // Left out when empty, so a purchase with no note keeps the key it always had.
+    ...(norm(input.note) ? { note: norm(input.note) } : {}),
   });
 }
 

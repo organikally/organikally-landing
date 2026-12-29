@@ -18,7 +18,7 @@ export default async function PrivacyPage() {
   return (
     <PolicyPage
       title="Privacy policy"
-      updated="2026-12-24"
+      updated="2026-12-29"
       intro="We collect the minimum needed to run a store: your account, your orders, and how the site is used. We don’t sell personal data."
       short={[
         { big: 'Never sold', small: 'couriers and the payment company get only what they need' },
@@ -70,7 +70,40 @@ export default async function PrivacyPage() {
             <p>
               Fulfilling and supporting your orders (including payment, delivery updates, returns,
               refunds and GST invoices), account access, fraud prevention and legally required records
-              (tax, consumer protection). We don’t send marketing emails, and we don’t sell or rent personal data to anyone.
+              (tax, consumer protection). We send offers and news by email only if you asked for them, and we don’t sell or rent personal data to anyone.
+            </p>
+          ),
+        },
+        {
+          heading: 'Cookies and measuring visits',
+          body: (
+            <>
+              <p>
+                When we have switched on visit counting, a bar at the bottom of the page asks first.
+                Only if you press Accept do we load Google Analytics, and Meta’s pixel if we use
+                it, to count visits and see which adverts bring people here. Until then neither is
+                loaded and nothing is sent to them. If you press “No thanks”, nothing is loaded.
+              </p>
+              <p>
+                We send them the pages you view, what you add to your cart and the order total and
+                items when you buy. We never send your name, email, phone, address or what you
+                search for, and web addresses are sent without anything after the “?”, apart from
+                campaign tags.
+              </p>
+              <p>
+                Your choice is kept in this browser. To change it, press “Cookie choices” at the
+                bottom of any page.
+              </p>
+            </>
+          ),
+        },
+        {
+          heading: 'Email about offers and news',
+          body: (
+            <p>
+              We send these only if you ticked the box when you signed up or switched them on in your
+              account’s Notification settings. Every one has an unsubscribe link that works without
+              signing in. Emails about your orders are part of the service and are always sent.
             </p>
           ),
         },
@@ -79,8 +112,8 @@ export default async function PrivacyPage() {
           body: (
             <p>
               Only the services needed to run the store: our payment gateway (Razorpay), courier
-              partners (name and address on the shipping label), and our hosting/infrastructure
-              providers. Each receives only what it needs.
+              partners (name and address on the shipping label), our hosting/infrastructure
+              providers, and, only if you accept cookies, Google and Meta for counting visits. Each receives only what it needs.
             </p>
           ),
         },

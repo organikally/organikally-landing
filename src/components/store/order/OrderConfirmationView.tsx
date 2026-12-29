@@ -9,6 +9,7 @@ import { usePayment } from '@/lib/store/use-payment';
 import { outcomeNotice, type OutcomeNotice } from '@/lib/store/payment-flow';
 import { confirmationState, pollDelayMs, shouldKeepPolling } from '@/lib/store/order-state';
 import { rupees } from '@/components/market/money';
+import { track } from '@/lib/analytics';
 import OrderBody from './OrderBody';
 import ExpectedDelivery from './ExpectedDelivery';
 import VerifyEmailNotice from '@/components/store/VerifyEmailNotice';
@@ -38,6 +39,26 @@ export default function OrderConfirmationView({
   const state = order ? confirmationState(order, hint) : null;
   const polling = state ? shouldKeepPolling(state) : false;
   const delay = pollDelayMs(attempt);
+
+  // Counted once per order, when the server says it is paid (never on a guess).
+  useEffect(() => {
+    if (!order || state !== 'paid') return;
+    // An old order opened again from an email or on another device is not a new sale.
+    const when = Date.parse(order.paid_at ?? order.created_at);
+    if (!Number.isFinite(when) || Date.now() - when > 2 * 60 * 60 * 1000) return;
+    track({
+      name: 'purchase',
+      transaction_id: order.code,
+      value_paise: order.total_paise,
+      shipping_paise: order.shipping_fee_paise,
+      items: order.items.map((i) => ({
+        slug: i.slug,
+        name: i.name,
+        price_paise: i.unit_price_paise,
+        qty: i.qty,
+      })),
+    });
+  }, [order, state]);
   const gaveUp = polling && delay === null;
 
   // Keep asking while the server says "confirming"; stop after about two minutes.

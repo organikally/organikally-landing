@@ -23,6 +23,7 @@ import { storeApi, errorMessage, GUEST_CART_KEY } from './client';
 import { createCartQueue, NOTHING_WANTED, withWanted, type Wanted } from './cart-queue';
 import { guestCart, withAdded, without, withoutMoved, withQty, type AddInput } from './guest-cart';
 import { useAuth } from './auth-context';
+import { track } from '../analytics';
 import type { CartNotice, CartView, GuestCartLine } from './types';
 
 export type CartLineDisplay = {
@@ -54,6 +55,9 @@ type CartContextValue = {
   couponDiscountPaise: number;
   /** The applied code takes the delivery charge off. */
   couponFreeDelivery: boolean;
+  /** An automatic offer the server took off this cart (newer server); 0 when none. */
+  offerName: string | null;
+  offerDiscountPaise: number;
   notices: CartNotice[];
   ready: boolean;
   busy: boolean;
@@ -240,6 +244,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
       } else {
         setGuest(mine.change((lines) => withAdded(lines, input, qty)));
       }
+      track({
+        name: 'add_to_cart',
+        items: [{ slug: input.slug, name: input.name, price_paise: input.unit_price_paise, qty }],
+      });
       if (!opts?.quiet) setOpen(true);
       return null;
     },
@@ -335,6 +343,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
       couponCode: token && server ? (server.coupon_code ?? null) : null,
       couponDiscountPaise: token && server ? server.coupon_discount_paise : 0,
       couponFreeDelivery: Boolean(token && server?.coupon_free_delivery),
+      offerName: token && server ? (server.offer_name ?? null) : null,
+      offerDiscountPaise: token && server ? (server.offer_discount_paise ?? 0) : 0,
       notices: token && server ? (server.notices ?? []) : [],
       ready: ready && authReady && (!token || synced),
       busy,

@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import { footerNav, site } from '@/lib/site';
 import Wordmark from '@/components/ui/Wordmark';
+import CookieChoicesLink from '@/components/analytics/CookieChoicesLink';
+import { hasTracking } from '@/lib/tracking';
 import { getCategories, getLegal, getStoreContent } from '@/lib/store/api';
 import { socialLinks } from '@/lib/store/content';
 import { menuDepartments } from '@/lib/store/menu';
@@ -90,6 +92,7 @@ export default async function SiteFooter() {
                 {p.label}
               </Link>
             ))}
+            {hasTracking(content.tracking) && <CookieChoicesLink className={quiet} />}
             {phone && (
               <a href={`tel:${phone.replace(/[^+\d]/g, '')}`} className={quiet}>
                 {phone}

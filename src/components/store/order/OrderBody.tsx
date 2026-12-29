@@ -116,6 +116,11 @@ export function OrderTotals({ order }: { order: StoreOrderView }) {
             −{rupees(order.coupon_discount_paise)}
           </SummaryRow>
         )}
+        {(order.offer_discount_paise ?? 0) > 0 && (
+          <SummaryRow label={order.offer_name || 'Offer'} saving>
+            −{rupees(order.offer_discount_paise ?? 0)}
+          </SummaryRow>
+        )}
         {coins > 0 && (
           <SummaryRow label="Coins used" saving>
             −{rupees(coins)}
@@ -155,6 +160,16 @@ export function OrderTotals({ order }: { order: StoreOrderView }) {
 
 const PAID_LIKE = new Set(['paid', 'confirmed', 'packed', 'shipped', 'delivered']);
 
+export function NoteCard({ order }: { order: Pick<StoreOrderView, 'customer_note'> }) {
+  if (!order.customer_note?.trim()) return null;
+  return (
+    <div className={CARD}>
+      <h2 className="text-title">Your note</h2>
+      <p className="mt-4 whitespace-pre-wrap break-words text-copy text-ink">{order.customer_note}</p>
+    </div>
+  );
+}
+
 export function AddressCard({ order }: { order: StoreOrderView }) {
   const a = order.shipping_address;
   const street = [a.line1, a.line2].filter((x) => x && x.trim()).join(', ');
@@ -193,6 +208,7 @@ export default function OrderBody({ order }: { order: StoreOrderView }) {
       <aside className="min-w-0 space-y-6">
         <OrderTotals order={order} />
         <AddressCard order={order} />
+        <NoteCard order={order} />
       </aside>
     </div>
   );

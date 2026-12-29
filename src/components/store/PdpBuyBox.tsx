@@ -10,6 +10,7 @@ import BackInStockForm from './BackInStockForm';
 import type { StorefrontProductDetail } from '@/lib/store/types';
 import { formatPaise } from '@/lib/format';
 import { rupees } from '@/components/market/money';
+import { track } from '@/lib/analytics';
 
 // PDP purchase panel: quantity + add-to-cart (disabled OOS → back-in-stock capture).
 // On phones the price and Add to cart follow along once the button has scrolled away.
@@ -27,6 +28,15 @@ export default function PdpBuyBox({ product }: { product: StorefrontProductDetai
     isMember && product.member_price_paise
       ? Math.min(product.member_price_paise, product.price_paise)
       : product.price_paise;
+
+  // One count per product page opened.
+  useEffect(() => {
+    track({
+      name: 'view_item',
+      items: [{ slug: product.slug, name: product.name, price_paise: pays, qty: 1 }],
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [product.slug]);
 
   // The bar steps aside for the footer, so it never covers the links there.
   useEffect(() => {

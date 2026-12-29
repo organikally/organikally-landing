@@ -26,6 +26,7 @@ export default function SignupForm() {
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
   const [agreed, setAgreed] = useState(false);
+  const [offersOk, setOffersOk] = useState(false);
   const [needTick, setNeedTick] = useState(false);
   const [accountExists, setAccountExists] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -59,6 +60,7 @@ export default function SignupForm() {
         password,
         phone: phone.trim() || undefined,
         terms_accepted: agreed,
+        ...(offersOk ? { marketing_opt_in: true } : {}),
       });
       if (res.loggedIn) {
         router.replace(next);
@@ -173,6 +175,16 @@ export default function SignupForm() {
           invalid={needTick && !agreed}
           action="create your account"
         />
+
+        <label className="flex cursor-pointer items-start gap-2.5 text-copy text-ink-muted">
+          <input
+            type="checkbox"
+            checked={offersOk}
+            onChange={(e) => setOffersOk(e.target.checked)}
+            className="mt-1 h-4 w-4 shrink-0 accent-forest"
+          />
+          <span>Email me offers and news. You can stop any time.</span>
+        </label>
 
         {error && (
           <Notice tone="error">

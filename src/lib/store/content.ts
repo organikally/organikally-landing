@@ -7,6 +7,7 @@
 import { faqs } from '../../content/faqs.ts';
 import { departments } from '../site.ts';
 import { KHAPLI_PATH } from './khapli.ts';
+import { NO_TRACKING, readTracking, type Tracking } from '../tracking.ts';
 
 export type Banner = {
   id: string;
@@ -66,6 +67,8 @@ export type StoreContent = {
   };
   delivery: { dispatch: string; transit: string; refund: string };
   closed_message: string | null;
+  /** Visitor counting IDs staff set. Both empty means nothing is loaded and no banner shows. */
+  tracking: Tracking;
 };
 
 export const FALLBACK_CONTENT: StoreContent = {
@@ -123,6 +126,7 @@ export const FALLBACK_CONTENT: StoreContent = {
     refund: '5–7 business days',
   },
   closed_message: null,
+  tracking: NO_TRACKING,
 };
 
 /** Our computer-made banner film. A film staff put in its place does not get the "AI" line. */
@@ -152,6 +156,7 @@ export function readContent(raw: unknown): StoreContent {
       refund: words(o.delivery?.refund, f.delivery.refund),
     },
     closed_message: text(o.closed_message) ? o.closed_message : null,
+    tracking: readTracking(o.tracking),
   };
 }
 

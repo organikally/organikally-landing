@@ -37,6 +37,8 @@ import AddressFields, {
 import CouponField from '@/components/store/CouponField';
 import StoreImage from '@/components/store/StoreImage';
 import { SummaryRow } from '@/components/store/SummaryRows';
+import OfferNudge from '@/components/store/OfferNudge';
+import { track } from '@/lib/analytics';
 import { LoadingBlock, Notice } from '@/components/store/ui/Notice';
 import { choice } from '@/components/store/ui/styles';
 import { addressClash, fillFromPincode } from '@/lib/store/address-check';
@@ -137,6 +139,12 @@ export default function CheckoutView({ policy }: { policy: PolicyNumbers }) {
   const [agreed, setAgreed] = useState(false);
   const [needTick, setNeedTick] = useState(false);
   const [forceTick, setForceTick] = useState(false);
+  const [note, setNote] = useState('');
+
+  const pincode = useMemo(() => {
+    if (usingNew) return form.pincode.trim();
+    return addresses.find((a) => a.id === selectedId)?.pincode ?? '';
+  }, [usingNew, form.pincode, addresses, selectedId]);
 
   const cartKey = useMemo(
     () => items.map((l) => `${l.store_product_id}x${l.qty}`).join(','),
@@ -152,6 +160,7 @@ export default function CheckoutView({ policy }: { policy: PolicyNumbers }) {
     enabled: isAuthed && items.length > 0 && !cartSaving,
     coins: requestedCoins,
     couponCode,
+    pincode,
     cartKey,
     retry: previewTry,
   });
@@ -194,17 +203,29 @@ export default function CheckoutView({ policy }: { policy: PolicyNumbers }) {
     setHadAttempt(!!attemptStorage()?.getItem(ATTEMPT_STORAGE_KEY));
   }, []);
 
+  // One count per visit to this page, once the cart is known to have something in it.
+  const countedCheckout = useRef(false);
+  useEffect(() => {
+    if (countedCheckout.current || !cartReady || items.length === 0) return;
+    countedCheckout.current = true;
+    track({
+      name: 'begin_checkout',
+      value_paise: subtotalPaise,
+      items: items.map((l) => ({
+        slug: l.slug,
+        name: l.name,
+        price_paise: l.unit_price_paise,
+        qty: l.qty,
+      })),
+    });
+  }, [cartReady, items, subtotalPaise]);
+
   useEffect(() => {
     void refresh();
     // Start downloading the payment window now so it is ready when Pay is pressed.
     void loadRazorpay();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  const pincode = useMemo(() => {
-    if (usingNew) return form.pincode.trim();
-    return addresses.find((a) => a.id === selectedId)?.pincode ?? '';
-  }, [usingNew, form.pincode, addresses, selectedId]);
 
   // Live serviceability + shipping quote whenever the pincode (or coupon/subtotal) changes.
   useEffect(() => {
@@ -364,6 +385,8 @@ export default function CheckoutView({ policy }: { policy: PolicyNumbers }) {
       const body = {
         ...(usingNew ? { shipping_address: typed } : { address_id: selectedId }),
         coupon_code: couponCode ?? undefined,
+        // Sent only when typed, so the request is the same as before for everyone else.
+        ...(note.trim() ? { note: note.trim() } : {}),
         // Sent only when used, so the request is the same as before for anyone with no coins.
         ...(requestedCoins > 0 ? { redeem_coins: requestedCoins } : {}),
         // The tick is sent only when the shopper gave it now (not when it is already on file).
@@ -378,6 +401,7 @@ export default function CheckoutView({ policy }: { policy: PolicyNumbers }) {
         items: items.map((l) => ({ id: l.store_product_id, qty: l.qty })),
         coupon: couponCode,
         coins: requestedCoins,
+        note: note.trim(),
         address,
       });
       const store = attemptStorage();
@@ -735,6 +759,22 @@ export default function CheckoutView({ policy }: { policy: PolicyNumbers }) {
               </label>
             </div>
           )}
+
+          <div className="mt-8">
+            <label htmlFor="order-note" className="mb-2 block text-note font-semibold text-ink">
+              Note for us <span className="font-normal text-ink-muted">(optional)</span>
+            </label>
+            <textarea
+              id="order-note"
+              rows={3}
+              maxLength={300}
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
+              placeholder="For example: please call before delivery"
+              className="w-full rounded-xl border border-ink/20 bg-white px-4 py-2.5 text-copy text-ink outline-none transition focus:border-forest"
+            />
+            <p className="mt-1 text-right text-note text-ink-muted">{note.length}/300</p>
+          </div>
         </section>
 
         <aside className="rounded-card border border-line bg-surface p-6 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:p-8">
@@ -772,6 +812,7 @@ export default function CheckoutView({ policy }: { policy: PolicyNumbers }) {
           <div className="mt-6">
             <CouponField />
           </div>
+          <OfferNudge paidPaise={shown ? shown.subtotal_paise - shown.member_discount_paise : subtotalPaise} className="mt-4" />
           {ready?.coupon_error && (
             <Notice tone="warn" className="mt-4">
               {ready.coupon_error}
@@ -850,6 +891,11 @@ export default function CheckoutView({ policy }: { policy: PolicyNumbers }) {
             {couponOff > 0 && (
               <SummaryRow label="Coupon" saving>
                 −{rupees(couponOff)}
+              </SummaryRow>
+            )}
+            {shown && (shown.offer_discount_paise ?? 0) > 0 && (
+              <SummaryRow label={shown.offer_name || 'Offer'} saving>
+                −{rupees(shown.offer_discount_paise ?? 0)}
               </SummaryRow>
             )}
             {shown && shown.coin_discount_paise > 0 && (

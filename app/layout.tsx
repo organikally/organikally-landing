@@ -2,7 +2,9 @@ import type { Metadata } from 'next';
 import { Chelsea_Market, Bricolage_Grotesque } from 'next/font/google';
 import './globals.css';
 import SmoothScroll from '@/components/ui/SmoothScroll';
+import Analytics from '@/components/analytics/Analytics';
 import { SITE_URL } from '@/lib/site';
+import { getStoreContent } from '@/lib/store/api';
 
 // Display face for headings: Chelsea Market — a warm, casual slab/display face with
 // a handcrafted character. Single weight (400), no italic.
@@ -61,7 +63,9 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  // Staff set the counting IDs on the admin's Website screen. Empty means no banner, no scripts.
+  const { tracking } = await getStoreContent();
   return (
     <html
       lang="en-IN"
@@ -79,6 +83,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </a>
         <SmoothScroll />
         {children}
+        <Analytics tracking={tracking} />
       </body>
     </html>
   );

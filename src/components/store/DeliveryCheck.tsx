@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { MapPin, CheckCircle2, XCircle } from 'lucide-react';
 import { storeApi } from '@/lib/store/client';
+import { areaDelivery } from '@/lib/store/offers';
 
 const PINCODE_KEY = 'organikaly.pincode';
 
@@ -10,7 +11,11 @@ const PINCODE_KEY = 'organikaly.pincode';
 // Remembers the last pincode so every PDP shows the answer instantly.
 export default function DeliveryCheck({ transit }: { transit: string }) {
   const [pincode, setPincode] = useState('');
-  const [checked, setChecked] = useState<null | { pincode: string; ok: boolean }>(null);
+  const [checked, setChecked] = useState<null | {
+    pincode: string;
+    ok: boolean;
+    area: ReturnType<typeof areaDelivery>;
+  }>(null);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
@@ -27,7 +32,7 @@ export default function DeliveryCheck({ transit }: { transit: string }) {
     setBusy(true);
     try {
       const res = await storeApi.serviceability(pin);
-      setChecked({ pincode: pin, ok: res.serviceable });
+      setChecked({ pincode: pin, ok: res.serviceable, area: areaDelivery(res) });
       window.localStorage.setItem(PINCODE_KEY, pin);
     } catch {
       setChecked(null);
@@ -76,7 +81,8 @@ export default function DeliveryCheck({ transit }: { transit: string }) {
           {checked.ok ? (
             <>
               <CheckCircle2 className="h-4 w-4" strokeWidth={1.8} />
-              Delivers to {checked.pincode} — typically {transit}.
+              Delivers to {checked.pincode} — typically {checked.area?.transit ?? transit}.
+              {checked.area ? ` ${checked.area.fee}` : ''}
             </>
           ) : (
             <>

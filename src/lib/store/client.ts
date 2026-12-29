@@ -16,6 +16,7 @@ import type {
   StoreOrderView,
   PublicTrackOrder,
   Serviceability,
+  PublicOffer,
   ShippingQuote,
   StoreConfig,
   StorefrontProductDetail,
@@ -208,6 +209,8 @@ export const storeApi = {
     email: string;
     password: string;
     phone?: string;
+    /** "Email me offers and news". Sent only when ticked. */
+    marketing_opt_in?: boolean;
       terms_accepted: boolean;
     terms_version?: string;
   }) => request<RegisterResult>('/store/auth/register', { method: 'POST', body }),
@@ -339,6 +342,8 @@ export const storeApi = {
     body: {
       redeem_coins: number;
       coupon_code?: string;
+      /** The delivery pincode, so the fee follows the area. Sent only when a full one is known. */
+      pincode?: string;
       items?: { store_product_id: string; qty: number }[];
     },
     signal?: AbortSignal,
@@ -351,6 +356,8 @@ export const storeApi = {
       coupon_code?: string;
       items?: { store_product_id: string; qty: number }[];
       redeem_coins?: number;
+      /** What the buyer wants us to know about the order (up to 300 characters). Sent only when typed. */
+      note?: string;
       /** The consent tick next to the Pay button. Not needed again once accepted for the current terms. */
       terms_accepted?: boolean;
       terms_version?: string;
@@ -503,6 +510,14 @@ export const storeApi = {
       body,
       auth: true,
     }),
+
+  // ── Offers and marketing email ───────────────────────────────────────────
+  /** The offers that are live now. Public. */
+  offers: () => request<{ items: PublicOffer[] }>('/store/offers'),
+
+  /** The link at the bottom of an offers email. Nothing is sent on page load: the page asks first. */
+  unsubscribeMarketing: (token: string) =>
+    request<{ detail: string }>('/store/marketing/unsubscribe', { method: 'POST', body: { token } }),
 
   // ── Back-in-stock email: stop the alerts ─────────────────────────────────
   unsubscribeStockAlert: (token: string) =>

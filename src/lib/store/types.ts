@@ -235,8 +235,14 @@ export type CheckoutPreview = {
   coupon_code: string | null;
   coupon_discount_paise: number;
   coupon_error: string | null;
+  /** The automatic offer that applied, if any (newer server). */
+  offer_name?: string | null;
+  offer_discount_paise?: number;
   coin_discount_paise: number;
   shipping_fee_paise: number;
+  /** The delivery terms actually used for the pincode sent (newer server). */
+  flat_fee_paise?: number;
+  free_shipping_threshold_paise?: number | null;
   total_paise: number;
   is_member: boolean;
   wallet_balance_coins: number;
@@ -286,6 +292,9 @@ export type CartView = {
   coupon_discount_paise: number;
   coupon_free_delivery?: boolean;
   coupon_discount: number;
+  /** An automatic offer the server applied to this cart, if it says so (newer server). */
+  offer_name?: string | null;
+  offer_discount_paise?: number;
   item_count: number;
   currency: string;
   notices?: CartNotice[];
@@ -327,6 +336,11 @@ export type PincodePlace = {
 export type Serviceability = {
   pincode: string;
   serviceable: boolean;
+  /** Delivery terms for the area this pincode is in (newer server). Null area = store-wide. */
+  flat_fee_paise?: number;
+  free_shipping_threshold_paise?: number | null;
+  area_name?: string | null;
+  transit?: string | null;
   place?: PincodePlace | null;
 };
 
@@ -409,6 +423,10 @@ export type StoreOrderView = {
   subtotal: number;
   coupon_code?: string | null;
   coupon_discount_paise: number;
+  /** The automatic offer on this order, and the note the buyer left (newer server). */
+  offer_name?: string | null;
+  offer_discount_paise?: number;
+  customer_note?: string | null;
   is_member_order?: boolean;
   paid_with?: { method: string; label: string } | null;
   member_discount_paise?: number;
@@ -611,6 +629,8 @@ export type NotificationPrefs = {
   promotions: boolean;
   back_in_stock: boolean;
   cart_reminders: boolean;
+  /** "Email me offers and news" (newer server). */
+  marketing_emails?: boolean;
   sms_updates: boolean;
   whatsapp_updates: boolean;
 };
@@ -741,4 +761,18 @@ export type GuestCartLine = {
   member_unit_price_paise?: number | null;
   sellable_qty: number;
   max_qty_per_order?: number | null;
+};
+
+// GET /store/offers: the offers that are live now, for the cart's "add Rs X more" line.
+export type PublicOffer = {
+  name: string;
+  type: 'percent' | 'amount' | 'buy_x_get_y';
+  percent_off?: number | null;
+  amount_off_paise?: number | null;
+  min_order_value_paise?: number | null;
+  buy_qty?: number | null;
+  get_qty?: number | null;
+  applies_to: 'all' | 'category' | 'product';
+  category?: string | null;
+  ends_at?: string | null;
 };

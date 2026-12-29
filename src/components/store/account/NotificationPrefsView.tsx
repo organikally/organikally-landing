@@ -7,8 +7,8 @@ import { ErrorPanel, LoadingBlock, Notice } from '@/components/store/ui/Notice';
 import AccountShell from './AccountShell';
 import type { NotificationPrefs } from '@/lib/store/types';
 
-// Cart reminders and "offers and news" are not listed on purpose: we do not send either, so a
-// switch for them would promise something we do not do.
+// "Offers and news" is listed only when the server reports it (an older server sends none, so
+// a switch for it would promise something that does nothing). Cart reminders stay unlisted.
 const ROWS: { key: keyof NotificationPrefs; title: string; help: string }[] = [
   {
     key: 'order_updates',
@@ -24,6 +24,11 @@ const ROWS: { key: keyof NotificationPrefs; title: string; help: string }[] = [
     key: 'back_in_stock',
     title: 'Back in stock',
     help: 'Tell me when something I wanted is available again.',
+  },
+  {
+    key: 'marketing_emails',
+    title: 'Offers and news by email',
+    help: 'Now and then we email you about offers and new products. Every email has a link to stop them.',
   },
   {
     key: 'sms_updates',

@@ -21,12 +21,15 @@ export function useCheckoutPreview(input: {
   enabled: boolean;
   coins: number;
   couponCode: string | null;
+  /** The delivery pincode when a full one is known, so the fee follows its area. */
+  pincode?: string | null;
   /** Changes whenever the cart changes (lines and quantities), to ask again. */
   cartKey: string;
   /** Bump to ask again by hand (after a refusal, or the Try again button). */
   retry: number;
 }): PreviewState {
   const { enabled, coins, couponCode, cartKey, retry } = input;
+  const pincode = input.pincode && /^\d{6}$/.test(input.pincode) ? input.pincode : null;
   const [state, setState] = useState<PreviewState>({ kind: 'off' });
   const last = useRef<CheckoutPreview | null>(null);
   const unsupported = useRef(false);
@@ -42,7 +45,14 @@ export function useCheckoutPreview(input: {
     // A short pause, so typing a coin amount does not ask once per keystroke.
     const timer = setTimeout(() => {
       storeApi
-        .checkoutPreview({ redeem_coins: coins, coupon_code: couponCode ?? undefined }, controller.signal)
+        .checkoutPreview(
+          {
+            redeem_coins: coins,
+            coupon_code: couponCode ?? undefined,
+            ...(pincode ? { pincode } : {}),
+          },
+          controller.signal,
+        )
         .then((p) => {
           if (!current) return;
           last.current = p;
@@ -67,7 +77,7 @@ export function useCheckoutPreview(input: {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [enabled, coins, couponCode, cartKey, retry]);
+  }, [enabled, coins, couponCode, pincode, cartKey, retry]);
 
   return state;
 }
