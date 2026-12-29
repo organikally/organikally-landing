@@ -116,6 +116,16 @@ export default async function AboutPage() {
         </ul>
       </section>
 
+      <section aria-labelledby="how" className="mt-16 lg:mt-24">
+        <h2 id="how" className="text-head">
+          How we work
+        </h2>
+        <p className="mt-4 max-w-2xl text-pretty text-copy text-ink md:text-lead">
+          We sell straight to homes through our own online shop. We build the software behind it
+          ourselves: the shop, the order desk, an app for field staff and video guides.
+        </p>
+      </section>
+
       <section aria-labelledby="people" className="mt-16 lg:mt-24">
         <h2 id="people" className="text-head">
           Who runs Organikally
