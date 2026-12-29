@@ -14,6 +14,8 @@ export const metadata: Metadata = {
   description:
     'Send Organikally a complaint without signing in, get a complaint number by email, and reach our grievance officer.',
   alternates: { canonical: '/grievance/' },
+  // For customers who follow our links, not for search results.
+  robots: { index: false, follow: true },
 };
 
 const STEPS = [
