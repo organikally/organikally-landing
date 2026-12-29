@@ -181,14 +181,17 @@ export async function show(element: import('react').ReactNode) {
     /** The button's name, or null when there is none. (Only the name: a failed check prints
      *  what it got, and a whole page part drags all of React along.) */
     button: (name: RegExp) => buttons().map(nameOf).find((n) => name.test(n)) ?? null,
-    /** Presses it exactly as a tap does: the handler runs, then React redraws at once. */
-    press: async (name: RegExp) => {
+    /** Presses it exactly as a tap does: the handler runs, then React redraws at once. More
+     *  `times` are presses that come before the screen is redrawn. */
+    press: async (name: RegExp, times = 1) => {
       const found = buttons().find((b) => name.test(nameOf(b)));
       if (!found) throw new Error(`no button ${name} on: ${place.textContent}`);
       const key = Object.keys(found).find((k) => k.startsWith('__reactProps$'))!;
       const props = (found as unknown as Record<string, { onClick?: (e: unknown) => unknown; disabled?: boolean }>)[key]!;
       if (props.disabled) return;
-      await act(async () => void props.onClick?.({ preventDefault: () => undefined }));
+      await act(async () => {
+        for (let i = 0; i < times; i += 1) void props.onClick?.({ preventDefault: () => undefined });
+      });
     },
     close: () => act(async () => root.unmount()),
   };

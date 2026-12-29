@@ -2,7 +2,7 @@
 // itself when a payment is confirmed. Runs the real components (see support/screen.ts).
 import test, { afterEach, beforeEach, mock } from 'node:test';
 import assert from 'node:assert/strict';
-import { asked, doing, payment, Refusal, saved, server, settle, show, win, type Asked } from './support/screen.ts';
+import { asked, doing, later, payment, Refusal, saved, server, settle, show, win, type Asked } from './support/screen.ts';
 import type { MembershipView } from '../src/lib/store/types.ts';
 
 const { createElement: h } = await import('react');
@@ -30,16 +30,16 @@ const visitor = { plan, membership: null, is_member: false, wallet: { balance_co
 const waiting = { ...visitor, pending_purchase: true } as MembershipView;
 const member = (id = 'm1', over = {}) => ({ ...visitor, membership: membership(id), is_member: true, ...over }) as MembershipView;
 
-const shop = { view: visitor as MembershipView | Refusal, start: null as Refusal | null, verify: [] as unknown[] };
+const shop = { view: visitor as MembershipView | Refusal, start: null as unknown, verify: [] as unknown[] };
 const reads = () => asked.filter((c) => c.path === '/store/membership').length;
 const verifies = () => asked.filter((c) => c.path === '/store/membership/verify').length;
 const cartReads = () => asked.filter((c) => c.path === '/store/cart').length;
 
 let screen: Awaited<ReturnType<typeof show>>;
-async function openPage(view: MembershipView = visitor) {
+async function openPage(view: MembershipView | Refusal = visitor) {
   shop.view = view;
   screen = await show(
-    h(AuthProvider, null, h(CartProvider, null, h(ClubGate, { questions: null, children: h(ClubJoin, { plan }) }))),
+    h(AuthProvider, null, h(CartProvider, null, h(ClubGate, { questions: null, children: [h(ClubJoin, { key: 'top', plan }), h(ClubJoin, { key: 'end', plan, gold: true })] }))),
   );
 }
 /** Time passes on the page. */
@@ -204,7 +204,60 @@ test('closing the payment window leaves Join in place, and the server is asked o
 
 test('two quick presses on Join open one payment', async () => {
   await openPage();
-  await Promise.all([screen.press(/Join for/), screen.press(/Join for/)]);
+  await screen.press(/Join for/, 2);
   await settle();
   assert.equal(payment.opened, 1);
+});
+
+test('the page has several Join buttons: pressing two of them opens one payment', async () => {
+  await openPage();
+  const answer = later<object>();
+  shop.start = answer.promise; // the server is still asking Razorpay about earlier payments
+  await screen.press(/Join for/);
+  await screen.press(/Join for/); // the other button: the first one now says "Opening"
+  answer.give({ membership: { ...membership('m2'), status: 'pending' }, razorpay: { key_id: 'k', order_id: 'order_1', amount: 49900, currency: 'INR' } });
+  await settle();
+  assert.equal(asked.filter((c) => c.path === '/store/membership/checkout').length, 1);
+  assert.equal(payment.opened, 1);
+});
+
+test('when the membership cannot be read, Join is not offered and the page asks again by itself', async () => {
+  await openPage(new Refusal(503, 'x')); // for example a reload just after paying, on a poor line
+  assert.equal(screen.button(/Join/), null);
+  assert.ok(screen.button(/Check again/));
+  shop.view = visitor;
+  await pass(30_000);
+  assert.ok(screen.button(/Join for/));
+  assert.equal(screen.button(/Check again/), null);
+});
+
+test('refused, and the membership cannot be read either: the sentence shows and Join stays away', async () => {
+  await openPage();
+  shop.start = new Refusal(409, 'Your earlier payment is still being confirmed. Please do not pay again.');
+  shop.view = new Refusal(503, 'x');
+  await screen.press(/Join for/);
+  await settle();
+  assert.match(screen.text(), /Your earlier payment is still being confirmed/);
+  assert.equal(screen.button(/Join/), null);
+  shop.view = member();
+  await pass(30_000);
+  assert.match(screen.text(), /365 days left/);
+});
+
+test('signing out and in again asks before Join is offered', async () => {
+  await openPage();
+  const signIn = async (token: string | null) => {
+    if (token) saved.set('organikaly.token', token);
+    else saved.delete('organikaly.token');
+    await doing(() => win.dispatchEvent({ type: 'storage', key: 'organikaly.token' } as never));
+  };
+  await signIn(null);
+  await settle();
+  const answer = later<MembershipView>();
+  shop.view = answer.promise as never;
+  await signIn('tok-2');
+  assert.equal(screen.button(/Join/), null);
+  answer.give(waiting);
+  await settle();
+  assert.match(screen.text(), CONFIRMING);
 });
