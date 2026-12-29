@@ -29,6 +29,11 @@ Product pages could be kept as well, for a first byte near 0.05 s. That needs th
 
 `useLiveRefresh` with the intervals in `order-state.ts`. Use it for anything staff, a courier or the bank can change.
 
+**The cart** is the same in every open tab.
+
+- Signed out: the cart is in the browser (`guest-cart.ts`). Every change starts from the saved copy, never from the tab's memory, and the other tabs hear about it.
+- Signed in: the number follows quick taps at once and only the last one is sent, one call at a time (`cart-queue.ts`). The server's answer always wins. Checkout asks for the price only when nothing is still being saved.
+
 ## Pictures and films
 
 - `/media`, `/hero` and `/brand` are kept by browsers for a week, then checked in the background. A changed file still needs a new name to show at once.

@@ -100,6 +100,7 @@ export default function CheckoutView({ policy }: { policy: PolicyNumbers }) {
     refresh,
     clearLocal,
     ready: cartReady,
+    busy: cartSaving,
   } = useCart();
   const { customer, setCustomer, isAuthed } = useAuth();
   const router = useRouter();
@@ -146,7 +147,9 @@ export default function CheckoutView({ policy }: { policy: PolicyNumbers }) {
     ? clampCoins(coinsText, knownMax.current || Number.MAX_SAFE_INTEGER)
     : 0;
   const preview = useCheckoutPreview({
-    enabled: isAuthed && items.length > 0,
+    // A number changed a moment ago is still on its way: a price asked for now would be for
+    // the old cart.
+    enabled: isAuthed && items.length > 0 && !cartSaving,
     coins: requestedCoins,
     couponCode,
     cartKey,
@@ -267,6 +270,7 @@ export default function CheckoutView({ policy }: { policy: PolicyNumbers }) {
 
   const canPay =
     items.length > 0 &&
+    !cartSaving &&
     !hasOOS &&
     !savedProblem &&
     serviceable === true &&

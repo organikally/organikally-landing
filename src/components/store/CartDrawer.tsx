@@ -6,6 +6,7 @@ import ClubSeal from '@/components/club/ClubSeal';
 import { useRouter } from 'next/navigation';
 import { X, Trash2 } from 'lucide-react';
 import { useCart } from '@/lib/store/cart-context';
+import { mostAllowed } from '@/lib/store/guest-cart';
 import { useAuth } from '@/lib/store/auth-context';
 import { ours } from '@/components/market/data';
 import { rupees } from '@/components/market/money';
@@ -149,7 +150,7 @@ export default function CartDrawer() {
                       <QuantityStepper
                         value={line.qty}
                         onChange={(q) => updateQty(line.store_product_id, q)}
-                        max={line.max_qty_per_order ?? line.sellable_qty}
+                        max={mostAllowed(line)}
                         size="sm"
                       />
                       <span className="tnum text-copy font-semibold text-ink">

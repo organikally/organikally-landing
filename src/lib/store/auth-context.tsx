@@ -77,6 +77,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setReady(true);
   }, []);
 
+  // Signing in or out in another tab counts here too: the two tabs share one cart, and signing
+  // in moves it from the browser to the account.
+  useEffect(() => {
+    const onStorage = (e: StorageEvent) => {
+      if (e.key !== null && e.key !== TOKEN_KEY && e.key !== CUSTOMER_KEY) return;
+      try {
+        const t = window.localStorage.getItem(TOKEN_KEY);
+        const c = window.localStorage.getItem(CUSTOMER_KEY);
+        setCustomerState(t && c ? (JSON.parse(c) as Customer) : null);
+        setToken(t);
+        if (t) setSessionExpired(false);
+      } catch {
+        /* ignore */
+      }
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, []);
+
   const persist = useCallback((t: string | null, c: Customer | null) => {
     try {
       if (t) window.localStorage.setItem(TOKEN_KEY, t);

@@ -7,6 +7,7 @@ import { ClubLabel } from '@/components/club/ClubPrice';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Trash2 } from 'lucide-react';
 import { useCart } from '@/lib/store/cart-context';
+import { mostAllowed } from '@/lib/store/guest-cart';
 import { useAuth } from '@/lib/store/auth-context';
 import { expectedFee, useDeliveryTerms } from '@/lib/store/use-delivery';
 import type { StorefrontProduct } from '@/lib/store/types';
@@ -172,7 +173,7 @@ export default function CartPageView({ picks }: { picks: StorefrontProduct[] }) 
                       <QuantityStepper
                         value={line.qty}
                         onChange={(q) => updateQty(line.store_product_id, q)}
-                        max={limit ?? line.sellable_qty}
+                        max={mostAllowed(line)}
                         disabled={!line.in_stock}
                         size="sm"
                       />

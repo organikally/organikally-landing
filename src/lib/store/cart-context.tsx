@@ -1,9 +1,11 @@
 'use client';
 
 // Cart (STORE_CONTRACT §5.3, §5.3.2, §8). Two modes:
-//  • Guest  → cart in localStorage (`organikaly.cart`), display totals computed
-//             locally for UX only (never sent to the server as money).
-//  • Authed → server cart is authoritative; all mutations hit /store/cart/**.
+//  • Guest  → cart in localStorage (`organikaly.cart`), shared by every open tab
+//             (guest-cart.ts). Display totals are computed locally for UX only (never sent
+//             to the server as money).
+//  • Authed → server cart is authoritative; all mutations hit /store/cart/**, one at a
+//             time (cart-queue.ts). Quick taps show at once and only the last is sent.
 // On login the guest cart MERGES (set-to-max, idempotent) into the server cart, then
 // the localStorage cart is cleared.
 
@@ -17,8 +19,9 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { storeApi, ApiError, errorMessage, GUEST_CART_KEY } from './client';
-import { LIMITS } from './limits';
+import { storeApi, errorMessage, GUEST_CART_KEY } from './client';
+import { createCartQueue, NOTHING_WANTED, withWanted, type Wanted } from './cart-queue';
+import { guestCart, withAdded, without, withQty, type AddInput } from './guest-cart';
 import { useAuth } from './auth-context';
 import type { CartNotice, CartView, GuestCartLine } from './types';
 
@@ -35,18 +38,6 @@ export type CartLineDisplay = {
   members_only?: boolean;
   in_stock: boolean;
   low_stock: boolean;
-  sellable_qty: number;
-  max_qty_per_order?: number | null;
-};
-
-export type AddInput = {
-  store_product_id: string;
-  slug: string;
-  name: string;
-  image: string;
-  unit_price_paise: number;
-  compare_at_price_paise?: number | null;
-  member_unit_price_paise?: number | null;
   sellable_qty: number;
   max_qty_per_order?: number | null;
 };
@@ -86,34 +77,6 @@ type CartContextValue = {
 };
 
 export const CartContext = createContext<CartContextValue | null>(null);
-
-function readGuestCart(): GuestCartLine[] {
-  if (typeof window === 'undefined') return [];
-  try {
-    const raw = window.localStorage.getItem(GUEST_CART_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return [];
-    return parsed.filter((l) => l && l.store_product_id && l.qty > 0) as GuestCartLine[];
-  } catch {
-    return [];
-  }
-}
-
-function writeGuestCart(lines: GuestCartLine[]) {
-  try {
-    window.localStorage.setItem(GUEST_CART_KEY, JSON.stringify(lines));
-  } catch {
-    /* ignore quota / private mode */
-  }
-}
-
-function clampQty(qty: number, line: { sellable_qty: number; max_qty_per_order?: number | null }) {
-  // The server refuses more than 1000 of one product, whatever the stock says.
-  const cap = Math.min(line.max_qty_per_order ?? Infinity, LIMITS.qty);
-  const max = Math.min(line.sellable_qty > 0 ? line.sellable_qty : 0, cap);
-  return Math.max(0, Math.min(qty, max));
-}
 
 function guestToDisplay(lines: GuestCartLine[]): CartLineDisplay[] {
   return lines.map((l) => ({
@@ -155,9 +118,11 @@ function serverToDisplay(cart: CartView): CartLineDisplay[] {
 export function CartProvider({ children }: { children: ReactNode }) {
   const { token, ready: authReady } = useAuth();
   const [guest, setGuest] = useState<GuestCartLine[]>([]);
-  const [server, setServer] = useState<CartView | null>(null);
+  const [mine] = useState(() => guestCart(() => window.localStorage));
+  const [saved, setServer] = useState<CartView | null>(null);
+  const [wanted, setWanted] = useState<Wanted>(NOTHING_WANTED);
   const [ready, setReady] = useState(false);
-  const [busy, setBusy] = useState(false);
+  const [jobs, setJobs] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [isOpen, setOpen] = useState(false);
   // True once a signed-in shopper's saved cart has been asked for, so no page calls the cart
@@ -165,31 +130,66 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const [synced, setSynced] = useState(false);
   const mergedFor = useRef<string | null>(null);
 
-  // Hydrate guest cart on mount.
+  // A new queue for each session (`token` is why it is made again).
+  const queue = useMemo(
+    () =>
+      createCartQueue({
+        setQty: (id, qty) =>
+          qty > 0 ? storeApi.updateCartItem(id, qty) : storeApi.removeCartItem(id),
+        getCart: storeApi.getCart,
+        onCart: setServer,
+        onWanted: setWanted,
+      }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [token],
+  );
+  const server = useMemo(() => saved && withWanted(saved, wanted), [saved, wanted]);
+  const busy = jobs > 0 || wanted.size > 0;
+
+  /** One cart call, with the buttons waiting for it. */
+  const send = useCallback(
+    async (job: () => Promise<CartView>) => {
+      setJobs((n) => n + 1);
+      try {
+        await queue.call(job);
+      } finally {
+        setJobs((n) => n - 1);
+      }
+    },
+    [queue],
+  );
+
+  // The guest cart, now and whenever another tab changes it (`key` is null for "all cleared").
   useEffect(() => {
-    setGuest(readGuestCart());
+    const show = () => setGuest(mine.read());
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === GUEST_CART_KEY || e.key === null) show();
+    };
+    show();
     setReady(true);
-  }, []);
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, [mine]);
 
   // Drive server cart load + guest→server merge from the auth token.
   useEffect(() => {
     if (!authReady) return;
     let cancelled = false;
+    queue.show();
 
     async function syncAuthed(t: string) {
       try {
-        const guestLines = readGuestCart();
+        const guestLines = mine.read();
         // Merge is set-to-max + idempotent (§5.3.2); safe to run once per session.
         if (guestLines.length && mergedFor.current !== t) {
           mergedFor.current = t;
           await storeApi.mergeCart(
             guestLines.map((l) => ({ store_product_id: l.store_product_id, qty: l.qty })),
           );
-          writeGuestCart([]);
-          if (!cancelled) setGuest([]);
+          const left = mine.change(() => []);
+          if (!cancelled) setGuest(left);
         }
-        const cart = await storeApi.getCart();
-        if (!cancelled) setServer(cart);
+        await queue.call(storeApi.getCart);
       } catch {
         // Leave the guest cart intact on failure so nothing is lost.
         if (!cancelled) setServer(null);
@@ -204,13 +204,14 @@ export function CartProvider({ children }: { children: ReactNode }) {
       mergedFor.current = null;
       setSynced(false);
       setServer(null);
-      setGuest(readGuestCart());
+      setGuest(mine.read());
     }
 
     return () => {
       cancelled = true;
+      queue.hide();
     };
-  }, [token, authReady]);
+  }, [token, authReady, mine, queue]);
 
   const openCart = useCallback(() => setOpen(true), []);
   const closeCart = useCallback(() => setOpen(false), []);
@@ -218,135 +219,87 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const refresh = useCallback(async () => {
     if (token) {
       try {
-        setServer(await storeApi.getCart());
+        await queue.call(storeApi.getCart);
       } catch {
         /* keep last view */
       }
     } else {
-      setGuest(readGuestCart());
+      setGuest(mine.read());
     }
-  }, [token]);
+  }, [token, queue, mine]);
 
   const add = useCallback(
     async (input: AddInput, qty = 1, opts?: { quiet?: boolean }): Promise<string | null> => {
-      const show = !opts?.quiet;
       setError(null);
       if (token) {
-        setBusy(true);
         try {
-          setServer(await storeApi.addCartItem(input.store_product_id, qty));
-          if (show) setOpen(true);
-          return null;
+          await send(() => storeApi.addCartItem(input.store_product_id, qty));
         } catch (e) {
           return errorMessage(e, 'Could not add to cart.');
-        } finally {
-          setBusy(false);
         }
+      } else {
+        setGuest(mine.change((lines) => withAdded(lines, input, qty)));
       }
-      // Guest: increment + clamp locally.
-      setGuest((prev) => {
-        const existing = prev.find((l) => l.store_product_id === input.store_product_id);
-        const nextQty = clampQty((existing?.qty ?? 0) + qty, input);
-        let lines: GuestCartLine[];
-        if (existing) {
-          lines = prev.map((l) =>
-            l.store_product_id === input.store_product_id ? { ...l, ...input, qty: nextQty } : l,
-          );
-        } else {
-          lines = [...prev, { ...input, qty: nextQty }];
-        }
-        lines = lines.filter((l) => l.qty > 0);
-        writeGuestCart(lines);
-        return lines;
-      });
-      if (show) setOpen(true);
+      if (!opts?.quiet) setOpen(true);
       return null;
     },
-    [token],
+    [token, send, mine],
   );
 
   const updateQty = useCallback(
     async (storeProductId: string, qty: number) => {
       setError(null);
-      if (token) {
-        setBusy(true);
-        try {
-          setServer(await storeApi.updateCartItem(storeProductId, qty));
-        } catch (e) {
-          setError(e instanceof ApiError ? e.message : 'Could not update cart.');
-        } finally {
-          setBusy(false);
-        }
+      if (!token) {
+        setGuest(mine.change((lines) => withQty(lines, storeProductId, qty)));
         return;
       }
-      setGuest((prev) => {
-        let lines = prev.map((l) =>
-          l.store_product_id === storeProductId ? { ...l, qty: clampQty(qty, l) } : l,
-        );
-        lines = lines.filter((l) => l.qty > 0);
-        writeGuestCart(lines);
-        return lines;
-      });
+      try {
+        await queue.setQty(storeProductId, qty);
+      } catch (e) {
+        setError(errorMessage(e, 'Could not update cart.'));
+      }
     },
-    [token],
+    [token, queue, mine],
   );
 
   const remove = useCallback(
     async (storeProductId: string) => {
       setError(null);
-      if (token) {
-        setBusy(true);
-        try {
-          setServer(await storeApi.removeCartItem(storeProductId));
-        } catch (e) {
-          setError(e instanceof ApiError ? e.message : 'Could not remove item.');
-        } finally {
-          setBusy(false);
-        }
+      if (!token) {
+        setGuest(mine.change((lines) => without(lines, storeProductId)));
         return;
       }
-      setGuest((prev) => {
-        const lines = prev.filter((l) => l.store_product_id !== storeProductId);
-        writeGuestCart(lines);
-        return lines;
-      });
+      try {
+        await queue.setQty(storeProductId, 0);
+      } catch (e) {
+        setError(errorMessage(e, 'Could not remove item.'));
+      }
     },
-    [token],
+    [token, queue, mine],
   );
 
   const applyCoupon = useCallback(
     async (code: string) => {
       if (!token) return 'Please sign in to apply a coupon.';
-      setBusy(true);
       try {
-        setServer(await storeApi.applyCoupon(code.trim().toUpperCase()));
+        await send(() => storeApi.applyCoupon(code.trim().toUpperCase()));
         return null;
       } catch (e) {
-        return e instanceof ApiError ? e.message : 'Coupon could not be applied.';
-      } finally {
-        setBusy(false);
+        return errorMessage(e, 'Coupon could not be applied.');
       }
     },
-    [token],
+    [token, send],
   );
 
   const removeCoupon = useCallback(async () => {
     if (!token) return;
-    setBusy(true);
-    try {
-      setServer(await storeApi.removeCoupon());
-    } catch {
-      /* ignore */
-    } finally {
-      setBusy(false);
-    }
-  }, [token]);
+    await send(storeApi.removeCoupon).catch(() => undefined);
+  }, [token, send]);
 
   const clearLocal = useCallback(() => {
-    writeGuestCart([]);
-    setGuest([]);
+    setGuest(mine.change(() => []));
     setServer(null);
-  }, []);
+  }, [mine]);
 
   const items = useMemo<CartLineDisplay[]>(
     () => (token && server ? serverToDisplay(server) : guestToDisplay(guest)),
