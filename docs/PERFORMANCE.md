@@ -24,6 +24,7 @@ Product pages could be kept as well, for a first byte near 0.05 s. That needs th
 - Every read gives up after 6 s (20 s in a build).
 - Shop reads throw on failure, so a good kept page is not replaced by an empty one.
 - Tags: `store-products`, `store-settings` (delivery fee, legal details, Club plan), `recipes`.
+- When something is saved, the server calls `/api/revalidate` with the shared secret and the tags. The old copy is thrown away at once, so the next visitor gets the new page. No secret set, or a wrong one, is refused. If the call is lost, the 5 minutes above still apply.
 
 ## Live screens
 

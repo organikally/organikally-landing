@@ -6,21 +6,27 @@
 // Body: { tags?: string[], paths?: string[] }. Default backend payload:
 //   { tags:["store-products","store-product:<slug>"], paths:["/store/","/sitemap.xml"] }
 
+import { createHash, timingSafeEqual } from 'node:crypto';
 import { NextResponse } from 'next/server';
 import { revalidatePath, revalidateTag } from 'next/cache';
 
 export const dynamic = 'force-dynamic';
 
 // A price or publish change must show on the next visit, not after one more stale page.
+// (Next 16's 'max' would serve the old copy once more; so would any number above 0.)
 const EXPIRE_NOW = { expire: 0 };
 
-export async function POST(request: Request) {
+/** Closed when the secret is not set. How long the answer takes says nothing about how close a
+ *  guess was; hashing first makes the two the same length, which the comparison needs. */
+function allowed(provided: string | null): boolean {
   const secret = process.env.REVALIDATE_SECRET;
-  const provided = request.headers.get('x-revalidate-secret');
+  if (!secret || !provided) return false;
+  const hash = (text: string) => createHash('sha256').update(text).digest();
+  return timingSafeEqual(hash(provided), hash(secret));
+}
 
-  // Deny if not configured or mismatched (no timing-sensitive secret here — it's a
-  // shared deploy secret, not user-derived).
-  if (!secret || provided !== secret) {
+export async function POST(request: Request) {
+  if (!allowed(request.headers.get('x-revalidate-secret'))) {
     return NextResponse.json({ detail: 'Unauthorized' }, { status: 401 });
   }
 
