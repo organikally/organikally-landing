@@ -34,7 +34,7 @@ test('the family film stands just above the delivery section', () => {
 test('the film files are light enough', () => {
   const size = (f: string) =>
     statSync(new URL(`public/media/home2/film/sabki-farmaish-${f}`, root)).size;
-  assert.ok(size('phone-v1.mp4') < 2_000_000);
-  assert.ok(size('wide-v1.mp4') < 5_000_000);
+  assert.ok(size('phone-v2.mp4') < 2_000_000);
+  assert.ok(size('wide-v2.mp4') < 5_000_000);
   assert.ok(size('phone-v1.webp') < 150_000 && size('wide-v1.webp') < 250_000);
 });

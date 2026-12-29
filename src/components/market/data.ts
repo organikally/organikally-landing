@@ -28,8 +28,8 @@ export const banners: Banner[] = [
     width: 1920,
     height: 768,
     film: {
-      wide: '/media/home2/film/khet-se-rasoi-wide-v1.mp4',
-      phone: '/media/home2/film/khet-se-rasoi-phone-v1.mp4',
+      wide: '/media/home2/film/khet-se-rasoi-wide-v2.mp4',
+      phone: '/media/home2/film/khet-se-rasoi-phone-v2.mp4',
       phoneStill: '/media/home2/film/khet-se-rasoi-phone-v1.webp',
     },
     ground: '#E9DCCB',

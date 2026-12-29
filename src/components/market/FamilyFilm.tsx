@@ -26,7 +26,7 @@ export default function FamilyFilm() {
     const v = video.current;
     if (!v) return;
     if (!v.src) {
-      v.src = `${FILES}-${window.matchMedia('(min-width: 768px)').matches ? 'wide' : 'phone'}-v1.mp4`;
+      v.src = `${FILES}-${window.matchMedia('(min-width: 768px)').matches ? 'wide' : 'phone'}-v2.mp4`;
     }
     v.play().catch(() => setPlaying(false));
   };
