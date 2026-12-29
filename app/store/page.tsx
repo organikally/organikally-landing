@@ -219,7 +219,9 @@ export default async function StoreListingPage({ searchParams }: { searchParams:
             >
               {shelves.map((s) => {
                 const all = stockFirst(products.items.filter((p) => p.category === s.key));
-                const wide = ACROSS[s.key] ?? 5;
+                const across = ACROSS[s.key] ?? 5;
+                // One or two packs would look lost across a whole row, so they share it.
+                const wide = across === 5 && all.length <= 2 ? 2 : across;
                 // A full-width shelf grows to a second row only when there is that much to sell.
                 const ready = all.filter((p) => p.in_stock).length;
                 return (
