@@ -125,6 +125,9 @@ export const FALLBACK_CONTENT: StoreContent = {
   closed_message: null,
 };
 
+/** Our computer-made banner film. A film staff put in its place does not get the "AI" line. */
+export const isAiFilm = (url: string | null | undefined) => /\/khet-se-rasoi-/.test(url ?? '');
+
 const list = <T>(v: unknown, fallback: T[], ok: (x: T) => boolean): T[] =>
   Array.isArray(v) ? (v as T[]).filter((x) => x != null && ok(x)) : fallback;
 const text = (v: unknown): v is string => typeof v === 'string' && v.trim() !== '';

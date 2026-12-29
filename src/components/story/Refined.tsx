@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import AiLine from '@/components/ui/AiLine';
 
 export type ShelfItem = {
   /** Where it stands on the photo, in percent from the left. */
@@ -77,6 +78,8 @@ export default function Refined({ items }: { items: readonly ShelfItem[] }) {
           className="wipe absolute inset-0 h-full w-full cursor-ew-resize touch-pan-y opacity-0"
         />
       </div>
+
+      <AiLine />
 
       <ul className="mt-4 space-y-3 md:relative md:mt-6 md:h-28 md:space-y-0">
         {items.map((it) => {

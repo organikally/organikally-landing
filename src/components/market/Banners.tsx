@@ -3,8 +3,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { Pause, Play } from 'lucide-react';
+import AiLine from '@/components/ui/AiLine';
 import BannerFilm from './BannerFilm';
-import type { Banner } from '@/lib/store/content';
+import { isAiFilm, type Banner } from '@/lib/store/content';
 import { ours } from './data';
 
 const EVERY = 6000;
@@ -88,19 +89,21 @@ export default function Banners({ banners }: { banners: Banner[] }) {
               className="relative flex w-full shrink-0 snap-start flex-col md:block"
               style={{ backgroundColor: b.ground }}
             >
-              <div className="relative z-10 px-6 pb-4 pt-6 md:absolute md:inset-y-0 md:left-0 md:flex md:w-[38%] md:flex-col md:justify-center md:pl-12 md:pr-0 lg:pl-16">
+              <div className="relative z-10 px-6 pb-4 pt-6 md:absolute md:inset-y-0 md:left-0 md:flex md:w-[38%] md:flex-col md:justify-center md:py-3 md:pl-12 md:pr-0 lg:pb-4 lg:pl-16 lg:pt-6">
                 <Title className="text-head">{b.title}</Title>
                 {b.body && (
-                  <p className="mt-2 max-w-80 text-copy text-ink md:mt-4 lg:text-lead">{b.body}</p>
+                  <p className="mt-2 max-w-80 text-copy text-ink lg:mt-4 lg:text-lead">{b.body}</p>
                 )}
                 {b.cta_label && (
                   <Link
                     href={b.cta_href}
-                    className="mt-4 inline-flex h-12 w-max items-center rounded-full bg-forest px-6 text-copy font-semibold text-paper transition hover:bg-forest-deep active:scale-[0.98] md:mt-6 lg:h-14 lg:px-8"
+                    className="mt-4 inline-flex h-12 w-max shrink-0 items-center rounded-full bg-forest px-6 text-copy font-semibold text-paper transition hover:bg-forest-deep active:scale-[0.98] lg:mt-6 lg:h-14 lg:px-8"
                   >
                     {b.cta_label}
                   </Link>
                 )}
+                {/* The still is the film's first picture, so the line stays when the film does not play. */}
+                {film && isAiFilm(b.film_url) && <AiLine className="mt-2 lg:mt-3" />}
               </div>
               <div className="relative aspect-[4/3] w-full flex-1 md:aspect-[5/2]">
                 <picture>

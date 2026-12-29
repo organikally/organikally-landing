@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { Pause, Play, RotateCcw, Volume2, VolumeX } from 'lucide-react';
+import AiLine from '@/components/ui/AiLine';
 import { useNear } from './usePaintedLoop';
 
 const FILES = '/media/home2/film/sabki-farmaish';
@@ -10,7 +11,7 @@ const FILES = '/media/home2/film/sabki-farmaish';
  * The family ad. It plays once without sound while it is on screen; its words are in the picture.
  * Turning the sound on starts it again from the beginning. Nothing is fetched until the section is
  * close, and people who save data, are on a slow line or ask for less motion get the still picture
- * and a play button.
+ * and a play button. The family is made up and looks real, so the line under it says so.
  */
 export default function FamilyFilm() {
   const [frame, near] = useNear<HTMLDivElement>();
@@ -159,6 +160,7 @@ export default function FamilyFilm() {
           </div>
         )}
       </div>
+      <AiLine text="Video and sound created using AI" />
     </section>
   );
 }
