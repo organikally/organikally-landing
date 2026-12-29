@@ -1,55 +1,9 @@
 // Runs the real screens (React and all) inside the test runner, with no browser and no extra
-// package. Import this file before anything from src: it teaches Node to read .tsx files, the
-// `@/` short paths and the few Next.js parts a screen needs, and it stands in for the browser.
+// package. Import this file before anything from src: it stands in for the browser.
 //
 // The page here is a small stand-in, not a browser: it holds elements and text, and `press`
 // calls the button's own handler. Layout, focus and real clicks are not tested by it.
-import { existsSync, readFileSync } from 'node:fs';
-import { registerHooks } from 'node:module';
-import { dirname, resolve as resolvePath } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
-import ts from 'typescript';
-
-const SRC = resolvePath(dirname(fileURLToPath(import.meta.url)), '../../src');
-
-const STAND_INS: Record<string, string> = {
-  'next/link':
-    "import { createElement } from 'react'; export default ({ prefetch, ...p }) => createElement('a', p);",
-  'next/navigation':
-    "export const useRouter = () => ({ push: (to) => globalThis.visited.push(to), replace: () => {}, refresh: () => {} }); export const usePathname = () => '/'; export const useSearchParams = () => new URLSearchParams();",
-};
-
-const file = (path: string): string | null =>
-  ['', '.ts', '.tsx', '/index.ts', '/index.tsx'].map((end) => path + end).find((p) => /\.\w+$/.test(p) && existsSync(p)) ?? null;
-
-registerHooks({
-  resolve(specifier, context, next) {
-    if (specifier in STAND_INS) return { url: `stand-in:${specifier}`, shortCircuit: true };
-    if (context.parentURL?.startsWith('stand-in:')) return next(specifier, { ...context, parentURL: import.meta.url });
-    const near = context.parentURL?.startsWith('file:') ? dirname(fileURLToPath(context.parentURL)) : SRC;
-    const path = specifier.startsWith('@/')
-      ? file(resolvePath(SRC, specifier.slice(2)))
-      : specifier.startsWith('.') && near.startsWith(SRC)
-        ? file(resolvePath(near, specifier))
-        : null;
-    return path ? { url: pathToFileURL(path).href, shortCircuit: true } : next(specifier, context);
-  },
-  load(url, context, next) {
-    if (url.startsWith('stand-in:')) {
-      return { format: 'module', source: STAND_INS[url.slice('stand-in:'.length)]!, shortCircuit: true };
-    }
-    if (url.endsWith('.css')) {
-      return { format: 'module', source: 'export default {};', shortCircuit: true };
-    }
-    if (url.endsWith('.tsx')) {
-      const { outputText } = ts.transpileModule(readFileSync(fileURLToPath(url), 'utf8'), {
-        compilerOptions: { jsx: ts.JsxEmit.ReactJSX, module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
-      });
-      return { format: 'module', source: outputText, shortCircuit: true };
-    }
-    return next(url, context);
-  },
-});
+import './read-source.ts';
 
 // ── The stand-in page ─────────────────────────────────────────────────────
 export class Part {
@@ -110,6 +64,9 @@ export class Part {
   addEventListener(): void {}
   removeEventListener(): void {}
   focus(): void {}
+  querySelector(): null {
+    return null;
+  }
   /** For a <select>. */
   get options(): Part[] {
     return this.all().filter((p) => p.nodeName === 'OPTION');
@@ -198,7 +155,7 @@ const { createRoot } = await import('react-dom/client');
 /** Lets answers arrive and the screen redraw. */
 export const settle = () =>
   act(async () => {
-    for (let i = 0; i < 12; i += 1) await Promise.resolve();
+    for (let i = 0; i < 5; i += 1) await new Promise((r) => setImmediate(r));
   });
 
 /** Do something a shopper or the browser does, then let the screen redraw. */
@@ -221,7 +178,9 @@ export async function show(element: import('react').ReactNode) {
   return {
     redraw,
     text: () => place.textContent,
-    button: (name: RegExp) => buttons().find((b) => name.test(nameOf(b))) ?? null,
+    /** The button's name, or null when there is none. (Only the name: a failed check prints
+     *  what it got, and a whole page part drags all of React along.) */
+    button: (name: RegExp) => buttons().map(nameOf).find((n) => name.test(n)) ?? null,
     /** Presses it exactly as a tap does: the handler runs, then React redraws at once. */
     press: async (name: RegExp) => {
       const found = buttons().find((b) => name.test(nameOf(b)));

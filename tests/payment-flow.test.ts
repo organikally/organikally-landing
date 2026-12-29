@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  clubPaymentNotice,
   DEFAULT_FAILURE,
   MSG_UNAVAILABLE,
   outcomeNotice,
@@ -182,4 +183,15 @@ test('notices: nothing for paid, calm wording for confirming, never alarming', (
     'Card declined. No order is lost: you can try again with the same or another payment method.',
   );
   assert.equal(outcomeNotice({ kind: 'unavailable', message: 'm' })?.tone, 'error');
+});
+
+test('the Club says why a payment failed, and does not speak of an order', () => {
+  assert.equal(
+    clubPaymentNotice({ kind: 'failed', orderCode: 'm1', reason: 'Card declined' }),
+    'Card declined. You can try again with the same or another payment method.',
+  );
+  assert.equal(clubPaymentNotice({ kind: 'unavailable', message: MSG_UNAVAILABLE }), MSG_UNAVAILABLE);
+  for (const kind of ['paid', 'confirming', 'dismissed'] as const) {
+    assert.equal(clubPaymentNotice({ kind, orderCode: 'm1' }), null);
+  }
 });

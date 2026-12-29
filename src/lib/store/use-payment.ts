@@ -1,13 +1,13 @@
 'use client';
 
 // Opens the payment window for an order that already exists and reports one plain
-// outcome. Shared by checkout, the order page and the confirmation page, so a double
-// click, a lost verify call or a failed card behaves the same everywhere.
+// outcome. Shared by checkout, the order page, the confirmation page and the Club, so a
+// double click, a lost verify call or a failed card behaves the same everywhere.
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { storeApi } from './client';
+import { newIdempotencyKey, storeApi } from './client';
 import { loadRazorpay, openRazorpay, THEME_COLOR } from './razorpay';
-import { runPayment, type PaymentDeps, type PaymentOutcome } from './payment-flow';
+import { MSG_UNAVAILABLE, runPayment, type PaymentDeps, type PaymentOutcome } from './payment-flow';
 import type { RazorpayBlock, StoreOrderView } from './types';
 
 const realDeps: PaymentDeps = {
@@ -30,6 +30,15 @@ const realDeps: PaymentDeps = {
     ),
   verify: (resp) => storeApi.verifyPayment(resp),
   wait: (ms) => new Promise((r) => setTimeout(r, ms)),
+};
+
+const clubDeps: PaymentDeps = {
+  ...realDeps,
+  patient: true,
+  verify: async (resp) => {
+    const { status } = await storeApi.verifyMembership(resp);
+    return { status: status === 'active' ? 'paid' : status };
+  },
 };
 
 export type PayExistingResult = { outcome: PaymentOutcome; order: StoreOrderView };
@@ -84,5 +93,24 @@ export function usePayment() {
     [exclusive],
   );
 
-  return { busy, open, payExisting };
+  /**
+   * Buy or renew the Club. `onPaid` runs the moment the window says "paid", before the server
+   * has confirmed it. Throws ApiError (409: an earlier payment already did it, or is still
+   * being confirmed; its sentence says which).
+   */
+  const buyClub = useCallback(
+    (planId: string | undefined, onPaid: () => void): Promise<PaymentOutcome | null> =>
+      exclusive(async () => {
+        // First the window: without it the server would start a purchase nobody can pay.
+        if (!(await loadRazorpay())) return { kind: 'unavailable', message: MSG_UNAVAILABLE };
+        const res = await storeApi.membershipCheckout(
+          { plan_id: planId, auto_renew: false },
+          newIdempotencyKey(),
+        );
+        return runPayment({ ...clubDeps, onPaid }, res.razorpay, res.membership.id);
+      }),
+    [exclusive],
+  );
+
+  return { busy, open, payExisting, buyClub };
 }

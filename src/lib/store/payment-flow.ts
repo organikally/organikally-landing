@@ -5,7 +5,8 @@
 // it becomes "confirming", and the order page asks the server for the truth.
 //
 // Everything outside (loading the script, opening the window, the verify call, waiting)
-// is passed in, so the logic runs under node:test with fakes. Types only are imported.
+// is passed in, so the logic runs under node:test with fakes.
+import { isUncertainStatus } from './errors.ts';
 import type { RazorpayBlock } from './types';
 
 export type PaymentOutcome =
@@ -34,6 +35,10 @@ export type PaymentDeps = {
   open: (options: GatewayOpenOptions) => boolean;
   verify: (resp: GatewayResponse) => Promise<{ status: string }>;
   wait: (ms: number) => Promise<void>;
+  /** The window has just said "paid"; the server has not confirmed it yet. */
+  onPaid?: () => void;
+  /** Ask again also when the server answers "not yet". For a purchase with no order page to do it. */
+  patient?: boolean;
 };
 
 const VERIFY_RETRY_DELAYS_MS = [1500, 3000];
@@ -44,23 +49,23 @@ export const DEFAULT_FAILURE = 'The payment did not go through.';
 
 /** Asks the server whether the payment is done; never reports "failed". */
 export async function verifyOutcome(
-  deps: Pick<PaymentDeps, 'verify' | 'wait'>,
+  deps: Pick<PaymentDeps, 'verify' | 'wait' | 'patient'>,
   resp: GatewayResponse,
   orderCode: string,
 ): Promise<PaymentOutcome> {
   for (let attempt = 0; ; attempt += 1) {
+    let askAgain: boolean;
     try {
       const res = await deps.verify(resp);
-      return res.status === 'paid'
-        ? { kind: 'paid', orderCode }
-        : { kind: 'confirming', orderCode };
+      if (res.status === 'paid') return { kind: 'paid', orderCode };
+      askAgain = deps.patient === true;
     } catch (err) {
       const status = (err as { status?: number } | null)?.status;
-      const uncertain = status === undefined || status === 0 || status === 408 || status >= 500;
-      const delay = VERIFY_RETRY_DELAYS_MS[attempt];
-      if (!uncertain || delay === undefined) return { kind: 'confirming', orderCode };
-      await deps.wait(delay);
+      askAgain = status === undefined || isUncertainStatus(status);
     }
+    const delay = VERIFY_RETRY_DELAYS_MS[attempt];
+    if (!askAgain || delay === undefined) return { kind: 'confirming', orderCode };
+    await deps.wait(delay);
   }
 }
 
@@ -91,7 +96,11 @@ export async function runPayment(
     try {
       opened = deps.open({
         block,
-        onSuccess: (resp) => settle(() => verifyOutcome(deps, resp, orderCode)),
+        onSuccess: (resp) =>
+          settle(() => {
+            deps.onPaid?.();
+            return verifyOutcome(deps, resp, orderCode);
+          }),
         // The window stays open after a failed attempt so the customer can try another
         // card or method; we only report it once they close the window.
         onFailed: (reason) => {
@@ -139,4 +148,12 @@ export function outcomeNotice(outcome: PaymentOutcome): OutcomeNotice | null {
     case 'unavailable':
       return { tone: 'error', text: outcome.message };
   }
+}
+
+/** The same for a Club purchase: there is no saved order to speak of. */
+export function clubPaymentNotice(outcome: PaymentOutcome): string | null {
+  if (outcome.kind === 'unavailable') return outcome.message;
+  if (outcome.kind !== 'failed') return null;
+  const reason = outcome.reason.trim();
+  return `${reason}${/[.!?]$/.test(reason) ? '' : '.'} You can try again with the same or another payment method.`;
 }

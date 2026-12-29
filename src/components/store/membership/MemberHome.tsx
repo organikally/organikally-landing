@@ -40,11 +40,12 @@ const PICTURES: Record<CoinReason, string> = {
 /** What a member comes here for: is it still running, how many coins, and where they came from. */
 export default function MemberHome({
   view,
-  onRenewed,
+  notice,
   questions,
 }: {
   view: MembershipView;
-  onRenewed: () => void;
+  /** About a renewal that is being confirmed. */
+  notice: ReactNode;
   questions: ReactNode;
 }) {
   const { plan, membership: m } = view;
@@ -69,7 +70,8 @@ export default function MemberHome({
     return () => {
       alive = false;
     };
-  }, [view]);
+    // Again when the coins or the year change, not on every look at the membership.
+  }, [m?.id, view.wallet?.balance_coins]);
 
   return (
     <AccountShell
@@ -81,6 +83,7 @@ export default function MemberHome({
       }
     >
       <div className="space-y-6">
+        {notice}
         <section
           aria-labelledby="your-year"
           className="grid grid-cols-1 gap-8 rounded-[32px] bg-white p-6 xl:grid-cols-2 xl:p-8"
@@ -200,7 +203,6 @@ export default function MemberHome({
             </p>
             <JoinClubButton
               planId={plan.id || undefined}
-              onJoined={onRenewed}
               label={`Renew for ${rupees(plan.price_paise)}`}
               className={BTN_SECONDARY}
             />

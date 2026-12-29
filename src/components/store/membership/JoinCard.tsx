@@ -5,13 +5,13 @@ import { Check } from 'lucide-react';
 import type { MembershipPlan } from '@/lib/store/types';
 import { rupees } from '@/components/market/money';
 import { BTN_CLUB, BTN_CLUB_GOLD } from '@/components/store/ui/styles';
-import { useClub } from './ClubGate';
+import { useClub } from './club-context';
 import JoinClubButton from './JoinClubButton';
 import ClubCard from '@/components/club/ClubCard';
 import ClubSeal from '@/components/club/ClubSeal';
 import { useAuth } from '@/lib/store/auth-context';
 
-/** The Join button, wherever it stands. Gone while a payment is being confirmed. */
+/** The Join button, wherever it stands. */
 export function ClubJoin({
   plan,
   gold = false,
@@ -22,12 +22,10 @@ export function ClubJoin({
   gold?: boolean;
   className?: string;
 }) {
-  const { reload, pending, signedIn } = useClub();
-  if (pending) return null;
+  const { signedIn } = useClub();
   return (
     <JoinClubButton
       planId={plan.id || undefined}
-      onJoined={reload}
       label={signedIn ? `Join for ${rupees(plan.price_paise)}` : 'Sign in to join'}
       className={`${gold ? BTN_CLUB_GOLD : BTN_CLUB} ${className}`}
     />
