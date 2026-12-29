@@ -17,6 +17,7 @@ import {
   getCategories,
   getMembershipPlan,
   getStoreConfig,
+  getStoreContent,
   isBuildPhase,
   type ProductQuery,
 } from '@/lib/store/api';
@@ -92,16 +93,6 @@ const ACROSS: Record<string, 5 | 3 | 2> = {
   'Spices & Masala': 3,
   'Pickles & Preserves': 2,
 };
-const ROWS = [
-  'Pulses',
-  'Oils',
-  'Grains & Flours',
-  'Sweeteners',
-  'Ghee & Honey',
-  'Spices & Masala',
-  'Pickles & Preserves',
-];
-
 export default async function StoreListingPage({ searchParams }: { searchParams: Promise<SP> }) {
   const sp = await searchParams;
   const f = readListingFilters(sp);
@@ -126,7 +117,7 @@ export default async function StoreListingPage({ searchParams }: { searchParams:
     if (target) permanentRedirect(target);
   }
 
-  const [grid, categories, config, plan] = await Promise.all([
+  const [grid, categories, config, plan, content] = await Promise.all([
     loadGrid(
       isList
         ? {
@@ -144,10 +135,13 @@ export default async function StoreListingPage({ searchParams }: { searchParams:
     getCategories(),
     getStoreConfig(),
     getMembershipPlan(),
+    getStoreContent(),
   ]);
   const { products, unavailable } = grid;
-  const shelves = shopDepartments(categories).sort((a, b) => place(a.key) - place(b.key));
-  const bar = shelves.map(({ id, label, art, href }) => ({ id, label, art, href }));
+  const shelves = shopDepartments(content.departments, categories);
+  const bar = shelves
+    .filter((s) => !s.hidden)
+    .map(({ id, label, art, href }) => ({ id, label, art, href }));
   const clubOff = plan.active === false ? 0 : Math.round((plan.member_discount_bps ?? 0) / 100);
 
   return (
@@ -196,13 +190,6 @@ export default async function StoreListingPage({ searchParams }: { searchParams:
         )}
 
         <DepartmentBar items={bar} jump={!isList} active="all" underHero={!isList} />
-
-        {config && config.store_enabled === false && (
-          <p className="mt-4 rounded-[20px] bg-market-wheat px-6 py-4 text-copy text-ink">
-            Our store is briefly unavailable for orders. You can keep browsing. Please check back
-            shortly.
-          </p>
-        )}
 
         {unavailable ? (
           <div className="mt-6 rounded-[32px] bg-market-wheat px-6 py-16 text-center">
@@ -303,9 +290,4 @@ export default async function StoreListingPage({ searchParams }: { searchParams:
       </div>
     </>
   );
-}
-
-function place(key: string) {
-  const i = ROWS.indexOf(key);
-  return i < 0 ? ROWS.length : i;
 }

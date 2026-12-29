@@ -53,12 +53,15 @@ export default function OrderDetailView({
   code,
   autoPay = false,
   rateLink = false,
+  refundTime = '5–7 business days',
 }: {
   code: string;
   /** Came from the "pay again" link in an email (?pay=1). */
   autoPay?: boolean;
   /** Came from the "rate your delivery" link in an email (?rate=1). */
   rateLink?: boolean;
+  /** How long the bank takes, in staff's words. */
+  refundTime?: string;
 }) {
   const router = useRouter();
   const { customer } = useAuth();
@@ -267,8 +270,8 @@ export default function OrderDetailView({
           <Notice tone="info">
             We are cancelling this order and refunding{' '}
             {rupees(order.refund_pending_paise || order.total_paise)} to your original payment
-            method. It shows as cancelled once the bank confirms the refund, usually within 5 to 7
-            working days.
+            method. It shows as cancelled once the bank confirms the refund, usually within{' '}
+            {refundTime}.
           </Notice>
         )}
         {state === 'confirming' && !order.cancel_requested && (
@@ -391,7 +394,7 @@ export default function OrderDetailView({
         ) : (
           <p>
             We will refund {rupees(order.total_paise)} to your original payment method. It usually
-            reaches your account in 5 to 7 working days, and the order shows as cancelled once the
+            reaches your account in {refundTime}, and the order shows as cancelled once the
             bank confirms the refund. This cannot be undone.
           </p>
         )}

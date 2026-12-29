@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import PolicyPage from '@/components/policies/PolicyPage';
-import { getPolicyNumbers } from '@/lib/store/api';
+import { shortDays } from '@/lib/store/content';
+import { getPolicyNumbers, getStoreContent } from '@/lib/store/api';
 import { areaSentence, rupees, shippingSentence } from '@/lib/store/policy-values';
 
 // The fee and the free-shipping line are read from the store settings (refreshed every 5
@@ -16,7 +17,7 @@ export const metadata: Metadata = {
 };
 
 export default async function ShippingPolicyPage() {
-  const policy = await getPolicyNumbers();
+  const [policy, { delivery }] = await Promise.all([getPolicyNumbers(), getStoreContent()]);
   const area = areaSentence(policy.area);
   return (
     <PolicyPage
@@ -28,8 +29,8 @@ export default async function ShippingPolicyPage() {
         ...(policy.flatFeePaise > 0 && policy.freeShippingThresholdPaise > 0
           ? [{ big: `${rupees(policy.freeShippingThresholdPaise)}+`, small: 'and delivery is free' }]
           : []),
-        { big: '1–2 days', small: 'to pack and hand over, on working days' },
-        { big: '2–7 days', small: 'with the courier, on working days' },
+        { big: shortDays(delivery.dispatch), small: 'to pack and hand over, on working days' },
+        { big: shortDays(delivery.transit), small: 'with the courier, on working days' },
       ]}
       sections={[
         {
@@ -60,8 +61,8 @@ export default async function ShippingPolicyPage() {
           body: (
             <>
               <p>
-                Orders are typically packed and dispatched within 1–2 business days of payment
-                confirmation. Courier delivery usually takes 2–7 business days depending on your
+                Orders are typically packed and dispatched within {delivery.dispatch} of payment
+                confirmation. Courier delivery usually takes {delivery.transit} depending on your
                 location; remote pincodes can take longer.
               </p>
               <p>

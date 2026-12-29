@@ -38,6 +38,8 @@ export type StorefrontProduct = {
   id: string;
   slug: string;
   name: string;
+  /** The short kitchen name staff gave for cards. */
+  short_name?: string | null;
   subtitle?: string | null;
   category: string;
   price_paise: number;
@@ -87,6 +89,12 @@ export type ReviewsPage = Paginated<ReviewItem> & { summary: ReviewSummary };
 // §5.2 StorefrontProductDetail = StorefrontProduct + SEO/long-copy fields
 export type StorefrontProductDetail = StorefrontProduct & {
   description: string;
+  ingredients?: string | null;
+  allergen?: string | null;
+  shelf_life?: string | null;
+  storage?: string | null;
+  nutrition_per?: string | null;
+  nutrition_rows?: { label: string; value: string; sub?: boolean }[];
   og_image?: string | null;
   gtin?: string | null;
   brand: string;

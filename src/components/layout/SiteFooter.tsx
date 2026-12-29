@@ -1,19 +1,13 @@
 import Link from 'next/link';
-import { departments, footerNav, site } from '@/lib/site';
+import { footerNav, site } from '@/lib/site';
 import Wordmark from '@/components/ui/Wordmark';
-import { getLegal } from '@/lib/store/api';
+import { getCategories, getLegal, getStoreContent } from '@/lib/store/api';
+import { socialLinks } from '@/lib/store/content';
+import { menuDepartments } from '@/lib/store/menu';
 import { categoryHref } from '@/lib/store/categories';
 import { entityLine, gstin, licenceLine, supportEmail, supportPhone } from '@/lib/legal';
 
 const year = 2026;
-
-const columns = [
-  { heading: 'Shop', // Snacks joins this list when its first jar is published.
-    items: departments.filter((d) => d.key !== 'Snacks').map((d) => ({ label: d.label, href: categoryHref(d.key) })) },
-  { heading: 'Help', items: footerNav.help },
-  { heading: 'About', items: footerNav.about },
-  { heading: 'More', items: footerNav.more },
-] as const;
 
 const policies = [
   { label: 'Shipping', href: '/policies/shipping/' },
@@ -25,7 +19,20 @@ const policies = [
 export default async function SiteFooter() {
   // Seller details come from the store settings. Anything not filled in there is null,
   // and the footer then keeps its placeholder.
-  const legal = await getLegal();
+  const [legal, content, live] = await Promise.all([getLegal(), getStoreContent(), getCategories()]);
+  const columns = [
+    {
+      heading: 'Shop',
+      // With no answer from the server, Snacks stays out: it may have nothing on sale.
+      items: menuDepartments(content.departments, live)
+        .filter((d) => !d.hidden && (live.length > 0 || d.key !== 'Snacks'))
+        .map((d) => ({ label: d.label, href: categoryHref(d.slug) })),
+    },
+    { heading: 'Help', items: footerNav.help },
+    { heading: 'About', items: footerNav.about },
+    { heading: 'More', items: footerNav.more },
+  ];
+  const social = socialLinks(content.links);
   const entity = entityLine(legal);
   const gst = gstin(legal);
   const email = supportEmail(legal);
@@ -73,6 +80,11 @@ export default async function SiteFooter() {
             )}
           </div>
           <nav aria-label="Legal" className="flex flex-wrap gap-x-6 gap-y-2">
+            {social.map((l) => (
+              <a key={l.href} href={l.href} target="_blank" rel="noopener noreferrer" className={quiet}>
+                {l.label}
+              </a>
+            ))}
             {policies.map((p) => (
               <Link key={p.href} href={p.href} className={quiet}>
                 {p.label}

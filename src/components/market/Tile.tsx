@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { Check, ShoppingCart, Star } from 'lucide-react';
 import { useCart } from '@/lib/store/cart-context';
 import type { StorefrontProduct } from '@/lib/store/types';
-import { nameOf, photoOf } from './data';
+import { cardPhoto, nameOf } from './data';
 import { rupees } from './money';
 import ClubPrice from '@/components/club/ClubPrice';
 
@@ -57,7 +57,7 @@ export default function Tile({
         <Link href={href} prefetch={false} aria-label={p.name} className="block">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={photoOf(p.slug, p.images[2] ?? p.primary_image) || undefined}
+            src={cardPhoto(p, p.images[2] ?? p.primary_image) || undefined}
             alt=""
             width={640}
             height={640}

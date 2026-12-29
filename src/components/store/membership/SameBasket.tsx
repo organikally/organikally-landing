@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import type { StorefrontProduct } from '@/lib/store/types';
-import { nameOf, photoOf } from '@/components/market/data';
+import { cardPhoto, nameOf } from '@/components/market/data';
 import { rupees } from '@/components/market/money';
 import ClubPrice from '@/components/club/ClubPrice';
 import styles from './club.module.css';
@@ -32,7 +32,7 @@ export default function SameBasket({
               <span className="relative block overflow-hidden rounded-card bg-market-wheat">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src={photoOf(p.slug, p.primary_image)}
+                  src={cardPhoto(p)}
                   alt=""
                   width={640}
                   height={640}

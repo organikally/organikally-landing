@@ -12,7 +12,7 @@ import type {
 
 const abs = (path: string) => (path.startsWith('http') ? path : `${SITE_URL}${path}`);
 
-export function organizationSchema() {
+export function organizationSchema(sameAs: string[] = []) {
   return {
     '@context': 'https://schema.org',
     '@type': 'Organization',
@@ -21,6 +21,7 @@ export function organizationSchema() {
     logo: abs('/brand/organikally-logo.jpg'),
     description: site.description,
     slogan: site.tagline,
+    ...(sameAs.length > 0 ? { sameAs } : {}),
   };
 }
 

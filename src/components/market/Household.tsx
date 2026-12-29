@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { Check, ShoppingCart } from 'lucide-react';
 import { useCart } from '@/lib/store/cart-context';
 import type { StorefrontProduct } from '@/lib/store/types';
-import { nameOf, photoOf } from './data';
+import { cardPhoto, nameOf } from './data';
 import {
   bagFor,
   DAL_GRAMS,
@@ -126,7 +126,7 @@ export default function Household({ products }: { products: Record<string, Store
               <Link href={`/store/${p.slug}/`} prefetch={false} className="group flex items-center gap-4">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src={photoOf(p.slug, p.images[2] ?? p.primary_image)}
+                  src={cardPhoto(p, p.images[2] ?? p.primary_image)}
                   alt=""
                   width={640}
                   height={640}

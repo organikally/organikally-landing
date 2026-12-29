@@ -5,7 +5,7 @@ import { Check, Copy, Mail } from 'lucide-react';
 import { BTN_PRIMARY, FIELD, LABEL } from '@/components/store/ui/styles';
 import { lookOf } from '@/components/market/data';
 import WhatsappIcon from '@/components/ui/WhatsappIcon';
-import { departments, site, whatsapp } from '@/lib/site';
+import { departments, site } from '@/lib/site';
 
 const BUYERS = [
   { key: 'A shop', label: 'A shop', image: 'kirana', alt: 'A shopkeeper filling a paper bag with toor dal' },
@@ -20,7 +20,7 @@ const SOLD = departments.filter((d) => d.key !== 'Snacks');
  * Three questions that write the enquiry for you. Nothing is sent from here: it opens in the
  * buyer's own email, or they copy it.
  */
-export default function PriceSlip() {
+export default function PriceSlip({ whatsappNumber }: { whatsappNumber: string | null }) {
   const [buyer, setBuyer] = useState(BUYERS[0]!.key);
   const [goods, setGoods] = useState<string[]>([]);
   const [amount, setAmount] = useState('');
@@ -151,8 +151,9 @@ export default function PriceSlip() {
             {message}
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
-            {site.whatsappConfigured && (
-              <a href={whatsapp(message)} target="_blank" rel="noopener noreferrer" className={BTN_PRIMARY}>
+            {whatsappNumber && (
+              <a
+                href={`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`} target="_blank" rel="noopener noreferrer" className={BTN_PRIMARY}>
                 <WhatsappIcon className="h-5 w-5" />
                 Send on WhatsApp
               </a>

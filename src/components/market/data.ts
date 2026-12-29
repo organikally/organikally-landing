@@ -1,76 +1,6 @@
 // Content and looks shared by the homepage and the shop.
 
 import type { StorefrontProduct } from '@/lib/store/types';
-import { KHAPLI_PATH } from '../../lib/store/khapli.ts';
-
-export type Banner = {
-  key: string;
-  image: string;
-  width: number;
-  height: number;
-  /** The banner's own plain left side, so the words can sit on it on phones too. */
-  ground: string;
-  alt: string;
-  title: string;
-  body: string;
-  cta: { label: string; href: string };
-  /**
-   * A silent film that starts and ends on the still picture. Browsers keep media for a week, so a
-   * new cut needs a new file name.
-   */
-  film?: { wide: string; phone: string; phoneStill: string };
-};
-
-export const banners: Banner[] = [
-  {
-    key: 'range',
-    image: '/media/home2/film/khet-se-rasoi-wide-v1.webp',
-    width: 1920,
-    height: 768,
-    film: {
-      wide: '/media/home2/film/khet-se-rasoi-wide-v2.mp4',
-      phone: '/media/home2/film/khet-se-rasoi-phone-v2.mp4',
-      phoneStill: '/media/home2/film/khet-se-rasoi-phone-v1.webp',
-    },
-    ground: '#E9DCCB',
-    alt: 'Khapli atta, toor dal, rajma, masoor malka, desi khand and mustard oil on a carved wooden table',
-    title: 'Poori rasoi, ek hi jagah.',
-    body: 'Dals, atta, cold-pressed oil, gur and khand.',
-    cta: { label: 'Shop everything', href: '/store/' },
-  },
-  {
-    key: 'sankranti',
-    image: '/media/home2/banner-sankranti.webp',
-    width: 1817,
-    height: 866,
-    ground: '#A9D6FD',
-    alt: 'Khichdi, til laddoos and jaggery on a rooftop with kites flying',
-    title: 'Sankranti ki khichdi.',
-    body: 'Urad, moong and gur for the harvest table.',
-    cta: { label: 'Shop dals', href: '/store/category/pulses/' },
-  },
-  {
-    key: 'khapli',
-    image: '/media/home2/banner-khapli.webp',
-    width: 1903,
-    height: 826,
-    ground: '#E6CBA6',
-    alt: 'A puffed khapli roti on a tawa beside a bag of Maharashtra khapli atta',
-    title: 'Phooli hui khapli roti.',
-    body: 'Stone-ground khapli atta, in 2 kg and 5 kg.',
-    cta: { label: 'See khapli atta', href: KHAPLI_PATH },
-  },
-];
-
-/** Shelf order. Slugs the store does not list drop out by themselves. */
-export const starters = [
-  'organic-toor-arhar-dal-1kg',
-  'maharashtra-khapli-atta-5kg',
-  'cold-pressed-yellow-mustard-oil-1l',
-  'organic-rajma-kidney-beans-1kg',
-  'desi-khand-raw-cane-sugar-1kg',
-  'organic-moong-dal-split-1kg',
-];
 
 export const dals = [
   'organic-chana-dal-1kg',
@@ -184,6 +114,19 @@ const photos = new Set([
 export const photoOf = (slug: string, fallback: string) =>
   photos.has(slug) ? `/media/home2/cards/${slug}.webp` : ours(fallback);
 
+/** True when staff chose a main picture of their own, instead of the one the product started with. */
+export const hasNewPicture = (slug: string, main: string | null | undefined) =>
+  Boolean(main) && ours(main).split('?')[0] !== `/media/products/${slug}/pack.webp`;
+
+/**
+ * A product's card picture. Staff's own main picture wins. Without one, the kitchen photo of the
+ * pack, else the given picture from the product.
+ */
+export const cardPhoto = (
+  p: Pick<StorefrontProduct, 'slug' | 'primary_image'>,
+  fallback: string | undefined = p.primary_image,
+) => (hasNewPicture(p.slug, p.primary_image) ? ours(p.primary_image) : photoOf(p.slug, fallback ?? ''));
+
 /** Our own product pictures arrive with the live address in front. Read them from this site. */
 export const ours = (src: string | null | undefined) =>
   (src ?? '').replace(/^https:\/\/(www\.)?organikaly\.com(?=\/media\/)/, '');
@@ -234,8 +177,9 @@ const shortNames: Record<string, string> = {
 };
 
 /** Short name when we have one, else the store's name without the pack size at its end. */
-export const nameOf = (p: Pick<StorefrontProduct, 'slug' | 'name'>) =>
-  shortNames[p.slug] ?? p.name.replace(/\s+\d+(\.\d+)?\s?(kg|g|ml|l)$/i, '');
+export const nameOf = (p: Pick<StorefrontProduct, 'slug' | 'name' | 'short_name'>) =>
+  p.short_name ||
+  shortNames[p.slug] || p.name.replace(/\s+\d+(\.\d+)?\s?(kg|g|ml|l)$/i, '');
 
 /** What can be bought today comes first; otherwise the store's own order is kept. */
 export const stockFirst = <T extends { in_stock: boolean }>(items: T[]): T[] => [

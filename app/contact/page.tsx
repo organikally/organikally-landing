@@ -5,7 +5,7 @@ import JsonLd from '@/components/seo/JsonLd';
 import StoryShell, { StoryTitle } from '@/components/story/StoryShell';
 import { entityLine, gstin, supportEmail, supportPhone } from '@/lib/legal';
 import { storeBreadcrumbSchema } from '@/lib/schema';
-import { getLegal } from '@/lib/store/api';
+import { getStoreContent, getLegal } from '@/lib/store/api';
 
 export const metadata: Metadata = {
   title: 'Contact us',
@@ -24,7 +24,7 @@ const ANSWERS = [
 ];
 
 export default async function ContactPage() {
-  const legal = await getLegal();
+  const [legal, { links }] = await Promise.all([getLegal(), getStoreContent()]);
   const email = supportEmail(legal);
   const phone = supportPhone(legal);
   const entity = entityLine(legal);
@@ -76,6 +76,16 @@ export default async function ContactPage() {
               className="tnum mt-2 block text-lead font-semibold text-ink underline underline-offset-4 hover:text-forest"
             >
               {phone}
+            </a>
+          )}
+          {links.whatsapp_number && (
+            <a
+              href={`https://wa.me/${links.whatsapp_number}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-2 block text-lead font-semibold text-ink underline underline-offset-4 hover:text-forest"
+            >
+              Message us on WhatsApp
             </a>
           )}
           <p className="mt-4 max-w-[17rem] text-copy text-ink">

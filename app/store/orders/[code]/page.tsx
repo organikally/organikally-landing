@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import RequireCustomer from '@/components/store/RequireCustomer';
 import OrderDetailView from '@/components/store/account/OrderDetailView';
+import { getStoreContent } from '@/lib/store/api';
 
 export const dynamic = 'force-dynamic';
 
@@ -19,9 +20,10 @@ export default async function OrderDetailPage({
 }) {
   const { code } = await params;
   const { pay, rate } = await searchParams;
+  const { delivery } = await getStoreContent();
   return (
     <RequireCustomer>
-      <OrderDetailView code={code} autoPay={pay === '1'} rateLink={rate === '1'} />
+      <OrderDetailView code={code} autoPay={pay === '1'} rateLink={rate === '1'} refundTime={delivery.refund} />
     </RequireCustomer>
   );
 }

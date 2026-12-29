@@ -1,32 +1,57 @@
-import { departments } from '@/lib/site';
 import { rupees } from '@/components/market/money';
-import { getCategories, getMembershipPlan, getStoreConfig } from '@/lib/store/api';
-import { categoryHref, categorySlug } from '@/lib/store/categories';
-import HeaderBar, { type Department } from './HeaderBar';
+import { lookOf, ours } from '@/components/market/data';
+import {
+  getCategories,
+  getMembershipPlan,
+  getStoreConfig,
+  getStoreContent,
+} from '@/lib/store/api';
+import { categoryHref } from '@/lib/store/categories';
+import { menuDepartments } from '@/lib/store/menu';
+import HeaderBar, { type Department, type Note } from './HeaderBar';
 
 // The one header, on every page of the site and the shop. It reads the live categories so
 // the Shop menu never offers an empty shelf.
 export default async function SiteHeader() {
-  const [live, config, plan] = await Promise.all([getCategories(), getStoreConfig(), getMembershipPlan()]);
+  const [live, config, plan, content] = await Promise.all([
+    getCategories(),
+    getStoreConfig(),
+    getMembershipPlan(),
+    getStoreContent(),
+  ]);
   const clubOff = plan.active === false ? 0 : Math.round((plan.member_discount_bps ?? 0) / 100);
-  const notes = [
+  const facts = [
     config && `Free delivery over ${rupees(config.free_shipping_threshold_paise)}`,
     config && `Flat ${rupees(config.flat_fee_paise)} delivery below that`,
     clubOff > 0 && `Club members pay ${clubOff}% less`,
     clubOff > 0 && plan.welcome_coins > 0 && `${plan.welcome_coins} coins when you join the Club`,
   ].filter((n): n is string => Boolean(n));
-  const menu: Department[] = departments.flatMap((d) => {
-    const row = live.find((c) => c.key === d.key);
-    // Nothing came back at all (server unreachable): still show the full menu.
-    if (!row && live.length > 0) return [];
-    return [
-      {
-        label: d.label,
-        href: categoryHref(row ? categorySlug(row) : d.key),
-        thumb: `/media/products/${d.thumb}/pack.webp`,
-        count: row?.count,
-      },
-    ];
-  });
-  return <HeaderBar departments={menu} categories={live} notes={notes} />;
+  const notes: Note[] = [...content.announcements, ...facts.map((text) => ({ text, href: null }))];
+  const menu: Department[] = menuDepartments(content.departments, live)
+    .filter((d) => !d.hidden)
+    .map((d) => ({
+      label: d.label,
+      href: categoryHref(d.slug),
+      thumb: d.image
+        ? ours(d.image)
+        : d.thumb
+          ? `/media/products/${d.thumb}/pack.webp`
+          : lookOf(d.key).art,
+      count: d.count,
+    }));
+  const closed =
+    config?.store_enabled === false
+      ? (content.closed_message ??
+        'We are not taking orders just now. You can keep browsing; please check back shortly.')
+      : null;
+  return (
+    <>
+      <HeaderBar departments={menu} categories={live} notes={notes} />
+      {closed && (
+        <p role="status" className="bg-market-wheat px-6 py-3 text-center text-copy text-ink">
+          {closed}
+        </p>
+      )}
+    </>
+  );
 }

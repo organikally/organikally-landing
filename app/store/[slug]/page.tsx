@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -21,11 +22,17 @@ import { RecordRecentlyViewed } from '@/components/store/RecentlyViewed';
 import RatingStars from '@/components/store/RatingStars';
 import { nameOf } from '@/components/market/data';
 import { recipesWith } from '@/lib/recipes';
-import { getProduct, getProducts, getRelated, getProductReviews } from '@/lib/store/api';
+import {
+  getProduct,
+  getProducts,
+  getRelated,
+  getProductReviews,
+  getStoreContent,
+} from '@/lib/store/api';
 import { categoryHref } from '@/lib/store/categories';
 import { KHAPLI_PATH, isKhapli } from '@/lib/store/khapli';
 import { storeProductSchema, storeBreadcrumbSchema } from '@/lib/schema';
-import { getNutrition } from '@/lib/nutrition';
+import { factsFor } from '@/lib/nutrition';
 import { SITE_URL } from '@/lib/site';
 
 // PDP is REQUEST-TIME SSR (STORE_CONTRACT §2.2): force-dynamic + a `no-store` product
@@ -88,13 +95,22 @@ export default async function ProductDetailPage({
   const product = await getProduct(slug);
   if (!product) notFound();
 
-  const [related, reviews, shop, recipes] = await Promise.all([
+  const [related, reviews, shop, recipes, content] = await Promise.all([
     getRelated(slug),
     getProductReviews(slug),
     getProducts({ page_size: 100 }).catch(() => null),
     recipesWith(slug),
+    getStoreContent(),
   ]);
-  const facts = getNutrition(slug);
+  const facts = factsFor(slug, product);
+  // Written beside the price when there is no table to carry them.
+  const details: [string, string][] = [
+    ['Ingredients', facts ? '' : (product.ingredients ?? '')],
+    ['Allergen', facts ? '' : (product.allergen ?? '')],
+    ['Best within', product.shelf_life ?? ''],
+    ['How to store', product.storage ?? ''],
+  ];
+  const extra = details.filter(([, value]) => value);
   const sizes = (shop?.items ?? [])
     .filter((p) => p.pack_size && nameOf(p) === nameOf(product))
     .sort((a, b) => a.price_paise - b.price_paise)
@@ -197,13 +213,13 @@ export default async function ProductDetailPage({
 
             <PdpBuyBox key={product.slug} product={product} />
 
-            <DeliveryCheck />
+            <DeliveryCheck transit={content.delivery.transit} />
 
             <div className="mt-8 border-t border-line pt-6">
               <SocialShare url={shareUrl} title={product.name} />
             </div>
 
-            {((product.pack_size && sizes.length < 2) || product.sku_code) && (
+            {((product.pack_size && sizes.length < 2) || product.sku_code || extra.length > 0) && (
               <dl className="mt-6 grid grid-cols-2 gap-y-2 text-sm">
                 {product.pack_size && sizes.length < 2 && (
                   <>
@@ -211,6 +227,12 @@ export default async function ProductDetailPage({
                     <dd className="text-ink">{product.pack_size}</dd>
                   </>
                 )}
+                {extra.map(([label, value]) => (
+                  <Fragment key={label}>
+                    <dt className="text-ink-faint">{label}</dt>
+                    <dd className="text-ink">{value}</dd>
+                  </Fragment>
+                ))}
                 {product.sku_code && (
                   <>
                     <dt className="text-ink-faint">SKU</dt>

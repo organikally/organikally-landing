@@ -31,6 +31,7 @@ import type {
 import { apiBaseProblems } from '../../../scripts/api-base-check.mjs';
 import { FALLBACK_POLICY, readPolicy, type PolicyNumbers } from './policy-values.ts';
 import { categorySlug } from './categories.ts';
+import { readContent, type StoreContent } from './content.ts';
 
 // Server-only base (e.g. https://api.organikaly.com/api/v1). Falls back to the
 // public base, then to a local dev default, so a build without env still succeeds.
@@ -182,23 +183,27 @@ export async function getRelated(slug: string): Promise<StorefrontProduct[]> {
   return data.items ?? [];
 }
 
-export async function getFeatured(): Promise<StorefrontProduct[]> {
-  const data = await getJson<{ items: StorefrontProduct[] }>(
-    `/store/products/featured`,
-    { next: { tags: [PRODUCTS_TAG], revalidate: 300 } },
-    { items: [] },
-  );
-  return data.items ?? [];
-}
+/** Banners, menus and the other wording staff edit. Falls back to what the site shipped with. */
+export const getStoreContent = cache(async (): Promise<StoreContent> =>
+  readContent(
+    await getJson<unknown>(
+      `/store/content`,
+      { next: { tags: [SETTINGS_TAG], revalidate: 300 } },
+      null,
+    ),
+  ),
+);
 
-/** §5.2 hero — the single spotlight product (is_hero), or null if none is set. */
-export async function getHero(): Promise<StorefrontProduct | null> {
-  return getJson<StorefrontProduct | null>(
-    `/store/products/hero`,
-    { next: { tags: [PRODUCTS_TAG], revalidate: 300 } },
+/**
+ * One product for a page that is built ahead and refreshed (the nutrition page a pack's code
+ * opens). Null when it cannot be read, so that page can still show the figures it shipped with.
+ */
+export const getProductForFacts = (slug: string): Promise<StorefrontProductDetail | null> =>
+  getJson<StorefrontProductDetail | null>(
+    `/store/products/${encodeURIComponent(slug)}`,
+    { next: { tags: [PRODUCTS_TAG, `store-product:${slug}`], revalidate: 300 } },
     null,
   );
-}
 
 export async function getCategories(): Promise<StoreCategory[]> {
   const data = await getJson<{ items: StoreCategory[] }>(

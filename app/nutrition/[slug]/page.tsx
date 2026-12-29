@@ -3,12 +3,15 @@ import path from 'node:path';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { getNutrition, nutritionPath, nutritionSlugs } from '@/lib/nutrition';
+import { cardPhoto } from '@/components/market/data';
+import { factsFor, nutritionPath, nutritionSlugs } from '@/lib/nutrition';
+import { getProductForFacts } from '@/lib/store/api';
 
 // The page a pack's code opens. The address is printed on packs, so it must not change.
-export const dynamicParams = false;
+// Packs added later in the admin get their page the first time their code is opened.
+export const revalidate = 300;
 
-/** The pack's own picture, when we have one. Read while the page is built. */
+/** The pack's own picture, when we have one on this site. */
 const pictureOf = (slug: string) =>
   [`/media/home2/cards/${slug}.webp`, `/media/products/${slug}/pack.webp`].find((p) =>
     existsSync(path.join(process.cwd(), 'public', p)),
@@ -22,7 +25,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { slug } = await params;
-  const item = getNutrition(slug);
+  const item = factsFor(slug, await getProductForFacts(slug));
   if (!item) return { title: 'Nutrition facts not found', robots: { index: false } };
   const title = `${item.name} nutrition facts`;
   const description = `Nutrition facts for Organikally ${item.name}, per ${item.per}.`;
@@ -37,10 +40,12 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 
 export default async function NutritionPage({ params }: Params) {
   const { slug } = await params;
-  const item = getNutrition(slug);
+  const product = await getProductForFacts(slug);
+  const item = factsFor(slug, product);
   if (!item) notFound();
 
-  const picture = pictureOf(slug);
+  // The shop's own picture first: files on disk cannot be looked up once the site is running.
+  const picture = (product && cardPhoto(product)) || pictureOf(slug);
 
   return (
     <div className="min-h-dvh bg-market-ground">

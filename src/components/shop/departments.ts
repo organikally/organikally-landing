@@ -1,23 +1,27 @@
-import { lookOf } from '@/components/market/data';
-import { departments } from '@/lib/site';
-import { categoryHref, categorySlug } from '@/lib/store/categories';
+import { lookOf, ours } from '@/components/market/data';
+import { categoryHref } from '@/lib/store/categories';
+import type { Department } from '@/lib/store/content';
+import { menuDepartments } from '@/lib/store/menu';
 import type { StoreCategory } from '@/lib/store/types';
 
 /**
- * The live departments in our own order, with their names, drawings and colours. A category
- * added in the admin that we have no name for still shows, at the end, under its own name.
+ * The live departments in staff's order, with their names, pictures and colours. A category
+ * with no entry yet still shows, at the end, under its own name. Hidden ones are left out of
+ * the menus, but their own page and shelf stay.
  */
-export function shopDepartments(live: StoreCategory[]) {
-  const known = departments.flatMap((d) => live.find((c) => c.key === d.key) ?? []);
-  return [...known, ...live.filter((c) => !known.includes(c))].map((c) => {
-    const slug = categorySlug(c);
+export function shopDepartments(set: Department[], live: StoreCategory[]) {
+  return menuDepartments(set, live).map((d) => {
+    const look = lookOf(d.key);
     return {
-      key: c.key,
-      id: slug,
-      label: departments.find((d) => d.key === c.key)?.label ?? c.label,
-      count: c.count,
-      href: categoryHref(slug),
-      ...lookOf(c.key),
+      key: d.key,
+      id: d.slug,
+      label: d.label,
+      count: d.count,
+      intro: d.intro,
+      hidden: d.hidden,
+      href: categoryHref(d.slug),
+      art: d.image ? ours(d.image) : look.art,
+      panel: look.panel,
     };
   });
 }

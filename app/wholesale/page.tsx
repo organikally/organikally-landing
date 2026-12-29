@@ -3,6 +3,9 @@ import JsonLd from '@/components/seo/JsonLd';
 import StoryShell from '@/components/story/StoryShell';
 import { storeBreadcrumbSchema } from '@/lib/schema';
 import PriceSlip from './PriceSlip';
+import { getStoreContent } from '@/lib/store/api';
+
+export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: 'Wholesale Club',
@@ -20,7 +23,7 @@ const TERMS = [
   { name: 'Person', text: 'One person who knows your account, not a new inbox every time.' },
 ];
 
-export default function WholesalePage() {
+export default async function WholesalePage() {
   return (
     <StoryShell>
       <JsonLd
@@ -55,7 +58,7 @@ export default function WholesalePage() {
         </div>
       </header>
 
-      <PriceSlip />
+      <PriceSlip whatsappNumber={(await getStoreContent()).links.whatsapp_number} />
 
       <section aria-labelledby="terms" className="mt-16 lg:mt-24">
         <h2 id="terms" className="text-head">

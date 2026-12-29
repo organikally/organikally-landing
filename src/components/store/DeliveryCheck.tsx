@@ -8,7 +8,7 @@ const PINCODE_KEY = 'organikaly.pincode';
 
 // PDP pincode check — answers "will it reach me?" before checkout does.
 // Remembers the last pincode so every PDP shows the answer instantly.
-export default function DeliveryCheck() {
+export default function DeliveryCheck({ transit }: { transit: string }) {
   const [pincode, setPincode] = useState('');
   const [checked, setChecked] = useState<null | { pincode: string; ok: boolean }>(null);
   const [busy, setBusy] = useState(false);
@@ -76,7 +76,7 @@ export default function DeliveryCheck() {
           {checked.ok ? (
             <>
               <CheckCircle2 className="h-4 w-4" strokeWidth={1.8} />
-              Delivers to {checked.pincode} — typically 2–7 business days.
+              Delivers to {checked.pincode} — typically {transit}.
             </>
           ) : (
             <>

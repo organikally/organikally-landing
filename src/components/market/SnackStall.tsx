@@ -3,6 +3,7 @@
 import type { CSSProperties, ReactNode } from 'react';
 import Link from 'next/link';
 import type { StorefrontProduct } from '@/lib/store/types';
+import { hasNewPicture, ours } from './data';
 import { stallJars } from './jars';
 import { rupees } from './money';
 import { useNear, usePaintedLoop } from './usePaintedLoop';
@@ -90,7 +91,7 @@ export default function SnackStall({ products }: { products: Record<string, Stor
                 <Place href={p ? `/store/${slug}/` : null}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src={`/media/home2/snacks/${slug}.webp`}
+                    src={p && hasNewPicture(slug, p.primary_image) ? ours(p.primary_image) : `/media/home2/snacks/${slug}.webp`}
                     alt=""
                     width={500}
                     height={640}

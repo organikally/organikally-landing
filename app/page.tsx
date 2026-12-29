@@ -16,9 +16,9 @@ import SeeAll from '@/components/market/SeeAll';
 import KitchenNotebook from '@/components/market/KitchenNotebook';
 import OrderLine from '@/components/market/OrderLine';
 import Tile from '@/components/market/Tile';
-import { lookOf, starters } from '@/components/market/data';
+import { lookOf, ours } from '@/components/market/data';
 import { rupees } from '@/components/market/money';
-import { departments, site } from '@/lib/site';
+import { site } from '@/lib/site';
 import { organizationSchema, websiteSchema } from '@/lib/schema';
 import { posts } from '@/content/blog/posts';
 import { licenceLine } from '@/lib/legal';
@@ -29,8 +29,11 @@ import {
   getProducts,
   getRecipes,
   getStoreConfig,
+  getStoreContent,
 } from '@/lib/store/api';
-import { categoryHref, categorySlug } from '@/lib/store/categories';
+import { socialLinks } from '@/lib/store/content';
+import { menuDepartments } from '@/lib/store/menu';
+import { categoryHref } from '@/lib/store/categories';
 import type { StorefrontProduct } from '@/lib/store/types';
 
 // The homepage is the front of the shop. Products come first: departments, four packs, what to
@@ -53,14 +56,17 @@ const reads = [
 ];
 
 export default async function Home() {
-  const [config, plan, legal, categories, everything, recipes] = await Promise.all([
+  const [config, plan, legal, categories, everything, recipes, content] = await Promise.all([
     getStoreConfig(),
     getMembershipPlan(),
     getLegal(),
     getCategories(),
     getProducts({ page_size: 100 }).catch(() => null),
     getRecipes({ page_size: 4 }).catch(() => null),
+    getStoreContent(),
   ]);
+  const show = content.sections;
+  const departments = menuDepartments(content.departments, categories).filter((d) => !d.hidden);
   const products: Record<string, StorefrontProduct> = Object.fromEntries(
     (everything?.items ?? []).map((p) => [p.slug, p]),
   );
@@ -71,12 +77,14 @@ export default async function Home() {
   const free = config ? rupees(config.free_shipping_threshold_paise) : null;
   const flat = config ? rupees(config.flat_fee_paise) : null;
   const clubOff = plan.active === false ? 0 : Math.round((plan.member_discount_bps ?? 0) / 100);
-  const shelfOne = pick(starters).slice(0, 4);
+  const shelfOne = show.starters ? pick(content.starters).slice(0, 4) : [];
   const articles = reads.flatMap((slug) => posts.find((p) => p.slug === slug) ?? []);
 
   return (
     <StoreProviders>
-      <JsonLd data={[organizationSchema(), websiteSchema()]} />
+      <JsonLd
+        data={[organizationSchema(socialLinks(content.links).map((l) => l.href)), websiteSchema()]}
+      />
       <div className="market-ground bg-market-ground">
         <SiteHeader />
         <main id="main" className="pb-16 lg:pb-24">
@@ -84,42 +92,45 @@ export default async function Home() {
             {clubOff > 0 && (
               <ClubStrip off={clubOff} delivered={!!plan.free_delivery_for_members} />
             )}
-            <Banners />
+            {content.banners.length > 0 ? (
+              <Banners banners={content.banners} />
+            ) : (
+              <h1 className="sr-only">{site.name}</h1>
+            )}
 
-            <section aria-labelledby="departments" className="py-12 lg:py-20">
-              <h2 id="departments" className="text-center text-title">
-                Shop by department
-              </h2>
-              <ul className="no-scrollbar -mx-4 mt-6 flex snap-x gap-2 overflow-x-auto px-4 lg:mx-0 lg:grid lg:auto-cols-fr lg:grid-flow-col lg:px-0">
-                {departments.map((d) => {
-                  const row = categories.find((c) => c.key === d.key);
-                  if (!row && categories.length > 0) return null;
-                  const slug = row ? categorySlug(row) : d.key;
-                  return (
-                    <li key={d.key} className="w-32 shrink-0 snap-start lg:w-auto">
-                      <Link
-                        href={categoryHref(slug)}
-                        className="group flex flex-col items-center rounded-[20px] p-2 text-center"
-                      >
-                        <span className="flex h-28 items-center justify-center">
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img
-                            src={lookOf(d.key).art}
-                            alt=""
-                            width={340}
-                            height={320}
-                            className="h-24 w-auto object-contain transition-transform duration-300 ease-brand group-hover:-translate-y-1 group-hover:rotate-[-3deg]"
-                          />
-                        </span>
-                        <span className="text-copy font-medium text-ink underline-offset-4 group-hover:underline">
-                          {d.label}
-                        </span>
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-            </section>
+            {show.departments && (
+              <section aria-labelledby="departments" className="py-12 lg:py-20">
+                <h2 id="departments" className="text-center text-title">
+                  Shop by department
+                </h2>
+                <ul className="no-scrollbar -mx-4 mt-6 flex snap-x gap-2 overflow-x-auto px-4 lg:mx-0 lg:grid lg:auto-cols-fr lg:grid-flow-col lg:px-0">
+                  {departments.map((d) => {
+                    return (
+                      <li key={d.key} className="w-32 shrink-0 snap-start lg:w-auto">
+                        <Link
+                          href={categoryHref(d.slug)}
+                          className="group flex flex-col items-center rounded-[20px] p-2 text-center"
+                        >
+                          <span className="flex h-28 items-center justify-center">
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                              src={d.image ? ours(d.image) : lookOf(d.key).art}
+                              alt=""
+                              width={340}
+                              height={320}
+                              className="h-24 w-auto object-contain transition-transform duration-300 ease-brand group-hover:-translate-y-1 group-hover:rotate-[-3deg]"
+                            />
+                          </span>
+                          <span className="text-copy font-medium text-ink underline-offset-4 group-hover:underline">
+                            {d.label}
+                          </span>
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            )}
           </div>
 
           {shelfOne.length > 0 && (
@@ -141,55 +152,63 @@ export default async function Home() {
           )}
 
           <div className="mx-auto mt-16 grid max-w-[1296px] grid-cols-1 gap-16 px-4 lg:mt-24 lg:gap-24 lg:px-6">
-            <MealTabs products={products} />
-            <SnackStall products={products} />
-            <Household products={products} />
+            {show.meal_tabs && <MealTabs products={products} />}
+            {show.snack_stall && <SnackStall products={products} />}
+            {show.household && <Household products={products} />}
           </div>
 
-          <div className="mt-20 lg:mt-28">
-            <KhudDekho />
-          </div>
-
-          <div className="mx-auto max-w-[1296px] px-4 lg:px-6">
+          {show.stories && (
             <div className="mt-20 lg:mt-28">
-              <KitchenNotebook
-                title="From our kitchen"
-                pages={[
-                  {
-                    key: 'recipes',
-                    label: 'Recipes',
-                    all: { label: 'All recipes', href: '/recipes/' },
-                    cards: (recipes?.items ?? []).map((r) => ({
-                      href: `/recipes/${r.slug}/`,
-                      image: r.hero_image,
-                      title: r.title,
-                      note: `${r.total_min} minutes, serves ${r.servings}`,
-                    })),
-                  },
-                  {
-                    key: 'journal',
-                    label: 'Journal',
-                    all: { label: 'All stories', href: '/journal/' },
-                    cards: articles.map((a) => ({
-                      href: `/journal/${a.slug}/`,
-                      image: `/media/home2/journal/${a.slug}.webp`,
-                      title: a.title,
-                      note: `${a.readingMinutes} minute read`,
-                    })),
-                  },
-                ]}
-              />
+              <KhudDekho />
             </div>
-          </div>
+          )}
 
-          <div className="mx-auto mt-20 max-w-[1296px] px-4 lg:mt-28 lg:px-6">
-            <FamilyFilm />
-          </div>
+          {show.kitchen && (
+            <div className="mx-auto max-w-[1296px] px-4 lg:px-6">
+              <div className="mt-20 lg:mt-28">
+                <KitchenNotebook
+                  title="From our kitchen"
+                  pages={[
+                    {
+                      key: 'recipes',
+                      label: 'Recipes',
+                      all: { label: 'All recipes', href: '/recipes/' },
+                      cards: (recipes?.items ?? []).map((r) => ({
+                        href: `/recipes/${r.slug}/`,
+                        image: r.hero_image,
+                        title: r.title,
+                        note: `${r.total_min} minutes, serves ${r.servings}`,
+                      })),
+                    },
+                    {
+                      key: 'journal',
+                      label: 'Journal',
+                      all: { label: 'All stories', href: '/journal/' },
+                      cards: articles.map((a) => ({
+                        href: `/journal/${a.slug}/`,
+                        image: `/media/home2/journal/${a.slug}.webp`,
+                        title: a.title,
+                        note: `${a.readingMinutes} minute read`,
+                      })),
+                    },
+                  ]}
+                />
+              </div>
+            </div>
+          )}
 
-          <OrderLine free={free} flat={flat} licence={licenceLine(legal, site.fssaiLicence)} />
+          {show.family_film && (
+            <div className="mx-auto mt-20 max-w-[1296px] px-4 lg:mt-28 lg:px-6">
+              <FamilyFilm />
+            </div>
+          )}
+
+          {show.delivery && (
+            <OrderLine free={free} flat={flat} licence={licenceLine(legal, site.fssaiLicence)} />
+          )}
 
           <div className="mx-auto max-w-[1296px] px-4 lg:px-6">
-            {clubOff > 0 && (
+            {show.club && clubOff > 0 && (
               <section
                 aria-labelledby="club"
                 className="relative mt-32 rounded-[32px] bg-market-rajma px-6 py-10 text-paper md:mt-28 lg:rounded-[40px] lg:px-20 lg:py-16"

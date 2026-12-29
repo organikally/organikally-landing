@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import PolicyPage from '@/components/policies/PolicyPage';
-import { getPolicyNumbers } from '@/lib/store/api';
+import { shortDays } from '@/lib/store/content';
+import { getPolicyNumbers, getStoreContent } from '@/lib/store/api';
 import { windowText } from '@/lib/store/policy-values';
 
 // The return window is read from the store settings (refreshed every 5 minutes).
@@ -15,7 +16,10 @@ export const metadata: Metadata = {
 };
 
 export default async function RefundPolicyPage() {
-  const { returnWindowHours } = await getPolicyNumbers();
+  const [{ returnWindowHours }, { delivery }] = await Promise.all([
+    getPolicyNumbers(),
+    getStoreContent(),
+  ]);
   const windowLabel = windowText(returnWindowHours);
   return (
     <PolicyPage
@@ -26,7 +30,7 @@ export default async function RefundPolicyPage() {
         { big: 'Any time', small: 'cancel yourself, until it ships' },
         { big: windowLabel, small: 'after delivery to ask for a return' },
         { big: 'Photos', small: 'of the food and its packing, sent from your order page' },
-        { big: '5–7 days', small: 'for the money to reach your bank' },
+        { big: shortDays(delivery.refund), small: 'for the money to reach your bank' },
       ]}
       sections={[
         {

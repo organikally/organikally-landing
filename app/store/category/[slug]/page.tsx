@@ -7,7 +7,7 @@ import DepartmentBar from '@/components/shop/DepartmentBar';
 import ListTools from '@/components/shop/ListTools';
 import ProductGrid, { PAGE_SIZE } from '@/components/shop/ProductGrid';
 import { shopDepartments } from '@/components/shop/departments';
-import { getCategoriesStrict, getProducts, type ProductQuery } from '@/lib/store/api';
+import { getCategoriesStrict, getStoreContent, getProducts, type ProductQuery } from '@/lib/store/api';
 import {
   categoryHref,
   categoryIntro,
@@ -36,7 +36,8 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   if (!cat) return { title: 'Category not found', robots: { index: false } };
   const s = categorySlug(cat);
   const path = categoryHref(s);
-  const intro = categoryIntro(cat.label, s, cat.count);
+  const own = (await getStoreContent()).departments.find((d) => d.name === cat.key);
+  const intro = own?.intro || categoryIntro(cat.label, s, cat.count);
   return {
     title: `Buy ${cat.label} Online`,
     description: intro,
@@ -92,7 +93,7 @@ export default async function CategoryPage({
     !!f.q ||
     f.page > 1;
 
-  const all = shopDepartments(categories);
+  const all = shopDepartments((await getStoreContent()).departments, categories);
   const here = all.find((d) => d.id === s);
   const name = here?.label ?? cat.label;
 
@@ -128,7 +129,7 @@ export default async function CategoryPage({
           </nav>
           <h1 className="mt-2 text-head">{name}</h1>
           <p className="mt-2 max-w-[60%] text-copy text-ink md:mt-4 md:max-w-[480px] lg:text-lead">
-            {categoryIntro(cat.label, s, cat.count)}
+            {here?.intro || categoryIntro(cat.label, s, cat.count)}
           </p>
           {s === 'grains-flours' && (
             <p className="mt-2 max-w-[60%] text-copy text-ink">

@@ -5,9 +5,8 @@ import StoryShell, { StoryTitle } from '@/components/story/StoryShell';
 import JsonLd from '@/components/seo/JsonLd';
 import FaqAccordion, { type FaqGroup } from './FaqAccordion';
 import { LINK_IN_TEXT } from '@/components/read/Prose';
-import { faqs } from '@/content/faqs';
-import { faqSchema } from '@/lib/schema';
-import { getPolicyNumbers } from '@/lib/store/api';
+import { faqPageSchema } from '@/lib/schema';
+import { getPolicyNumbers, getStoreContent } from '@/lib/store/api';
 import { areaSentence, shippingSentence, windowText, type PolicyNumbers } from '@/lib/store/policy-values';
 
 // Shipping fee, free-shipping line and return window come from the store settings, refreshed
@@ -115,7 +114,9 @@ const kindOf = (q: string): 'orders' | 'cooking' | 'body' | 'oil' =>
         : 'oil';
 
 export default async function FaqsPage() {
-  const storeFaqs = buildStoreFaqs(await getPolicyNumbers());
+  const [numbers, content] = await Promise.all([getPolicyNumbers(), getStoreContent()]);
+  const storeFaqs = buildStoreFaqs(numbers);
+  const { faqs } = content;
   // The oil questions, sorted by what the reader is doing. One nobody has sorted yet is about the oil.
   const oil = faqs.map((f) => ({ q: f.q, a: f.a, text: f.a, kind: kindOf(f.q) }));
   const groups: FaqGroup[] = [
@@ -128,14 +129,14 @@ export default async function FaqsPage() {
       ],
     },
     { id: 'cooking', title: 'Cooking and keeping', items: oil.filter((f) => f.kind === 'cooking') },
-    { id: 'oil', title: 'About the oil', items: oil.filter((f) => f.kind === 'oil') },
+    { id: 'oil', title: 'About our oil and food', items: oil.filter((f) => f.kind === 'oil') },
     { id: 'body', title: 'Food facts', items: oil.filter((f) => f.kind === 'body') },
-  ];
+  ].filter((g) => g.items.length > 0);
 
   // FAQPage structured data: reuse the shared faqSchema() for the product set, then
   // extend its mainEntity with the store answers so the schema mirrors the full page.
-  const productFaqSchema = faqSchema();
-  const faqPageSchema = {
+  const productFaqSchema = faqPageSchema(faqs);
+  const pageSchema = {
     ...productFaqSchema,
     mainEntity: [
       ...productFaqSchema.mainEntity,
@@ -149,7 +150,7 @@ export default async function FaqsPage() {
 
   return (
     <StoryShell>
-      <JsonLd data={faqPageSchema} />
+      <JsonLd data={pageSchema} />
       <StoryTitle title="Poochhiye">
         What people ask us about orders, the oil and cooking with it.
       </StoryTitle>

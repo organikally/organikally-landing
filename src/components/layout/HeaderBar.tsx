@@ -15,12 +15,14 @@ import type { StoreCategory } from '@/lib/store/types';
 
 const CLUB = '/store/membership/';
 
+export type Note = { text: string; href: string | null };
+
 export type Department = { label: string; href: string; thumb: string; count?: number };
 type Props = {
   departments: Department[];
   categories: StoreCategory[];
   /** Short lines for the moving strip above the header. */
-  notes: string[];
+  notes: Note[];
 };
 
 /** Pages outside the shop have no cart around them, so the header brings its own. */
@@ -98,7 +100,17 @@ function Bar({ departments, categories, notes }: Props) {
               <ul key={copy} aria-hidden={copy === 1} className="flex shrink-0">
                 {[...notes, ...notes].map((n, i) => (
                   <li key={i} className="flex items-center text-note">
-                    <span className="px-8">{n}</span>
+                    {n.href ? (
+                      <Link
+                        href={n.href}
+                        tabIndex={copy === 1 ? -1 : undefined}
+                        className="px-8 underline underline-offset-4"
+                      >
+                        {n.text}
+                      </Link>
+                    ) : (
+                      <span className="px-8">{n.text}</span>
+                    )}
                     <span aria-hidden="true" className="h-2 w-2 rounded-full bg-market-haldi" />
                   </li>
                 ))}

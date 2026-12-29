@@ -1,10 +1,9 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import type { Banner } from './data';
 
 type Props = {
-  film: NonNullable<Banner['film']>;
+  film: { wide: string; phone: string; phoneStill: string };
   /** This banner is the one on screen and nobody has paused the motion. */
   run: boolean;
   /** Tells the stage whether the film is really playing, so it waits for the end of it. */
