@@ -29,6 +29,12 @@ export function without(lines: GuestCartLine[], id: string): GuestCartLine[] {
   return lines.filter((l) => l.store_product_id !== id);
 }
 
+/** What is left after `moved` went into the account's cart: anything added since then stays. */
+export function withoutMoved(lines: GuestCartLine[], moved: GuestCartLine[]): GuestCartLine[] {
+  const took = new Map(moved.map((l) => [l.store_product_id, l.qty]));
+  return lines.filter((l) => l.qty > (took.get(l.store_product_id) ?? 0));
+}
+
 function parse(raw: string | null): GuestCartLine[] {
   const lines: unknown = raw ? JSON.parse(raw) : [];
   return Array.isArray(lines) ? lines.filter((l) => l && l.store_product_id && l.qty > 0) : [];

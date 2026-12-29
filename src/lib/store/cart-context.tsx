@@ -21,7 +21,7 @@ import {
 } from 'react';
 import { storeApi, errorMessage, GUEST_CART_KEY } from './client';
 import { createCartQueue, NOTHING_WANTED, withWanted, type Wanted } from './cart-queue';
-import { guestCart, withAdded, without, withQty, type AddInput } from './guest-cart';
+import { guestCart, withAdded, without, withoutMoved, withQty, type AddInput } from './guest-cart';
 import { useAuth } from './auth-context';
 import type { CartNotice, CartView, GuestCartLine } from './types';
 
@@ -186,7 +186,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
           await storeApi.mergeCart(
             guestLines.map((l) => ({ store_product_id: l.store_product_id, qty: l.qty })),
           );
-          const left = mine.change(() => []);
+          const left = mine.change((lines) => withoutMoved(lines, guestLines));
           if (!cancelled) setGuest(left);
         }
         await queue.call(storeApi.getCart);

@@ -30,12 +30,12 @@ Product pages could be kept as well, for a first byte near 0.05 s. That needs th
 
 `useLiveRefresh` with the intervals in `order-state.ts`. Use it for anything staff, a courier or the bank can change.
 
-**The Club page** (`ClubGate.tsx`, rules in `club-wait.ts`): while a payment is being confirmed it asks every 10 seconds, every 30 after three minutes, and at once when the shopper comes back. Join and Renew are gone until the answer is in. A payment made on the page is believed for half an hour even if the server has not heard of it.
+**The Club page** (`ClubGate.tsx`, rules in `club-wait.ts`): while a payment is being confirmed it asks every 10 seconds, every 30 after three minutes, and at once when the shopper comes back. Join and Renew are gone until the answer is in, also when the membership could not be read at all (then it asks every 30 seconds). The page has several Join buttons; `ClubGate` does the buying for all of them, so only one purchase can run. A payment made on the page is believed for half an hour even if the server has not heard of it.
 
-**The cart** is the same in every open tab.
+**The cart:**
 
 - Signed out: the cart is in the browser (`guest-cart.ts`). Every change starts from the saved copy, never from the tab's memory, and the other tabs hear about it.
-- Signed in: the number follows quick taps at once and only the last one is sent, one call at a time (`cart-queue.ts`). The server's answer always wins. Checkout asks for the price only when nothing is still being saved.
+- Signed in: another open tab shows a change after its next cart call or a reload. The number follows quick taps at once and only the last one is sent, one call at a time (`cart-queue.ts`). The server's answer always wins. Checkout asks for the price only when nothing is still being saved.
 
 ## Pictures and films
 

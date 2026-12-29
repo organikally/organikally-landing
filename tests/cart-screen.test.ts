@@ -94,13 +94,13 @@ test('guest: a tab shows what another tab did, without a reload', async () => {
 
 // ── Signed in: quick taps ───────────────────────────────────────────────────
 /** A server with a real cart: it clamps to stock, and answers only when told to. */
-function shop(lines: Record<string, number>, stock = 50) {
+function shop(lines: Record<string, number>, stock = 50, limit: number | null = null) {
   const cart = new Map(Object.entries(lines));
   const waiting: (() => void)[] = [];
   const view = (): CartView =>
     ({
       items: [...cart].map(([id, qty]) => ({
-        ...product(id, { sellable_qty: stock }),
+        ...product(id, { sellable_qty: stock, max_qty_per_order: limit }),
         qty,
         line_total_paise: qty * 10000,
         member_line_total_paise: qty * 9000,
@@ -148,9 +148,9 @@ function shop(lines: Record<string, number>, stock = 50) {
 }
 const sentQtys = () => asked.filter((c) => c.method === 'PATCH').map((c) => c.body!.qty);
 
-async function signedIn(lines: Record<string, number>, stock?: number) {
+async function signedIn(lines: Record<string, number>, stock?: number, limit?: number) {
   saved.set(TOKEN, 'tok-1');
-  const back = shop(lines, stock);
+  const back = shop(lines, stock, limit);
   const t = await tab();
   back.state.slow = true;
   return { back, t };
@@ -214,6 +214,14 @@ test('plus stops at the smaller of stock and the per-order limit', async () => {
   assert.deepEqual(savedQtys(), { dal: 2 });
 });
 
+test('signed in: plus stops at the stock even when the per-order limit is higher', async () => {
+  const { back, t } = await signedIn({ dal: 2 }, 3, 5);
+  for (let i = 0; i < 4; i += 1) await t.press(/Increase/);
+  assert.deepEqual(t.qtys(), { dal: 3 }, 'no number the shop cannot send');
+  await back.answerAll();
+  assert.deepEqual(sentQtys(), [3]);
+});
+
 test('signed in: a refused change puts the real number back and says why', async () => {
   const { back, t } = await signedIn({ dal: 2 });
   back.state.refuse = new Refusal(422, 'Product is not available');
@@ -248,6 +256,19 @@ test('signing in in one tab moves both tabs to the account cart', async () => {
   await settle();
   for (const t of [a, b]) assert.deepEqual(t.qtys(), { oil: 1, dal: 2 });
   assert.deepEqual(savedQtys(), {});
+});
+
+test('an item another tab adds while the cart moves to the account is not wiped', async () => {
+  const line = (id: string, qty: number) => ({ ...product(id), qty });
+  saved.set(KEY, JSON.stringify([line('dal', 2)]));
+  saved.set(TOKEN, 'tok-1');
+  server((call: Asked) => {
+    if (call.path === '/store/cart/merge') saved.set(KEY, JSON.stringify([line('dal', 2), line('oil', 1)]));
+    return { items: [], subtotal_paise: 0, notices: [] };
+  });
+  await tab();
+  assert.ok(asked.some((c) => c.path === '/store/cart/merge'));
+  assert.deepEqual(savedQtys(), { oil: 1 });
 });
 
 test('checkout asks for the price only once the last quantity change is saved', async () => {
