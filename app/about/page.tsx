@@ -29,6 +29,11 @@ const SHELF: readonly ShelfItem[] = [
   { x: 87.5, whole: 'Gur', refined: 'Sugar cubes', kept: 'Molasses left in', lost: 'Molasses taken out' },
 ];
 
+const PEOPLE = [
+  { name: 'Shorya Kharbanda', role: 'Chief Executive Officer' },
+  { name: 'Aryan Singh', role: 'Chief Technology Officer' },
+];
+
 export default async function AboutPage() {
   const [legal, live] = await Promise.all([getLegal(), getCategories()]);
   // Only shelves with something on them, unless the shop could not be reached.
@@ -109,6 +114,20 @@ export default async function AboutPage() {
             </li>
           ))}
         </ul>
+      </section>
+
+      <section aria-labelledby="people" className="mt-16 lg:mt-24">
+        <h2 id="people" className="text-head">
+          Who runs Organikally
+        </h2>
+        <dl className="mt-8 grid gap-3 md:grid-cols-2 md:gap-6">
+          {PEOPLE.map((p) => (
+            <div key={p.name} className="flex flex-col-reverse rounded-card bg-white p-6 md:p-10">
+              <dt className="mt-2 text-copy text-ink md:text-lead">{p.role}</dt>
+              <dd className="font-display text-title text-forest md:text-[2rem] md:leading-10">{p.name}</dd>
+            </div>
+          ))}
+        </dl>
       </section>
 
       <p className="mt-16 text-copy text-ink">
