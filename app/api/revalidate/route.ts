@@ -11,6 +11,9 @@ import { revalidatePath, revalidateTag } from 'next/cache';
 
 export const dynamic = 'force-dynamic';
 
+// A price or publish change must show on the next visit, not after one more stale page.
+const EXPIRE_NOW = { expire: 0 };
+
 export async function POST(request: Request) {
   const secret = process.env.REVALIDATE_SECRET;
   const provided = request.headers.get('x-revalidate-secret');
@@ -37,9 +40,9 @@ export async function POST(request: Request) {
   // Belt-and-suspenders: if nothing was supplied, refresh the listing tag so the
   // grid + sitemap (both tagged `store-products`, §2.4) regenerate.
   if (tags.length === 0 && paths.length === 0) {
-    revalidateTag('store-products');
+    revalidateTag('store-products', EXPIRE_NOW);
   } else {
-    for (const tag of tags) revalidateTag(tag);
+    for (const tag of tags) revalidateTag(tag, EXPIRE_NOW);
     for (const path of paths) revalidatePath(path);
   }
 

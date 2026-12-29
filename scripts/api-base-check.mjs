@@ -3,7 +3,7 @@
 // http://localhost:8000, which on the live site means every page would quietly show an
 // empty shop. This check names the problem instead.
 //
-// It runs in two places: next.config.mjs (a production build on Vercel stops with the
+// It runs in two places: next.config.mjs (a production build of the live site stops with the
 // message) and src/lib/store/api.ts (a running production server refuses to use a local
 // address). Plain JavaScript so next.config.mjs can import it.
 
@@ -27,9 +27,9 @@ export function isLocalAddress(value) {
   );
 }
 
-/** True when this is the live site: Vercel's production environment, or NODE_ENV production on a Vercel build. */
+/** True when this is the live site: SITE_ENV (set on Amplify production) or Vercel's production environment. */
 export function isLiveSite(env) {
-  return env.VERCEL_ENV === 'production';
+  return env.SITE_ENV === 'production' || env.VERCEL_ENV === 'production';
 }
 
 /**
@@ -61,6 +61,6 @@ export function assertApiBase(env) {
   const problems = apiBaseProblems(env);
   if (problems.length === 0) return;
   throw new Error(
-    `Refusing to build the live site: ${problems.join(' ')} Set both in the Vercel project settings (Production), for example https://api.organikaly.com/api/v1.`,
+    `Refusing to build the live site: ${problems.join(' ')} Set both in the hosting settings (production), for example https://api.organikaly.com/api/v1.`,
   );
 }

@@ -1,0 +1,10 @@
+// How AWS Amplify builds the website. Settings that differ per environment
+// (server address, SITE_ENV) are Amplify variables, not this file.
+{
+  "name": "organikally-landing",
+  "deploy": {
+    "install": "npm ci",
+    "build": "npx @aws-amplifygen3/adapter-nextjs",
+    "output_directory": ".amplify"
+  }
+}

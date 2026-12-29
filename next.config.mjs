@@ -1,6 +1,6 @@
 import { assertApiBase } from './scripts/api-base-check.mjs';
 
-// A live (Vercel production) build with no server address, or a local one, would publish
+// A live production build with no server address, or a local one, would publish
 // a shop that looks empty. Stop the build with the reason instead. Development and
 // preview builds are not checked.
 assertApiBase(process.env);
@@ -18,6 +18,28 @@ const nextConfig = {
   images: { unoptimized: true },
   // Library page bodies are read from disk at request time (ISR).
   outputFileTracingIncludes: { '/**': ['./content/library/**'] },
+  // Pictures and films are served as files. Without this they are also copied into the
+  // server (a page checks at build time that a picture exists), which is too big to host.
+  outputFileTracingExcludes: { '/**': ['./public/**'] },
+  // Kept here, not in a hosting file, so the same rules apply wherever the site runs.
+  async headers() {
+    return [
+      // A week for pictures and films. A changed file must get a new name.
+      ...['hero', 'media', 'brand'].map((dir) => ({
+        source: `/${dir}/:path*`,
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=604800, stale-while-revalidate=2592000' }],
+      })),
+      {
+        source: '/:path*',
+        headers: [
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+          { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+          { key: 'Strict-Transport-Security', value: 'max-age=63072000' },
+        ],
+      },
+    ];
+  },
   async redirects() {
     return [
       // One hostname in the index: www is a duplicate of the apex.

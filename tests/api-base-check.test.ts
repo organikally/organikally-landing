@@ -38,6 +38,10 @@ test('a live build pointing at localhost stops', () => {
   assert.equal(both.length, 2);
 });
 
+test('the Amplify live site is checked the same way', () => {
+  assert.equal(apiBaseProblems({ SITE_ENV: 'production' }).length, 2);
+});
+
 test('development and preview builds keep the localhost default and are never stopped', () => {
   assert.deepEqual(apiBaseProblems({}), []);
   assert.deepEqual(apiBaseProblems({ VERCEL_ENV: 'preview' }), []);

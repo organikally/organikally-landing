@@ -65,6 +65,7 @@ export function isBuildPhase(): boolean {
 function assertBaseUsable(): void {
   // A live server that has lost its address would call localhost and see an empty shop.
   const problems = apiBaseProblems({
+    SITE_ENV: process.env.SITE_ENV,
     VERCEL_ENV: process.env.VERCEL_ENV,
     API_BASE: process.env.API_BASE,
     NEXT_PUBLIC_API_BASE: process.env.NEXT_PUBLIC_API_BASE,
