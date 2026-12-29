@@ -1,0 +1,133 @@
+{
+  "slug": "crispy-beetroot-chips-at-home",
+  "section": "recipes",
+  "topic": "veg-chips",
+  "title": "Crispy Beetroot Chips at Home: Basic Recipe",
+  "seoTitle": "How to Make Crispy Beetroot Chips at Home",
+  "description": "The base method for crispy beetroot chips: a 10 minute salt soak, a thorough pat dry, 2 mm slices and a fix-it table for soggy, chewy or burnt batches.",
+  "keyword": "how to make beetroot chips at home",
+  "keywords": [
+    "how to make beetroot chips",
+    "recipe for crispy beetroot chips",
+    "beetroot chips at home",
+    "how to make beetroot chips crispy",
+    "beet chips recipe"
+  ],
+  "intro": "To make crispy beetroot chips, slice peeled beetroot 2 mm thick, soak 10 minutes in salted water, pat completely dry, toss with a little oil and bake at 150 degrees C until the slices snap. Dryness before cooking and thin, even slices matter more than the cooking method.",
+  "body": [
+    {
+      "type": "h2",
+      "text": "Why the salt soak helps"
+    },
+    {
+      "type": "p",
+      "text": "Fill a bowl with 500 ml of water and stir in 1 teaspoon of salt. Drop the slices in for 10 minutes. The salt draws some surface juice and the water washes off loose sugar that browns too fast. Then lift the slices out and dry them on a clean cloth, pressing gently. Wet slices steam, and steamed slices go limp. This is the one step people skip and then wonder why the batch is chewy."
+    },
+    {
+      "type": "h2",
+      "text": "The basic method"
+    },
+    {
+      "type": "p",
+      "text": "The recipe card below is written for an oven or an OTG. For an air fryer, follow the [air fryer method](/recipes/beetroot-chips-air-fryer-recipe/). Use a mandoline, set it to 2 mm, and keep your fingers behind the guard. Peel first, since the skin is tough and gritty when dried."
+    },
+    {
+      "type": "h2",
+      "text": "Troubleshooting soggy, chewy and burnt batches"
+    },
+    {
+      "type": "table",
+      "caption": "What went wrong and how to fix it",
+      "head": [
+        "Problem",
+        "Likely cause",
+        "Fix"
+      ],
+      "rows": [
+        [
+          "Soggy, limp chips",
+          "Slices were wet, or tray was crowded",
+          "Dry thoroughly, one layer only, and let chips cool on the tray"
+        ],
+        [
+          "Chewy centre, crisp edge",
+          "Slices too thick, over 3 mm",
+          "Re-slice at 2 mm, or return to the oven for 8 minutes at 130 degrees C"
+        ],
+        [
+          "Dark, bitter edges",
+          "Oven too hot",
+          "Drop to 140 degrees C and pull thin slices early"
+        ],
+        [
+          "Chips go soft overnight",
+          "Stored warm or in a humid kitchen",
+          "Cool fully, then keep in an airtight tin with a dry tissue"
+        ]
+      ]
+    },
+    {
+      "type": "tip",
+      "text": "Chips taste best on the day they are made. If a chip bends after cooling, 8 more minutes at 130 degrees C usually rescues it."
+    },
+    {
+      "type": "p",
+      "text": "Once you have the basic method, add spice with the chatpata masala version, or read how to make vegetable chips crispy every time for the general rules. If you are curious about the oil, [mustard oil](/store/cold-pressed-yellow-mustard-oil-1l/) suits frying, while a neutral oil suits baking."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Do I need a mandoline?",
+      "a": "It is the easiest way to get 2 mm slices, but not the only one. A sharp vegetable peeler gives very thin ribbons that bake in about 15 minutes. A knife is the hardest route, since uneven slices cook unevenly."
+    },
+    {
+      "q": "How long do homemade beetroot chips stay crisp?",
+      "a": "In a clean airtight tin, 2 to 3 days. Humid monsoon weeks shorten this to a day. Always cool the chips completely before closing the lid, or trapped steam will soften them."
+    },
+    {
+      "q": "Will my fingers and chopping board stain?",
+      "a": "Yes, beetroot juice stains. Wear gloves or rub a little lemon and salt on your hands afterwards, and use a plastic or glass board. Wash the board straight away."
+    }
+  ],
+  "sources": [],
+  "related": [
+    "beetroot-chips-air-fryer-recipe",
+    "beetroot-chips-masala-recipe",
+    "beetroot-chips-without-oil",
+    "how-to-make-vegetable-chips-crispy",
+    "beetroot-chips-pan-fried-mustard-oil"
+  ],
+  "recipe": {
+    "prepMin": 25,
+    "cookMin": 40,
+    "servings": 3,
+    "cuisine": "Indian",
+    "course": "Snack",
+    "ingredients": [
+      {
+        "group": "For the chips",
+        "items": [
+          "3 medium beetroots (about 450 g), peeled",
+          "1 1/2 tbsp oil",
+          "1/2 tsp salt for the final seasoning"
+        ]
+      },
+      {
+        "group": "For the soak",
+        "items": [
+          "500 ml water",
+          "1 tsp salt"
+        ]
+      }
+    ],
+    "steps": [
+      "Slice the peeled beetroot 2 mm thick on a mandoline.",
+      "Stir the salt into the water and soak the slices for 10 minutes.",
+      "Drain, then pat each batch dry between two clean cloths until no wet shine is left.",
+      "Heat the oven to 150 degrees C and line two trays with baking paper.",
+      "Toss the slices with the oil and spread in a single layer.",
+      "Bake for 30 to 45 minutes, turning once at 20 minutes, until the slices are stiff at the edges.",
+      "Cool on the tray for 10 minutes, then season and store in an airtight tin."
+    ]
+  }
+}

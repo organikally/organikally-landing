@@ -1,0 +1,139 @@
+{
+  "slug": "raw-cane-sugar-vs-white-sugar",
+  "section": "compare",
+  "topic": "sweeteners",
+  "title": "Raw Cane Sugar vs White Sugar: Differences and Swaps",
+  "seoTitle": "Raw Cane Sugar vs White Sugar: Table and Swaps",
+  "description": "Raw cane sugar vs white sugar: what the molasses coating means, why brown sugar confuses buyers, and a swap list for tea, baking and sweets.",
+  "keyword": "raw cane sugar vs white sugar",
+  "keywords": [
+    "raw cane sugar vs granulated sugar",
+    "raw cane sugar vs brown sugar",
+    "raw cane sugar vs cane sugar"
+  ],
+  "intro": "Raw cane sugar keeps a thin coating of molasses on its crystals, which gives it a tan colour and a mild toffee taste. White sugar has that coating removed by refining. In cooking you can swap them one to one by weight. Nutritionally, both are mostly sucrose and count as added sugar.",
+  "body": [
+    {
+      "type": "h2",
+      "text": "What the molasses coating is"
+    },
+    {
+      "type": "p",
+      "text": "When cane juice is boiled and crystallised, the crystals come out coated in a syrup called molasses. Refining washes and filters that syrup away until you reach clear white crystals. Raw cane sugar goes through fewer of those washing steps, so some syrup stays. That is the main difference. The crystals underneath are the same sugar, sucrose."
+    },
+    {
+      "type": "h2",
+      "text": "Colour can mislead"
+    },
+    {
+      "type": "p",
+      "text": "Some brown sugar sold in shops is white sugar with molasses added back, which is why colour alone cannot tell you how it was made. Raw cane sugar keeps its molasses from the start. Read the ingredient list: it should say cane sugar or raw cane sugar only. For that confusion in detail, see desi khand vs brown sugar and the guide to what raw cane sugar is."
+    },
+    {
+      "type": "table",
+      "caption": "Raw cane sugar and white sugar compared",
+      "head": [
+        "Point",
+        "Raw cane sugar",
+        "White sugar"
+      ],
+      "rows": [
+        [
+          "Colour",
+          "Pale gold to tan",
+          "Bright white"
+        ],
+        [
+          "Taste",
+          "Mild toffee note",
+          "Neutral"
+        ],
+        [
+          "Moisture",
+          "Slightly moist, can clump",
+          "Dry and free-flowing"
+        ],
+        [
+          "Crystal feel",
+          "Uneven, sometimes larger",
+          "Uniform"
+        ],
+        [
+          "Sucrose standard (FSSAI)",
+          "Not a named grade in the FSSAI standard we checked; desi khandsari must have at least 93%",
+          "At least 98% for plantation white; 99.5% for refined"
+        ]
+      ]
+    },
+    {
+      "type": "h2",
+      "text": "One-to-one swap rules"
+    },
+    {
+      "type": "ol",
+      "items": [
+        "Tea, coffee, lemonade: swap one to one by spoon. Expect a slightly deeper taste.",
+        "Cakes and muffins: swap one to one by weight. For a fine crumb, grind the crystals in a dry mixie jar for 10 to 15 seconds first.",
+        "Cookies: swap one to one. The cookie will be a little chewier and darker.",
+        "Halwa, kheer and laddoo: one to one by weight, nothing else changes.",
+        "Meringue, icing and sugar syrups for mithai: keep white sugar. Raw cane sugar dissolves less cleanly and affects colour and set."
+      ]
+    },
+    {
+      "type": "p",
+      "text": "If a batter looks stiffer than usual, add a teaspoon of milk or water. If it looks looser, leave it alone and bake as directed. For more kitchen uses, see how to use raw cane sugar."
+    },
+    {
+      "type": "h2",
+      "text": "Health: what to expect"
+    },
+    {
+      "type": "p",
+      "text": "The molasses carries only tiny amounts of minerals at normal serving sizes, and no sourced figure shows it matters. WHO advises keeping free sugars below 10% of daily energy (about 50 g on a 2,000 kcal diet), and ICMR-NIN calls added sugar above 25 g a day high. Raw cane sugar counts toward those limits exactly as white sugar does. If you want the full discussion, read is raw cane sugar healthy."
+    },
+    {
+      "type": "tip",
+      "text": "Store raw cane sugar in an airtight jar. If it clumps in monsoon, a few seconds in a mixie loosens it without any change in taste."
+    },
+    {
+      "type": "h2",
+      "text": "Where desi khand fits"
+    },
+    {
+      "type": "p",
+      "text": "Desi khand is the Indian open-pan relative of raw cane sugar: khandsari sugar is made from cane juice by the open pan process, and FSSAI sets its own standard for it. It looks and cooks much like raw cane sugar. You can read [what is desi khand](/guides/what-is-desi-khand/) or see the [desi khand pack in the store](/store/desi-khand-raw-cane-sugar-1kg/)."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Is raw cane sugar better than white sugar?",
+      "a": "It is less refined and tastes slightly richer. It is not a proven health improvement, because both are mostly sucrose and both count as added sugar."
+    },
+    {
+      "q": "Can I use raw cane sugar instead of white sugar?",
+      "a": "Yes, one to one by weight in most recipes. Avoid it in meringue, clear icing and delicate syrups, where the colour and moisture can cause trouble."
+    },
+    {
+      "q": "Is raw cane sugar the same as brown sugar?",
+      "a": "Not always. Raw cane sugar keeps its natural molasses coating. Some brown sugars are white sugar coated again with molasses. Check the ingredients on the pack."
+    },
+    {
+      "q": "Why does my raw cane sugar clump?",
+      "a": "The molasses coating attracts moisture from the air. Keep it in a sealed jar away from steam, and break lumps with a spoon or a quick spin in a dry mixie."
+    }
+  ],
+  "sources": [
+    "sweeteners-01",
+    "sweeteners-04",
+    "sweeteners-07",
+    "sweeteners-02"
+  ],
+  "related": [
+    "desi-khand-vs-sugar",
+    "what-is-desi-khand",
+    "jaggery-vs-sugar",
+    "desi-khand-vs-jaggery",
+    "is-desi-khand-healthy"
+  ],
+  "recipe": null
+}

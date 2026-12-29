@@ -1,0 +1,143 @@
+{
+  "slug": "makhana-price-factors",
+  "section": "guides",
+  "topic": "makhana",
+  "title": "Why Makhana Is Costly: What Drives the Price",
+  "seoTitle": "Why Makhana Is Costly: What Drives the Price",
+  "description": "Why is makhana costly? Hand harvest from pond beds, roasting and popping, size grading and a one-third yield explain it. No live prices, just the reasons.",
+  "keyword": "why makhana is costly",
+  "keywords": [
+    "makhana price per kg",
+    "makhana price",
+    "why is makhana expensive"
+  ],
+  "intro": "Makhana is costly because almost every step is slow and skilled: seeds are gathered by hand from pond beds, roasted at high heat, hammered open and then sorted by size. Only about one third of the seed weight ends up as popped makhana. Rising demand has pushed the price up further in recent years.",
+  "body": [
+    {
+      "type": "h2",
+      "text": "Step one: harvest from the pond floor"
+    },
+    {
+      "type": "p",
+      "text": "Makhana grows in ponds, mostly in North Bihar. An APEDA market dashboard gives the crop calendar: seeds are sown in November, transplanted in March, flower from April, and the fruits burst underwater in July. Seeds are then collected manually from the pond bed between August and October. Collecting underwater by hand is hard, slow work, and a government document on the sector describes it as manual."
+    },
+    {
+      "type": "h2",
+      "text": "Step two: dry, roast and pop"
+    },
+    {
+      "type": "p",
+      "text": "After cleaning and drying, the seed is roasted at high temperature and struck so the hard shell cracks and the kernel puffs. Traditionally this is done by hereditary workers called phodis. In a 2020 study of the process, initial roasting was at 270 to 280 C, followed by 48 hours of tempering and a second roast at 260 to 270 C. That is a lot of time, fuel and skill for each batch."
+    },
+    {
+      "type": "p",
+      "text": "Yield is the next cost. A Bihar government project report says that popped makhana is roughly one third of seed weight. So three kilos of seed give about one kilo to sell, before any pieces break."
+    },
+    {
+      "type": "h2",
+      "text": "Step three: polish, sort and grade"
+    },
+    {
+      "type": "p",
+      "text": "Popped makhana is polished and sorted by size, and larger pieces fetch higher prices, according to the same government document. An export report names grades by size: 12 to 15 mm (4 suta), 15 to 18 mm (5 suta), 18 to 21 mm (6 suta) and above 21 mm (7 suta). Big, round, uniform pieces are harder to produce, so they cost more."
+    },
+    {
+      "type": "table",
+      "caption": "Where the cost comes from",
+      "head": [
+        "Stage",
+        "Why it adds cost"
+      ],
+      "rows": [
+        [
+          "Harvest",
+          "Hand collection from pond beds in a short season"
+        ],
+        [
+          "Drying and storage",
+          "Needs dry, ventilated space; supply for months relies on stored stock"
+        ],
+        [
+          "Roasting and popping",
+          "High heat, tempering time, skilled hammering"
+        ],
+        [
+          "Yield",
+          "About one third of seed weight becomes popped makhana"
+        ],
+        [
+          "Grading",
+          "Larger, whiter pieces are rarer and priced higher"
+        ],
+        [
+          "Packing",
+          "Airtight packs, since makhana softens in air"
+        ]
+      ]
+    },
+    {
+      "type": "h2",
+      "text": "Demand has grown faster than supply"
+    },
+    {
+      "type": "p",
+      "text": "A government document says the average price more than doubled between 2020 to 2022 and 2025, and that the domestic market grew 17 to 18 percent a year from 2021-22 to 2024-25. The 2025-26 Union Budget also announced a Makhana Board in Bihar. More buyers, a limited growing region and a seasonal crop keep pressure on the price."
+    },
+    {
+      "type": "h2",
+      "text": "What this means when you buy"
+    },
+    {
+      "type": "ul",
+      "items": [
+        "Do not buy on the lowest per-kilo rate alone. Cheap lots are often small, broken or stale pieces.",
+        "Check size grade and crispness. A fresh pack snaps cleanly and is white, with few dark spots.",
+        "Compare plain with flavoured. In flavoured packs you pay for oil and seasoning too, so read the weight and the ingredient line.",
+        "Buy in the season's good stock and store it airtight. A project report warns that makhana is hygroscopic and goes soft in air.",
+        "Check the label for net weight, since packs vary."
+      ]
+    },
+    {
+      "type": "tip",
+      "text": "If a pack is soft or chewy, the cost was wasted. Re-crisp it with a dry roast on a low flame for a few minutes. See how to roast makhana."
+    },
+    {
+      "type": "p",
+      "text": "No prices are quoted here, because they change with every crop. For the plant and how it is grown, read the plant behind makhana, and for the plain meaning, [what is makhana](/guides/what-is-makhana/). If you are comparing against other snacks, chips vs popcorn vs makhana may help."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Why is makhana so expensive compared with other snacks?",
+      "a": "Seeds are collected by hand from pond beds, roasted at high heat, popped and graded by size. Only about one third of seed weight becomes popped makhana. Each of these steps adds labour or loss, so the finished snack costs more."
+    },
+    {
+      "q": "Which makhana grade costs more?",
+      "a": "Larger pieces. A government document says bigger makhana fetches higher prices. Export grades go by size, from 12 to 15 mm up to above 21 mm. Bigger, rounder, uniform pieces are harder to produce."
+    },
+    {
+      "q": "Will makhana get cheaper?",
+      "a": "No one can promise that. Demand has grown strongly and growing is concentrated in a few regions. Government schemes aim to raise output and quality, which may help supply over time, but prices depend on each season's crop."
+    },
+    {
+      "q": "How can I tell good makhana from poor makhana?",
+      "a": "Look for white, round, similar-sized pieces that snap crisply. Avoid soft, yellowed or broken lots. Check that the pack is sealed and airtight, because makhana absorbs moisture quickly and loses crunch."
+    }
+  ],
+  "sources": [
+    "makhana-02",
+    "makhana-04",
+    "makhana-05",
+    "makhana-06",
+    "makhana-07"
+  ],
+  "related": [
+    "what-is-makhana",
+    "makhana-history-euryale-ferox",
+    "how-to-roast-makhana-guide",
+    "global-fox-nuts-market",
+    "baked-chips-vs-popcorn-makhana-snacks",
+    "raw-vs-roasted-makhana"
+  ],
+  "recipe": null
+}
