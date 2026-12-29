@@ -7,6 +7,7 @@ import SiteHeader from '@/components/layout/SiteHeader';
 import SiteFooter from '@/components/layout/SiteFooter';
 import StoreProviders from '@/components/store/StoreProviders';
 import Banners from '@/components/market/Banners';
+import FamilyFilm from '@/components/market/FamilyFilm';
 import MealTabs from '@/components/market/MealTabs';
 import Household from '@/components/market/Household';
 import KhudDekho from '@/components/market/KhudDekho';
@@ -33,7 +34,8 @@ import { categoryHref, categorySlug } from '@/lib/store/categories';
 import type { StorefrontProduct } from '@/lib/store/types';
 
 // The homepage is the front of the shop. Products come first: departments, four packs, what to
-// cook, the snack jars, then a bag for the household. The khud dekho stories, the kitchen notebook and the Club follow. ISR: tagged fetches revalidate on catalog publish.
+// cook, the snack jars, then a bag for the household. The khud dekho stories, the kitchen notebook,
+// the family film and the Club follow. ISR: tagged fetches revalidate on catalog publish.
 export const revalidate = 300;
 
 // Home inherits the root layout's default title/OG; it only needs its own
@@ -178,6 +180,10 @@ export default async function Home() {
                 ]}
               />
             </div>
+          </div>
+
+          <div className="mx-auto mt-20 max-w-[1296px] px-4 lg:mt-28 lg:px-6">
+            <FamilyFilm />
           </div>
 
           <OrderLine free={free} flat={flat} licence={licenceLine(legal, site.fssaiLicence)} />

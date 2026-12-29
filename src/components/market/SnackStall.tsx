@@ -3,20 +3,10 @@
 import type { CSSProperties, ReactNode } from 'react';
 import Link from 'next/link';
 import type { StorefrontProduct } from '@/lib/store/types';
+import { stallJars } from './jars';
 import { rupees } from './money';
 import { useNear, usePaintedLoop } from './usePaintedLoop';
 
-// The jars, cut out of their own product photos and stood at one height. A jar appears once its
-// product is published in the store, so nothing shows before its label and price are ready.
-const jars: { slug: string; name: [string, string] }[] = [
-  { slug: 'roasted-makhana-mint-70g', name: ['Mint', 'makhana'] },
-  { slug: 'beetroot-chips-150g', name: ['Beetroot', 'chips'] },
-  { slug: 'roasted-makhana-peri-peri-70g', name: ['Peri peri', 'makhana'] },
-  { slug: 'multi-millets-chips-150g', name: ['Multi millets', 'chips'] },
-  { slug: 'roasted-makhana-cream-onion-70g', name: ['Cream & onion', 'makhana'] },
-  { slug: 'mix-veg-chips-150g', name: ['Mix veg', 'chips'] },
-  { slug: 'broccoli-chips-150g', name: ['Broccoli', 'chips'] },
-];
 const SHOP = '/store/category/snacks/';
 
 function Place({ href, children }: { href: string | null; children: ReactNode }) {
@@ -31,7 +21,8 @@ function Place({ href, children }: { href: string | null; children: ReactNode })
 
 /**
  * A painted chai stall with the real snack jars on its counter, each with its name and price on
- * a tag. On a phone the same stall is tall, with the jars two to a shelf.
+ * a tag. A jar that is not on sale yet says "Soon" and does not link. On a phone the same stall is
+ * tall, with the jars two to a shelf.
  */
 export default function SnackStall({ products }: { products: Record<string, StorefrontProduct> }) {
   const [stall, near] = useNear<HTMLDivElement>();
@@ -40,10 +31,8 @@ export default function SnackStall({ products }: { products: Record<string, Stor
     { wide: '/media/home2/snacks/chaiwala.mp4', tall: '/media/home2/snacks/chaiwala-tall.mp4' },
     1023,
   );
-  const live = jars.filter((j) => products[j.slug]);
-  // While developing, six jars are shown so the stall can be looked at before any is published.
-  const shown = live.length > 0 ? live : process.env.NODE_ENV === 'development' ? jars.slice(0, 6) : [];
-  if (shown.length === 0) return null;
+  const shown = stallJars((slug) => slug in products);
+  const live = shown.some((j) => products[j.slug]);
 
   return (
     <section aria-labelledby="snacks">
@@ -89,8 +78,8 @@ export default function SnackStall({ products }: { products: Record<string, Stor
         </h2>
         <Link
           {...man.host}
-          href={live.length > 0 ? SHOP : '/store/'}
-          aria-label={live.length > 0 ? 'See all snacks' : 'See the shop'}
+          href={live ? SHOP : '/store/'}
+          aria-label={live ? 'See all snacks' : 'See the shop'}
           className="stall-man rounded-[24px]"
         />
         <ul className="stall-jars">
@@ -120,7 +109,7 @@ export default function SnackStall({ products }: { products: Record<string, Stor
           })}
         </ul>
       </div>
-      {live.length > 0 && (
+      {live && (
         <p className="mt-6 text-center lg:mt-8">
           <Link
             href={SHOP}
