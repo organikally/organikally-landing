@@ -45,6 +45,7 @@ export const footerNav = {
     { label: 'My orders', href: '/store/orders/' },
     { label: 'FAQs', href: '/faqs/' },
     { label: 'Contact us', href: '/contact/' },
+    { label: 'Complaints', href: '/grievance/' },
   ],
   about: [
     { label: 'About us', href: '/about/' },

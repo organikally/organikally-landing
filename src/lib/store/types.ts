@@ -533,6 +533,7 @@ export type TicketCategory =
   | 'product'
   | 'return_refund'
   | 'account'
+  | 'grievance'
   | 'other';
 export type TicketStatus = 'open' | 'awaiting_customer' | 'resolved' | 'closed';
 

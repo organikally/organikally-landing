@@ -19,6 +19,7 @@ const ANSWERS = [
   { ask: 'Something came broken or wrong', way: 'Open the order and send photos', href: '/store/orders/' },
   { ask: 'I want to cancel or pay again', way: 'Both are on the order page', href: '/store/orders/' },
   { ask: 'When will my money come back?', way: 'Read the refund policy', href: '/policies/refunds/' },
+  { ask: 'I have a complaint', way: 'Send it to our grievance officer', href: '/grievance/' },
   { ask: 'Do you deliver to me?', way: 'Check your pincode on any pack', href: '/store/' },
   { ask: 'I want to buy in bulk', way: 'Ask for a wholesale price', href: '/wholesale/' },
 ];

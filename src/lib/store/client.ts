@@ -467,6 +467,21 @@ export const storeApi = {
     category: TicketCategory;
     order_code?: string;
   }) => request<TicketView>('/store/support/tickets', { method: 'POST', body, auth: true }),
+  /** The public complaint form. Sends the sign-in if there is one, so it shows in the account. */
+  sendGrievance: (body: {
+    name: string;
+    email: string;
+    phone?: string;
+    order_code?: string;
+    subject: string;
+    body: string;
+    website: string;
+  }) =>
+    request<{ code: string | null }>('/store/support/grievance', {
+      method: 'POST',
+      body,
+      auth: true,
+    }),
   replyTicket: (code: string, body: string) =>
     request<TicketView>(`/store/support/tickets/${encodeURIComponent(code)}/reply`, {
       method: 'POST',

@@ -133,7 +133,10 @@ export default function TicketThreadView({ code }: { code: string }) {
 
   const st = TICKET_STATUS[ticket.status] ?? { label: ticket.status, tone: 'neutral' as const };
   const closed = ticket.status === 'closed';
-  const category = TICKET_CATEGORIES.find((c) => c.value === ticket.category)?.label;
+  const category =
+    ticket.category === 'grievance'
+      ? 'Complaint'
+      : TICKET_CATEGORIES.find((c) => c.value === ticket.category)?.label;
 
   return (
     <div className={PAGE}>

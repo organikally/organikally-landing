@@ -23,7 +23,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // and other transactional pages are intentionally excluded (they carry noindex).
   const marketing = [
     '/about/', '/vision/', '/farmers/', '/process/', ...made.map((m) => madeHref(m.id)), '/faqs/', '/wholesale/',
-    '/careers/', '/contact/', '/product-authentication/', '/download/', '/news/',
+    '/careers/', '/contact/', '/grievance/', '/product-authentication/', '/download/', '/news/',
     '/pricing-calculator/',
     '/policies/privacy/', '/policies/refunds/', '/policies/shipping/', '/policies/terms/',
   ];

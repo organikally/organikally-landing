@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import type { Metadata } from 'next';
 import PolicyPage from '@/components/policies/PolicyPage';
 import { getLegal } from '@/lib/store/api';
@@ -123,7 +124,10 @@ export default async function TermsPage() {
                   We are appointing a grievance officer. Until then, write to {email} and we will
                   acknowledge your complaint within 48 hours.
                 </>
-              )}
+              )}{' '}
+              <Link href="/grievance/" className="font-semibold text-forest underline underline-offset-4 hover:text-forest-deep">
+                Send a complaint
+              </Link>; no account is needed.
             </p>
           ),
         },
