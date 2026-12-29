@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { storeApi, ApiError } from '@/lib/store/client';
+import { endSentence } from '@/lib/store/account-rules';
 import { useAuth } from '@/lib/store/auth-context';
 import { LoadingBlock } from '@/components/store/ui/Notice';
 import { LINK } from '@/components/store/ui/styles';
@@ -32,7 +33,11 @@ export default function VerifyEmailView() {
       .catch((e) => {
         if (cancelled) return;
         setState('error');
-        setMessage(e instanceof ApiError ? e.message : 'This link is invalid or expired.');
+        setMessage(
+          e instanceof ApiError && e.status !== 400
+            ? endSentence(e.message)
+            : 'This link is too old or has already been used.',
+        );
       });
     return () => {
       cancelled = true;
