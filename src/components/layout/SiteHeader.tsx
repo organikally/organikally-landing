@@ -8,6 +8,7 @@ import {
 } from '@/lib/store/api';
 import { categoryHref } from '@/lib/store/categories';
 import { menuDepartments } from '@/lib/store/menu';
+import { mainShot } from '@/lib/store/packs';
 import HeaderBar, { type Department, type Note } from './HeaderBar';
 
 // The one header, on every page of the site and the shop. It reads the live categories so
@@ -35,7 +36,7 @@ export default async function SiteHeader() {
       thumb: d.image
         ? ours(d.image)
         : d.thumb
-          ? `/media/products/${d.thumb}/pack.webp`
+          ? mainShot(d.thumb)
           : lookOf(d.key).art,
       count: d.count,
     }));

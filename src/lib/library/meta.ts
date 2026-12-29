@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { SITE_URL } from '@/lib/site';
+import { hasRealPack } from '@/lib/store/packs';
 import { getPage, pagePath, releasedPages } from '.';
 import { coverMedia } from './media';
 import { releaseDate } from './release';
@@ -13,7 +14,9 @@ export function coverFor(page: Pick<LibraryPage, 'slug' | 'topic'>): string {
   const key = getTopic(page.topic)?.product ?? 'mustard';
   const product = shelf[key]!;
   if (product.soon) return product.image;
-  const shots = ['lifestyle', 'ingredient', 'pack'].map((n) => `/media/products/${product.slug}/${n}.webp`);
+  const shots = ['lifestyle', 'ingredient', ...(hasRealPack(product.slug) ? ['pack'] : [])].map(
+    (n) => `/media/products/${product.slug}/${n}.webp`,
+  );
   if (page.topic === 'mustard-oil')
     shots.push('/media/pour.webp', '/media/oil-swirl.webp', '/media/blog-cooking.webp', '/media/blog-cold-pressed.webp');
   let h = 0;

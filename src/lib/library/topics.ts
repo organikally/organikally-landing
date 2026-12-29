@@ -1,3 +1,5 @@
+import { mainShot } from '../store/packs.ts';
+
 export type Topic = {
   slug: string;
   name: string;
@@ -10,12 +12,11 @@ export type Topic = {
 
 export type ShelfProduct = { slug: string; name: string; image: string; line: string; soon?: boolean };
 
-const shot = (slug: string) => `/media/products/${slug}/pack.webp`;
 const item = (slug: string, name: string, line: string): ShelfProduct => ({
   slug,
   name,
   line,
-  image: shot(slug),
+  image: mainShot(slug),
 });
 
 /** Products the library points to. Edit names, images and copy here. */
@@ -23,12 +24,12 @@ export const shelf: Record<string, ShelfProduct> = {
   mustard: item(
     'cold-pressed-yellow-mustard-oil-1l',
     'Cold-Pressed Yellow Mustard Oil',
-    'Pressed slowly from yellow mustard seed, with its pungency left in. 1 L and 5 L.',
+    'Pressed slowly from yellow mustard seed, with its pungency left in. 1 L.',
   ),
   atta: item(
-    'stone-ground-whole-wheat-atta-5kg',
-    'Stone-Ground Whole Wheat Atta',
-    'Chakki-fresh, whole-grain atta for everyday rotis. 5 kg.',
+    'maharashtra-khapli-atta-5kg',
+    'Maharashtra Khapli Atta',
+    'Stone-ground atta from khapli wheat. 2 kg and 5 kg.',
   ),
   dals: item('organic-toor-arhar-dal-1kg', 'Toor (Arhar) Dal', 'The everyday dal, in a 1 kg pack.'),
   sweeteners: item('desi-khand-raw-cane-sugar-1kg', 'Desi Khand', 'Raw cane sugar in a 1 kg pack.'),

@@ -6,6 +6,7 @@ import { notFound } from 'next/navigation';
 import { cardPhoto } from '@/components/market/data';
 import { factsFor, nutritionPath, nutritionSlugs } from '@/lib/nutrition';
 import { getProductForFacts } from '@/lib/store/api';
+import { mainShot } from '@/lib/store/packs';
 
 // The page a pack's code opens. The address is printed on packs, so it must not change.
 // Packs added later in the admin get their page the first time their code is opened.
@@ -13,7 +14,7 @@ export const revalidate = 300;
 
 /** The pack's own picture, when we have one on this site. */
 const pictureOf = (slug: string) =>
-  [`/media/home2/cards/${slug}.webp`, `/media/products/${slug}/pack.webp`].find((p) =>
+  [`/media/home2/cards/${slug}.webp`, mainShot(slug)].find((p) =>
     existsSync(path.join(process.cwd(), 'public', p)),
   );
 
