@@ -24,7 +24,7 @@ type AuthContextValue = {
   ready: boolean;
   /** True after the server refused our token (as opposed to the shopper signing out). */
   sessionExpired: boolean;
-  login: (email: string, password: string) => Promise<void>;
+  login: (identifier: string, password: string) => Promise<void>;
   signup: (input: SignupInput) => Promise<{ loggedIn: boolean; detail: string }>;
   logout: () => Promise<void>;
   refresh: () => Promise<void>;
@@ -118,8 +118,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const login = useCallback(
-    async (email: string, password: string) => {
-      const res = await storeApi.login({ email, password });
+    async (identifier: string, password: string) => {
+      const res = await storeApi.login({ identifier, password });
       setToken(res.access_token);
       setCustomerState(res.customer);
       setSessionExpired(false);

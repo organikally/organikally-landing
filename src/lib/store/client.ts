@@ -215,7 +215,8 @@ export const storeApi = {
     terms_version?: string;
   }) => request<RegisterResult>('/store/auth/register', { method: 'POST', body }),
 
-  login: (body: { email: string; password: string }) =>
+  // `identifier` is a mobile number or an email address.
+  login: (body: { identifier: string; password: string }) =>
     request<{ customer: Customer; access_token: string }>('/store/auth/login', {
       method: 'POST',
       body,
@@ -267,8 +268,8 @@ export const storeApi = {
   /** The numbers the policy pages and the checkout refund line quote (public, cached 5 min). */
   policyValues: () => request<PolicyValues>('/store/policy-values'),
 
-  forgotPassword: (email: string) =>
-    request<{ detail: string }>('/store/auth/forgot-password', { method: 'POST', body: { email } }),
+  forgotPassword: (identifier: string) =>
+    request<{ detail: string }>('/store/auth/forgot-password', { method: 'POST', body: { identifier } }),
 
   resetPassword: (token: string, new_password: string) =>
     request<{ detail: string }>('/store/auth/reset-password', {

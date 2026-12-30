@@ -194,7 +194,7 @@ export default function SignInDetailsCard() {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="min-w-0">
               <p className="font-semibold text-ink">Email</p>
-              <p className="break-all text-note text-ink-muted">{customer.email}</p>
+              <p className="break-all text-note text-ink-muted">{customer.email || 'None yet'}</p>
             </div>
             {open !== 'email' && (
               <button
