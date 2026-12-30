@@ -1,0 +1,124 @@
+{
+  "slug": "beetroot-chips-pan-fried-mustard-oil",
+  "section": "recipes",
+  "topic": "veg-chips",
+  "title": "Pan-Fried Beetroot Chips in Mustard Oil",
+  "seoTitle": "Pan-Fried Beetroot Chips in Mustard Oil",
+  "description": "Shallow-fry beetroot chips in mustard oil: heat the oil until it loses its raw smell, then fry thin slices in small batches of about 12.",
+  "keyword": "beetroot chips recipe fried",
+  "keywords": [
+    "beetroot chips fried",
+    "fry beetroot chips",
+    "beet chips fried",
+    "beetroot chips deep fried"
+  ],
+  "intro": "Heat about 1 cm of mustard oil in a kadhai until it stops smelling raw and a drop of water-free beetroot sizzles gently, then fry 2 mm slices in batches of about a dozen for 1 to 2 minutes. Lift them out while still deep red and drain on paper. They crisp as they cool.",
+  "body": [
+    {
+      "type": "h2",
+      "text": "Heating mustard oil first"
+    },
+    {
+      "type": "p",
+      "text": "Raw mustard oil smells sharp and pungent when raw. Indian cooks heat it until it just begins to smoke lightly, then turn the flame down and let it settle for about 30 seconds. The raw smell turns mellow and nutty. Only then are slices added. Do this on a medium flame, never on a roaring one, and never leave the pan unattended."
+    },
+    {
+      "type": "p",
+      "text": "Oil safety matters here. Hot oil spits when it meets water, so slices must be bone dry. Keep a lid nearby to smother a flare-up, and do not pour water on an oil fire."
+    },
+    {
+      "type": "h2",
+      "text": "Oil depth and batch size"
+    },
+    {
+      "type": "p",
+      "text": "Use a wide kadhai or a heavy frying pan with about 1 cm of oil, which is roughly 300 ml in a 20 cm pan. That is deep enough to float the slices, so each one fries in a shallow bath. Fry no more than 12 to 15 slices at once. More slices drop the oil temperature, and then they absorb oil and turn limp instead of crisping."
+    },
+    {
+      "type": "table",
+      "caption": "What to watch while frying",
+      "head": [
+        "Sign",
+        "Meaning",
+        "What to do"
+      ],
+      "rows": [
+        [
+          "Slices sink and barely bubble",
+          "Oil is too cool",
+          "Wait 20 seconds, raise flame slightly"
+        ],
+        [
+          "Slices bubble fast and edges darken in 30 seconds",
+          "Oil is too hot",
+          "Lower flame, lift slices out"
+        ],
+        [
+          "Steady fine bubbles, slice stiff in 1 to 2 minutes",
+          "Right heat",
+          "Lift out and drain"
+        ]
+      ]
+    },
+    {
+      "type": "tip",
+      "text": "Beetroot browns very quickly because of its natural sugars. Pull the chips out when they are still deep red, not dark brown. They keep cooking from the oil heat for another 20 seconds."
+    },
+    {
+      "type": "h2",
+      "text": "Draining, salting and serving"
+    },
+    {
+      "type": "p",
+      "text": "Drain on paper for 2 minutes, then salt while warm. Fried chips are richer than baked ones, so a handful is plenty. Fried chips also hold more oil, so if you prefer something lighter, try the [oven method](/recipes/crispy-beetroot-chips-at-home/) or dry roast without oil. For a mustard oil bought for home cooking, see our [yellow mustard oil in 1 L](/store/cold-pressed-yellow-mustard-oil-1l/), and read [how to identify pure mustard oil at home](/answers/how-to-identify-pure-mustard-oil-at-home/) before you buy any bottle. Compare other cooking choices in mustard, groundnut or coconut oil for beetroot chips. Reuse is not recommended for oil that has carried beetroot, since it takes on colour and burns sooner."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Is it safe to fry in mustard oil?",
+      "a": "Mustard oil is a traditional frying oil across North and East India, and it is fine to shallow-fry at a moderate flame. Mustard oil is not permitted as edible oil in some countries such as the US because of erucic acid, so check local rules if you live abroad."
+    },
+    {
+      "q": "Can I deep-fry instead of shallow-frying?",
+      "a": "Yes, in 5 cm of oil at a medium flame, for 45 to 90 seconds per batch. Deep frying uses far more oil and cools the pan more, so shallow frying in small batches is easier to control at home."
+    },
+    {
+      "q": "Why did my chips go limp after frying?",
+      "a": "Either the oil was too cool, the slices were wet, or the batch was too big. Dry slices thoroughly, fry in a dozen at a time and let chips rest on paper for 2 minutes before eating."
+    }
+  ],
+  "sources": [],
+  "related": [
+    "crispy-beetroot-chips-at-home",
+    "beetroot-chips-without-oil",
+    "beetroot-chips-with-mustard-oil-vs-other-oils",
+    "mustard-oil-in-hindi-sarson-ka-tel",
+    "how-to-identify-pure-mustard-oil-at-home"
+  ],
+  "recipe": {
+    "prepMin": 15,
+    "cookMin": 20,
+    "servings": 3,
+    "cuisine": "Indian",
+    "course": "Snack",
+    "ingredients": [
+      {
+        "group": "For frying",
+        "items": [
+          "2 medium beetroots (about 300 g), peeled",
+          "300 ml mustard oil",
+          "1/2 tsp salt",
+          "1/4 tsp red chilli powder, optional"
+        ]
+      }
+    ],
+    "steps": [
+      "Slice the beetroot 2 mm thick on a mandoline. Dry every slice well with a clean cloth.",
+      "Heat the oil in a 20 cm kadhai on medium until it smokes lightly. Lower the flame and wait 30 seconds.",
+      "Add 12 to 15 slices in a single layer.",
+      "Fry for 1 to 2 minutes, turning once, until the edges stiffen and the colour is still deep red.",
+      "Lift out with a slotted spoon onto paper and repeat with the next batch.",
+      "Sprinkle salt and chilli while warm. Cool for 5 minutes before serving."
+    ]
+  }
+}

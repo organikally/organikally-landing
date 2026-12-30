@@ -1,0 +1,116 @@
+{
+  "slug": "peri-peri-makhana-recipe",
+  "section": "recipes",
+  "topic": "makhana",
+  "title": "Peri Peri Makhana Recipe: Crunchy Pan-Roasted Snack",
+  "seoTitle": "Peri Peri Makhana Recipe, Pan-Roasted and Crisp",
+  "description": "Pan-roasted peri peri makhana with a homemade blend of chilli, garlic, paprika and lemon zest. The order of steps that keeps every piece crisp, not damp.",
+  "keyword": "peri peri makhana recipe",
+  "keywords": [
+    "peri peri fox nuts recipe",
+    "how to make piri piri makhana",
+    "how to make peri peri makhana at home"
+  ],
+  "intro": "Peri peri makhana is pan-roasted makhana coated in a dry blend of red chilli, garlic powder, paprika and lemon zest. Roast the makhana first, add a tiny amount of oil, and season off the heat. Keep fresh lemon juice and fresh garlic out of the pan, because wet ingredients are what make flavoured makhana go soft.",
+  "body": [
+    {
+      "type": "h2",
+      "text": "The homemade peri peri blend"
+    },
+    {
+      "type": "p",
+      "text": "Real peri peri is a wet chilli-garlic-lemon sauce, which is too damp for makhana. This dry version copies the flavour. For 4 cups of makhana, mix 1 teaspoon Kashmiri red chilli powder, 1/2 teaspoon paprika (or a little more chilli if you have none), 1/2 teaspoon garlic powder, 1/2 teaspoon dried oregano, 1/2 teaspoon salt and 1/4 teaspoon sugar. The sugar rounds off the heat and acid."
+    },
+    {
+      "type": "h2",
+      "text": "Lemon zest without the sogginess"
+    },
+    {
+      "type": "p",
+      "text": "Grate the zest of half a lemon, rub it into the salt with your fingertips and leave it on a plate for 10 minutes. The salt draws out the zest's moisture and carries the citrus oil, so the blend smells sharp and fresh while staying dry. Stir it into the spice mix just before seasoning."
+    },
+    {
+      "type": "h2",
+      "text": "Order that keeps it crisp"
+    },
+    {
+      "type": "ol",
+      "items": [
+        "Dry-roast the makhana alone until a piece snaps.",
+        "Add 1 teaspoon of oil or ghee only for the last minute, just to help the spices stick.",
+        "Take the pan off the heat before the blend goes in.",
+        "Toss for 30 seconds, then cool the makhana spread on a plate."
+      ]
+    },
+    {
+      "type": "tip",
+      "text": "If you want extra tang, add 1/4 teaspoon amchur to the blend instead of lemon juice. It gives sourness without any water."
+    },
+    {
+      "type": "h2",
+      "text": "Pan versus air fryer"
+    },
+    {
+      "type": "p",
+      "text": "The pan gives more even browning and lets you hear when the makhana is ready. An air fryer is faster and hands-off, and there is a separate peri peri makhana in an air fryer page. For the general technique, see the makhana roasting guide. Other flavours to try next are masala makhana and tomato makhana. Flavoured makhana is not on sale from us yet, and the [coming soon page](/guides/coming-soon-flavoured-makhana/) explains what to expect."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Can I use fresh garlic?",
+      "a": "It is better not to. Fresh garlic carries water and burns quickly in a hot pan. Garlic powder sticks to warm makhana, stays dry and gives a steady flavour. A pinch of garlic granules also works."
+    },
+    {
+      "q": "How spicy is this blend?",
+      "a": "With Kashmiri chilli powder it is mild to medium and deeply red. If you use regular hot chilli powder, halve the quantity to 1/2 teaspoon. Adjust after tasting one coated piece, because heat builds as the makhana cools."
+    },
+    {
+      "q": "Why does my peri peri makhana taste flat?",
+      "a": "Under-salting is the usual cause, followed by too little acid. Add 1/4 teaspoon more salt, or a little amchur, in the next batch. Also check that your spices are not old, since ground chilli loses its punch within a year."
+    }
+  ],
+  "sources": [],
+  "related": [
+    "peri-peri-makhana-air-fryer",
+    "masala-makhana-recipe",
+    "tomato-makhana-recipe",
+    "chaat-masala-makhana",
+    "roasted-makhana-recipe-ghee",
+    "pav-bhaji-masala-makhana"
+  ],
+  "recipe": {
+    "prepMin": 10,
+    "cookMin": 12,
+    "servings": 3,
+    "cuisine": "Fusion",
+    "course": "Snack",
+    "ingredients": [
+      {
+        "group": "Makhana",
+        "items": [
+          "4 cups makhana (about 75 g)",
+          "1 tsp oil or ghee"
+        ]
+      },
+      {
+        "group": "Peri peri blend",
+        "items": [
+          "1 tsp Kashmiri red chilli powder",
+          "1/2 tsp paprika",
+          "1/2 tsp garlic powder",
+          "1/2 tsp dried oregano",
+          "1/2 tsp salt",
+          "1/4 tsp sugar",
+          "Zest of 1/2 lemon"
+        ]
+      }
+    ],
+    "steps": [
+      "Rub the lemon zest into the salt and leave it on a plate for 10 minutes. Mix with the other blend ingredients.",
+      "Dry-roast the makhana in a wide pan on low heat for 8 to 10 minutes, stirring often, until a piece snaps cleanly.",
+      "Add the oil and toss for 1 minute.",
+      "Switch off the flame. Sprinkle in the blend and toss for 30 seconds until evenly coated.",
+      "Spread on a plate for 10 minutes to cool before storing in an airtight box."
+    ]
+  }
+}
