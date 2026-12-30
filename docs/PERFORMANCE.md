@@ -41,6 +41,7 @@ Product pages could be kept as well, for a first byte near 0.05 s. That needs th
 
 ## Pictures and films
 
+- Pages are never kept by browsers. Next.js adds "show the old one for a year while fetching" to kept pages, and Amplify passes that on, so after a publish a returning shopper could get a blank page. `NEXT_PRIVATE_CDN_CONSUMED_SWR_CACHE_CONTROL=1` in the build script removes it (vercel/next.js#99726). Do not use `expireTime` for this: it makes the first visitor after five quiet minutes wait for a new page.
 - `/media`, `/hero` and `/brand` are kept by browsers for a week, then checked in the background. A changed file still needs a new name to show at once.
 - The banner film loads after the page and not on a slow line, with data saving or with reduced motion.
 - Product links have `prefetch={false}`: those pages are made per visit, so loading them ahead only costs the server.
