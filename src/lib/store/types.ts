@@ -144,6 +144,8 @@ export type RecipeCard = {
   difficulty: string;
   tags: string[];
   featured: boolean;
+  /** In the list only: the shop products it uses, most important first. */
+  product_slugs?: string[];
 };
 
 export type RecipeIngredientGroup = { heading?: string | null; items: string[] };

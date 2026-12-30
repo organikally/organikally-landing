@@ -37,6 +37,24 @@ const STANDS_IN: Record<string, string> = {
 
 export const cooksLike = (slug: string): string => STANDS_IN[slug] ?? slug;
 
+/**
+ * The recipes cooked with this pack, best match first. The store's recipes that name it come
+ * first, then the kitchen guides that list it, the ones where it matters most (listed early) ahead.
+ */
+export function cookedWith<T>(
+  slug: string,
+  recipes: { card: T; packs: (string | undefined)[]; guide: boolean }[],
+): T[] {
+  const pack = cooksLike(slug);
+  return recipes
+    .flatMap(({ card, packs, guide }) => {
+      const place = packs.indexOf(pack);
+      return place < 0 ? [] : [{ card, rank: place + (guide ? 100 : 0) }];
+    })
+    .sort((a, b) => a.rank - b.rank)
+    .map((r) => r.card);
+}
+
 /** The recipe's own ingredients that we sell and have in stock, in the order of the list above. */
 export function shelfFor(
   groups: { items: string[] }[],

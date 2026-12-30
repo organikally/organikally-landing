@@ -3,9 +3,9 @@ import { ours } from '@/components/market/data';
 import { getPage, pagePath, releasedPages } from '@/lib/library';
 import { coverMedia } from '@/lib/library/media';
 import { coverFor } from '@/lib/library/meta';
-import { getRecipe, getRecipes } from '@/lib/store/api';
+import { getRecipes } from '@/lib/store/api';
 import { cardTitle, kindOf, type Kind } from './kinds';
-import { cooksLike, usedIn } from './shelf';
+import { cookedWith, usedIn } from './shelf';
 
 export type RecipeCardView = {
   href: string;
@@ -16,9 +16,12 @@ export type RecipeCardView = {
   kind: Kind;
 };
 
+/** Asked for by several parts of a page, but read once a visit. */
+const storeRecipes = async () => (await getRecipes({ page_size: 100 })).items;
+
 export async function allRecipes(): Promise<RecipeCardView[]> {
-  const store = await getRecipes({ page_size: 100 });
-  const taken = new Set(store.items.map((r) => r.slug));
+  const store = await storeRecipes();
+  const taken = new Set(store.map((r) => r.slug));
   const guides = releasedPages().flatMap((e): RecipeCardView[] => {
     if (e.section !== 'recipes') return [];
     const page = getPage('recipes', e.slug);
@@ -36,7 +39,7 @@ export async function allRecipes(): Promise<RecipeCardView[]> {
   });
   return [
     // A guide with the same address is the page people get, so the store's copy is left out.
-    ...store.items
+    ...store
       .filter((r) => taken.has(r.slug))
       .map((r) => ({
         href: `/recipes/${r.slug}/`,
@@ -67,26 +70,20 @@ export const stepPhotos = (slug: string, steps: number): string[] =>
     : [];
 
 /**
- * Up to `limit` recipes cooked with this pack. The store's recipes that name it come first,
- * then the kitchen guides that list it, the ones where it matters most (listed early) ahead.
+ * Up to `limit` recipes cooked with this pack (see `cookedWith` for the order). The recipe list
+ * already names the products each recipe uses, so no recipe has to be opened to find out.
  */
 export async function recipesWith(slug: string, limit = 3): Promise<RecipeCardView[]> {
-  const pack = cooksLike(slug);
-  const cards = await allRecipes().catch(() => []);
-  const ranked = await Promise.all(
-    cards.map(async (card) => {
-      const at = card.href.split('/').filter(Boolean).pop()!;
-      const guide = getPage('recipes', at)?.recipe;
-      const packs = guide
-        ? usedIn(guide.ingredients)
-        : ((await getRecipe(at).catch(() => null))?.related_products.map((p) => p.slug) ?? []);
-      const place = packs.indexOf(pack);
-      return place < 0 ? [] : [{ card, rank: place + (guide ? 100 : 0) }];
-    }),
-  );
-  return ranked
-    .flat()
-    .sort((a, b) => a.rank - b.rank)
-    .slice(0, limit)
-    .map((r) => r.card);
+  const [cards, store] = await Promise.all([allRecipes(), storeRecipes()]).catch(() => [[], []]);
+  const named = new Map(store.map((r) => [r.slug, r.product_slugs ?? []]));
+  const recipes = cards.map((card) => {
+    const at = card.href.split('/').filter(Boolean).pop()!;
+    const guide = getPage('recipes', at)?.recipe;
+    return {
+      card,
+      packs: guide ? usedIn(guide.ingredients) : (named.get(at) ?? []),
+      guide: Boolean(guide),
+    };
+  });
+  return cookedWith(slug, recipes).slice(0, limit);
 }
