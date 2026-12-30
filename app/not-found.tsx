@@ -1,11 +1,14 @@
 import Link from 'next/link';
 import { lookOf } from '@/components/market/data';
 import StoryShell from '@/components/story/StoryShell';
-import { departments } from '@/lib/site';
+import { getCategories, getStoreContent } from '@/lib/store/api';
 import { categoryHref } from '@/lib/store/categories';
+import { menuDepartments } from '@/lib/store/menu';
 
 // A dead link lands somewhere cheerful, with the shop's departments one tap away.
-export default function NotFound() {
+export default async function NotFound() {
+  const [live, content] = await Promise.all([getCategories(), getStoreContent()]);
+  const departments = menuDepartments(content.departments, live).filter((d) => !d.hidden);
   return (
     <StoryShell>
       <div className="relative [container-type:inline-size]">
@@ -35,25 +38,26 @@ export default function NotFound() {
         </Link>
       </div>
       <ul className="mt-10 flex flex-wrap justify-center gap-y-6 md:justify-between">
-        {departments
-          .filter((d) => d.key !== 'Snacks')
-          .map((d) => (
-            <li key={d.key} className="w-1/3 px-2 md:w-auto md:px-0">
-              <Link href={categoryHref(d.key)} className="group flex flex-col items-center text-center">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={lookOf(d.key).art}
-                  alt=""
-                  width={120}
-                  height={112}
-                  className="h-20 w-auto object-contain transition-transform duration-300 ease-brand group-hover:-translate-y-1 md:h-24"
-                />
-                <span className="mt-2 text-copy font-semibold text-ink underline-offset-4 group-hover:underline">
-                  {d.label}
-                </span>
-              </Link>
-            </li>
-          ))}
+        {departments.map((d) => (
+          <li key={d.key} className="w-1/3 px-2 md:w-auto md:px-0">
+            <Link
+              href={categoryHref(d.slug)}
+              className="group flex flex-col items-center text-center"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={lookOf(d.key).art}
+                alt=""
+                width={120}
+                height={112}
+                className="h-20 w-auto object-contain transition-transform duration-300 ease-brand group-hover:-translate-y-1 md:h-24"
+              />
+              <span className="mt-2 text-copy font-semibold text-ink underline-offset-4 group-hover:underline">
+                {d.label}
+              </span>
+            </Link>
+          </li>
+        ))}
       </ul>
     </StoryShell>
   );
