@@ -9,7 +9,7 @@ import RichText, { plainText } from '@/components/library/RichText';
 import { Questions } from '@/components/read/Prose';
 import { formatDate } from '@/lib/format';
 import { getEntry, getSources, neighbours, pagePath, relatedPages } from '@/lib/library';
-import { coverMedia, pageFigures } from '@/lib/library/media';
+import { coverMedia, madeWithAi, pageFigures } from '@/lib/library/media';
 import { coverFor } from '@/lib/library/meta';
 import { releaseDate } from '@/lib/library/release';
 import { getTopic } from '@/lib/library/topics';
@@ -79,6 +79,7 @@ export default async function GuideRecipe({
             alt: figures.steps[i]?.alt ?? '',
           })),
           tips: [],
+          aiPictures: madeWithAi(page.slug),
         }}
       >
         <div className="mt-16 grid grid-cols-1 items-start gap-8 lg:mt-24 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-12">

@@ -4,11 +4,14 @@ import data from '@/content/library/media.json';
 const BASE = process.env.NEXT_PUBLIC_LIBRARY_MEDIA_BASE || '/media/library';
 
 type Panel = { w: number; h: number; alt: string; step?: number; block?: number; ingredients?: boolean };
-type Entry = { cover?: string; panels?: Panel[] };
+type Entry = { cover?: string; panels?: Panel[]; ai?: boolean };
 
 export type Figure = { src: string; alt: string; width: number; height: number };
 
 const media = data as Record<string, Entry>;
+
+/** Whether the page's step pictures carry the "created using AI" line. */
+export const madeWithAi = (slug: string): boolean => media[slug]?.ai === true;
 
 export function coverMedia(slug: string) {
   const alt = media[slug]?.cover;

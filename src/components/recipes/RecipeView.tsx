@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { stepTime, stepTimeLabel, timeLabel } from '@/lib/recipes/time';
 import BackLink from '@/components/store/ui/BackLink';
+import AiLine from '@/components/ui/AiLine';
 import CookMode from './CookMode';
 import Dial from './Dial';
 import Ingredients from './Ingredients';
@@ -15,6 +16,7 @@ export type RecipePage = {
   groups: { heading?: string | null; items: string[] }[];
   steps: { text: string; image: string | null; alt: string }[];
   tips: string[];
+  aiPictures?: boolean;
 };
 
 /** The whole wait as one bar: how much is chopping, how much is cooking. */
@@ -95,6 +97,7 @@ export default function RecipeView({
         <h2 id="method" className="text-head">
           Step by step
         </h2>
+        {r.aiPictures && <AiLine />}
         <ol className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
           {r.steps.map((s, i) => {
             const time = stepTime(s.text);
