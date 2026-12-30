@@ -42,7 +42,8 @@ const PRODUCTS_TAG = 'store-products';
 /** Delivery fee, legal details, the Club plan. The server refreshes this tag when staff save them. */
 const SETTINGS_TAG = 'store-settings';
 
-type FetchOpts = RequestInit & { next?: { tags?: string[]; revalidate?: number } };
+/** Plain values only: they are passed on as text. */
+type FetchOpts = { cache?: RequestCache; next?: { tags?: string[]; revalidate?: number } };
 
 /**
  * The shop could not be read just now (server down, slow, or answering with an error).
@@ -75,12 +76,29 @@ function assertBaseUsable(): void {
     throw new StoreUnavailableError(`Store server address is wrong. ${problems[0]}`);
 }
 
-/** A server that hangs must not hang the page with it. A build reads many pages at once, so it waits longer. */
-const read = (path: string, opts: FetchOpts): Promise<Response> =>
-  fetch(`${API_BASE}${path}`, {
-    ...opts,
+type Answer = { ok: boolean; status: number; body: string };
+
+/**
+ * One visit asks the server for the same thing once, however many parts of the page need it.
+ * Next shares repeated fetches by itself, but not when they carry a time limit, and ours must:
+ * a server that hangs must not hang the page with it. (A build reads many pages at once, so it
+ * waits longer.) `cache` lasts for one visit only, so nothing is kept for the next visitor.
+ * It compares its arguments by value, so the options are passed as text.
+ */
+const readOnce = cache(async (path: string, options: string): Promise<Answer> => {
+  const res = await fetch(`${API_BASE}${path}`, {
+    ...(JSON.parse(options) as FetchOpts),
     signal: AbortSignal.timeout(isBuildPhase() ? 20_000 : 6_000),
   });
+  // A body that breaks off reads as empty, which is not valid JSON: the callers treat it as such.
+  return { ok: res.ok, status: res.status, body: res.ok ? await res.text().catch(() => '') : '' };
+});
+
+const read = (path: string, opts: FetchOpts): Promise<Answer> =>
+  readOnce(path, JSON.stringify(opts));
+
+/** Every caller gets its own copy, so one part of a page cannot change what another part shows. */
+const parse = <T>(answer: Answer): T => named(JSON.parse(answer.body) as T);
 
 /** Like getJson, but a failure throws (a 404 can map to null when `notFoundIsNull`). */
 async function getJsonStrict<T>(
@@ -89,7 +107,7 @@ async function getJsonStrict<T>(
   notFoundIsNull = false,
 ): Promise<T | null> {
   assertBaseUsable();
-  let res: Response;
+  let res: Answer;
   try {
     res = await read(path, opts);
   } catch {
@@ -99,7 +117,7 @@ async function getJsonStrict<T>(
   if (!res.ok)
     throw new StoreUnavailableError(`The store server answered ${res.status}.`, res.status);
   try {
-    return named((await res.json()) as T);
+    return parse<T>(res);
   } catch {
     throw new StoreUnavailableError(
       'The store server sent an answer we could not read.',
@@ -112,7 +130,7 @@ async function getJson<T>(path: string, opts: FetchOpts, fallback: T): Promise<T
   try {
     const res = await read(path, opts);
     if (!res.ok) return fallback;
-    return named((await res.json()) as T);
+    return parse<T>(res);
   } catch {
     // Backend unreachable (e.g. during a build with no API). Degrade gracefully.
     return fallback;
