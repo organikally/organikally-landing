@@ -3,9 +3,9 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import Link from 'next/link';
 import ClubSeal from '@/components/club/ClubSeal';
-import { usePathname } from 'next/navigation';
 import { Bell, LifeBuoy, LogOut, Package, Undo2, User } from 'lucide-react';
 import { useAuth } from '@/lib/store/auth-context';
+import { usePath } from '@/lib/use-path';
 import { PAGE } from '@/components/store/ui/styles';
 
 const LINKS = [
@@ -30,9 +30,9 @@ export default function AccountShell({
   action?: ReactNode;
   children: ReactNode;
 }) {
-  const path = usePathname();
+  const path = usePath();
   const { logout } = useAuth();
-  const here = (href: string) => path.replace(/\/?$/, '/') === href;
+  const here = (href: string) => path === href;
 
   // On phones the menu is a row: bring the current page's button into view.
   const row = useRef<HTMLUListElement>(null);

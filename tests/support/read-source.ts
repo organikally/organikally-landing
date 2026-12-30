@@ -15,7 +15,7 @@ const STAND_INS: Record<string, string> = {
   'next/link':
     "import { createElement } from 'react'; export default ({ prefetch, ...p }) => createElement('a', p);",
   'next/navigation':
-    "export const useRouter = () => ({ push: (to) => globalThis.visited.push(to), replace: () => {}, refresh: () => {} }); export const usePathname = () => '/'; export const useSearchParams = () => new URLSearchParams();",
+    "export const useRouter = () => ({ push: (to) => globalThis.visited.push(to), replace: () => {}, refresh: () => {} }); export const usePathname = () => globalThis.openPage ?? '/'; export const useSearchParams = () => new URLSearchParams();",
 };
 
 const file = (path: string): string | null =>

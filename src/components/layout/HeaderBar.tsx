@@ -3,9 +3,9 @@
 import { Suspense, useContext, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import ClubSeal from '@/components/club/ClubSeal';
-import { usePathname } from 'next/navigation';
 import { ChevronRight, Menu, Search, ShoppingBag, User, X } from 'lucide-react';
 import { nav } from '@/lib/site';
+import { usePath } from '@/lib/use-path';
 import { useAuth } from '@/lib/store/auth-context';
 import { CartContext, useCart } from '@/lib/store/cart-context';
 import StoreProviders from '@/components/store/StoreProviders';
@@ -42,7 +42,7 @@ export default function HeaderBar(props: Props) {
  * site menu as pills beneath it. The card stays at the top; the pills fold away on scroll.
  */
 function Bar({ departments, categories, notes }: Props) {
-  const pathname = usePathname() ?? '/';
+  const pathname = usePath();
   const { itemCount, ready, openCart } = useCart();
   const { isAuthed, ready: authReady } = useAuth();
   const [panel, setPanel] = useState<'shop' | 'search' | 'menu' | null>(null);
