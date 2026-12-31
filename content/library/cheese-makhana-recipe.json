@@ -1,0 +1,113 @@
+{
+  "slug": "cheese-makhana-recipe",
+  "section": "recipes",
+  "topic": "makhana",
+  "title": "Cheese Makhana Recipe at Home",
+  "seoTitle": "Cheese Makhana Recipe Without Clumping",
+  "description": "Cheese makhana with finely grated hard cheese and milk powder, tossed on warm makhana in two rounds so the coating clings to each piece and does not clump.",
+  "keyword": "how to make cheese flavoured makhana",
+  "keywords": [
+    "cheese makhana"
+  ],
+  "intro": "Cheese makhana is crisp roasted makhana coated in finely grated hard cheese and a little milk powder. The trick is to toss it with cheese when the makhana is warm, not hot, and in two rounds. Hot pans melt the cheese into a lump, while cool makhana will not hold any powder at all.",
+  "body": [
+    {
+      "type": "h2",
+      "text": "Choosing the cheese"
+    },
+    {
+      "type": "p",
+      "text": "Use a hard, dry, aged cheese that grates into fine, fluffy shreds: a Parmesan-style cheese or well-aged cheddar. Processed cheese slices and cheese spreads are too soft and melt into sticky clumps. Grate it on the finest side of the grater, and use 3 tablespoons for 4 cups of makhana."
+    },
+    {
+      "type": "h2",
+      "text": "Why milk powder helps"
+    },
+    {
+      "type": "p",
+      "text": "Plain grated cheese is oily and tends to ball up. One tablespoon of milk powder mixed in soaks up that surface oil, spreads the cheese thinly and gives a dusty, savoury coating, like the powder on packet snacks. Mix the milk powder, cheese and spices together in a bowl before they touch the makhana."
+    },
+    {
+      "type": "h2",
+      "text": "The anti-clump method"
+    },
+    {
+      "type": "ol",
+      "items": [
+        "Roast the makhana fully until it snaps, then switch off the flame.",
+        "Let it sit in the pan for 2 minutes, so it is warm to the touch but not too hot to hold.",
+        "Transfer it to a wide bowl. Add half the cheese mix and toss.",
+        "Add the rest and toss again, then spread out to cool."
+      ]
+    },
+    {
+      "type": "tip",
+      "text": "Do not salt the makhana before adding cheese. Aged cheese is already salty, and 1/4 teaspoon of salt in the whole batch is usually plenty."
+    },
+    {
+      "type": "h2",
+      "text": "Storage and variations"
+    },
+    {
+      "type": "p",
+      "text": "Cheese makhana is best eaten the same day and is best finished within a day or two in an airtight box, since the cheese absorbs moisture and goes soft. Do not store it in the fridge, where condensation ruins the crunch. Want something with no dairy? The masala makhana and the tomato makhana hold much longer. See the [flavoured versus plain comparison](/compare/flavoured-vs-plain-makhana/) to weigh up your options, and the roasting guide for base technique."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Why did my cheese melt into lumps?",
+      "a": "The makhana was too hot, or the cheese was too soft or coarsely grated. Wait 2 minutes after switching off the flame, use a dry aged cheese, and grate it fine. Add the cheese in two rounds, tossing well between them."
+    },
+    {
+      "q": "Can I use cheese powder?",
+      "a": "Yes, if you find it. Cheese seasoning powder sticks well and needs no milk powder. Taste it first, since packet blends are often very salty, and leave out the added salt in that case."
+    },
+    {
+      "q": "Is cheese makhana suitable for vrat?",
+      "a": "Many families avoid garlic and aged cheese during a fast, and this recipe uses both. Fasting rules vary by family, so for a fast use the plain [sendha namak makhana](/recipes/sendha-namak-vrat-makhana/) recipe instead."
+    }
+  ],
+  "sources": [],
+  "related": [
+    "masala-makhana-recipe",
+    "peri-peri-makhana-recipe",
+    "roasted-makhana-recipe-ghee",
+    "tomato-makhana-recipe",
+    "pudina-makhana-recipe"
+  ],
+  "recipe": {
+    "prepMin": 8,
+    "cookMin": 12,
+    "servings": 3,
+    "cuisine": "Fusion",
+    "course": "Snack",
+    "ingredients": [
+      {
+        "group": "Makhana",
+        "items": [
+          "4 cups makhana (about 50 g)",
+          "1 tsp ghee"
+        ]
+      },
+      {
+        "group": "Cheese coating",
+        "items": [
+          "3 tbsp finely grated aged hard cheese (Parmesan-style)",
+          "1 tbsp milk powder",
+          "1/4 tsp garlic powder",
+          "1/4 tsp black pepper",
+          "1/4 tsp dried oregano",
+          "1/4 tsp salt, or less to taste"
+        ]
+      }
+    ],
+    "steps": [
+      "Mix the cheese, milk powder, garlic powder, pepper, oregano and salt in a bowl, breaking up any lumps with a fork.",
+      "Melt the ghee in a wide pan on low heat. Add the makhana and roast for 8 to 10 minutes until a cooled piece snaps cleanly.",
+      "Switch off the flame and leave the makhana in the pan for 2 minutes.",
+      "Move it to a wide bowl. Sprinkle in half of the cheese mix and toss for 20 seconds.",
+      "Add the remaining mix and toss again until evenly coated.",
+      "Spread on a plate for 10 minutes. Eat the same day, or store airtight and finish within a day or two."
+    ]
+  }
+}

@@ -1,0 +1,121 @@
+{
+  "slug": "jaggery-kheer-payasam",
+  "section": "recipes",
+  "topic": "sweeteners",
+  "title": "Jaggery Kheer (Gur Payasam) Without Splitting",
+  "seoTitle": "Jaggery Kheer: Gur Payasam That Does Not Split",
+  "description": "Gur ki kheer made with rice, milk and jaggery. Cook the rice in milk first, cool it for 10 minutes, then stir in melted jaggery syrup so the milk stays creamy.",
+  "keyword": "jaggery kheer",
+  "keywords": [
+    "gur ki kheer",
+    "jaggery payasam",
+    "gud ki kheer",
+    "jaggery rice kheer"
+  ],
+  "intro": "For jaggery kheer, simmer 1/4 cup rice in 1 litre milk until thick, let it cool for about 10 minutes, then stir in a syrup of 3/4 cup grated jaggery melted in 1/4 cup water. Jaggery goes in last and off the heat, which is why the milk does not split.",
+  "body": [
+    {
+      "type": "h2",
+      "text": "The cool-then-add technique"
+    },
+    {
+      "type": "p",
+      "text": "Hot milk plus jaggery is a risky mix, because jaggery carries a little acid and the milk proteins clump when both are hot. Kheer is cooked for a long time, so the milk is at its most fragile at the end. The way around it is simple. Finish the kheer fully, switch off the flame, and wait 10 minutes. Then add the jaggery as a pre-melted syrup."
+    },
+    {
+      "type": "p",
+      "text": "Melt the jaggery separately in a little water over low heat, strain out any grit, and let it cool for a couple of minutes before it meets the kheer. This is the same idea as in gur wali chai, only at a bigger scale."
+    },
+    {
+      "type": "h2",
+      "text": "Getting the right thickness"
+    },
+    {
+      "type": "p",
+      "text": "Wash the rice and soak it for 20 minutes, then drain. Broken basmati or any short-grain rice works. Cook it in the milk on low heat for 35 to 40 minutes, stirring every few minutes and scraping the bottom, until the grains are very soft and the milk has reduced to about two-thirds. Kheer thickens a lot as it cools, so stop when it still looks a little loose."
+    },
+    {
+      "type": "tip",
+      "text": "Mash a few grains of rice against the side of the pan. If they crush with no resistance, the rice is ready for the jaggery."
+    },
+    {
+      "type": "h2",
+      "text": "Choosing the jaggery"
+    },
+    {
+      "type": "p",
+      "text": "Dark, dry gur gives a deeper, almost toffee flavour but a browner kheer. A lighter gur gives a milder taste. Either way, use clean jaggery without grit. Our guide to [how to identify pure jaggery](/guides/how-to-identify-pure-jaggery/) lists some home checks, and our [jaggery (gur), 1 kg](/store/organic-jaggery-gur-1kg/) is a good fit for this recipe. Jaggery is still sugar, so treat the kheer as a sweet and serve small bowls."
+    },
+    {
+      "type": "h2",
+      "text": "Serving and storing"
+    },
+    {
+      "type": "p",
+      "text": "Serve warm or chilled with chopped cashews, raisins and a pinch of cardamom. Keep leftovers covered in the fridge and finish them soon, and throw them away if they smell sour. Reheat gently on low heat and add a splash of milk, because it will have thickened. For a version using raw cane sugar crystals, try desi khand kheer."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Why did my gur ki kheer curdle?",
+      "a": "The most likely cause is adding jaggery while the kheer was still bubbling. Switch off the heat, wait about 10 minutes, and add the jaggery as a melted syrup. Old milk that is close to turning also splits easily."
+    },
+    {
+      "q": "Can I add jaggery powder straight to the kheer?",
+      "a": "You can, once the kheer has cooled for about 10 minutes, but a pre-melted syrup mixes more evenly and lets you strain out grit. Powder dumped in hot kheer can leave lumps and cause patchy splitting."
+    },
+    {
+      "q": "How much jaggery should I add for 1 litre of milk?",
+      "a": "About 3/4 cup grated jaggery, roughly 100 g, gives a medium-sweet kheer. Add the syrup in two halves and taste after the first, since different jaggery varies in sweetness."
+    }
+  ],
+  "sources": [],
+  "related": [
+    "jaggery-with-milk-and-tea",
+    "khand-wali-kheer",
+    "gur-ke-chawal-meethe-chawal",
+    "gur-ka-suji-halwa",
+    "gajar-halwa-with-jaggery"
+  ],
+  "recipe": {
+    "prepMin": 25,
+    "cookMin": 45,
+    "servings": 5,
+    "cuisine": "Indian",
+    "course": "Dessert",
+    "ingredients": [
+      {
+        "group": "For the kheer",
+        "items": [
+          "1 litre full-fat milk",
+          "1/4 cup (about 50 g) basmati rice, soaked 20 minutes",
+          "1 teaspoon ghee",
+          "3 green cardamoms, crushed"
+        ]
+      },
+      {
+        "group": "For the jaggery syrup",
+        "items": [
+          "3/4 cup (about 100 g) grated jaggery",
+          "1/4 cup (60 ml) water"
+        ]
+      },
+      {
+        "group": "To finish",
+        "items": [
+          "10 cashews, chopped",
+          "1 tablespoon raisins",
+          "1 teaspoon ghee for frying the nuts"
+        ]
+      }
+    ],
+    "steps": [
+      "Heat 1 teaspoon ghee in a heavy pan, add the drained rice and stir for 1 minute.",
+      "Pour in the milk and bring to a boil, then lower the heat and simmer for 35 to 40 minutes, stirring and scraping the base every few minutes, until the rice is very soft and the milk has thickened.",
+      "Add the cardamom and cook 2 minutes more, then switch off the flame and leave the pan to cool for 10 minutes.",
+      "Melt the jaggery in the water over low heat, stirring, then strain and let it cool for 2 minutes.",
+      "Stir the syrup into the kheer a little at a time and mix well.",
+      "Fry the cashews and raisins in the ghee until golden and fold them in. Serve warm or chilled."
+    ]
+  }
+}

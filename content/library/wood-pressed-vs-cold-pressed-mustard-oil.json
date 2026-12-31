@@ -1,0 +1,137 @@
+{
+  "slug": "wood-pressed-vs-cold-pressed-mustard-oil",
+  "section": "compare",
+  "topic": "mustard-oil",
+  "title": "Wood Pressed vs Cold Pressed Mustard Oil: What the Labels Mean",
+  "seoTitle": "Wood Pressed vs Cold Pressed Mustard Oil",
+  "description": "Wood pressed names the press, a wooden kolhu. Cold pressed names the heat, none added. See where heat builds up and how to test a wood-press claim.",
+  "keyword": "wood pressed vs cold pressed mustard oil",
+  "keywords": [
+    "wood pressed mustard oil means",
+    "wood cold pressed mustard oil",
+    "wood pressed mustard oil benefits"
+  ],
+  "intro": "Wood pressed tells you what the press is made of: a wooden mortar and pestle, called a kolhu or lakdi ghani. Cold pressed tells you about heat: none was added. They answer different questions, so an oil can be both, either or neither. Neither word proves purity or a specific temperature.",
+  "body": [
+    {
+      "type": "h2",
+      "text": "Two labels, two questions"
+    },
+    {
+      "type": "p",
+      "text": "Wood pressed answers what the oil was pressed in. Cold pressed answers whether heat was added. Mixing them up is the most common mistake on a shop shelf. A steel expeller can produce cold pressed oil, and a wooden kolhu can, in principle, be run hot or fed warmed seed."
+    },
+    {
+      "type": "h2",
+      "text": "Kolhu against steel expeller"
+    },
+    {
+      "type": "table",
+      "caption": "Wooden kolhu and steel expeller compared",
+      "head": [
+        "Feature",
+        "Wooden kolhu (lakdi ghani)",
+        "Steel screw expeller"
+      ],
+      "rows": [
+        [
+          "How it presses",
+          "A pestle turns in a wooden mortar and crushes the seed",
+          "A screw pushes seed through a narrowing barrel"
+        ],
+        [
+          "Speed",
+          "Slow turning",
+          "Faster, more oil per hour"
+        ],
+        [
+          "Where friction heat builds",
+          "Between pestle and mortar, building up over long runs",
+          "In the barrel and at the outlet, higher at high speed"
+        ],
+        [
+          "Heat measured?",
+          "Not stated on most labels, so ask the maker",
+          "Not stated on most labels, so ask the maker"
+        ],
+        [
+          "Cost and scale",
+          "Small batches, higher cost per litre",
+          "Larger batches, lower cost per litre"
+        ]
+      ]
+    },
+    {
+      "type": "p",
+      "text": "A slow kolhu tends to produce less friction heat per kilo of seed, which is the appeal. But a long run in a closed mortar still warms the seed, and no figure in the Indian rules says how warm is too warm. The page on [what cold means in cold pressed](/research/what-cold-means-in-cold-pressed-oil/) explains why."
+    },
+    {
+      "type": "h2",
+      "text": "What the rules say about each"
+    },
+    {
+      "type": "p",
+      "text": "FSSAI allows the labels Kachi Ghani and Cold Pressed when natural allyl isothiocyanate is at least 0.20 percent by weight, and says this is a test on the oil, not the pressing temperature. The sources we use contain no definition of wood pressed at all. ICMR-NIN describes cold pressed oils as oils from expeller pressing without heat, and says all extracted oils should be used in moderation."
+    },
+    {
+      "type": "h2",
+      "text": "Is wood pressed mustard oil better for you?"
+    },
+    {
+      "type": "p",
+      "text": "No source we use compares wooden and steel presses for health. Some people prefer the taste or the tradition, and that is a fair reason to buy. Claims of special benefits from the wood itself have no evidence behind them in our sources. For health questions, a doctor is the right person to ask."
+    },
+    {
+      "type": "h2",
+      "text": "How to tell a real wood-press claim from marketing"
+    },
+    {
+      "type": "ul",
+      "items": [
+        "The label names the press as a wooden kolhu or lakdi ghani, not just a picture of a wooden barrel.",
+        "A batch number and pressing date are printed.",
+        "The maker can describe the mill: where it is, how many kolhus, how long a batch runs.",
+        "The oil carries an FSSAI licence number and a mustard oil only ingredient line.",
+        "The price is not far below plain oil. Slow pressing costs more per litre, so a very low price with a wood-press claim deserves a question.",
+        "The same word is not used for every product in the range."
+      ]
+    },
+    {
+      "type": "tip",
+      "text": "Ask the seller one plain question: how many kilos of seed does your kolhu press per hour? A maker who runs one will answer without hesitation."
+    },
+    {
+      "type": "h2",
+      "text": "So which should you buy?"
+    },
+    {
+      "type": "p",
+      "text": "If you value the traditional method and the seller proves it, wood pressed is a fine choice. If you only want an oil pressed without solvent and without added heat, a properly labelled cold pressed oil does the job. See the [kachi ghani, wood-pressed and cold-pressed table](/compare/kachi-ghani-vs-cold-pressed-mustard-oil/) for a wider comparison, and the buyer checklist before you pay. For a bottle to cook with, look at [our yellow mustard oil](/store/cold-pressed-yellow-mustard-oil-1l/)."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Is wood pressed the same as cold pressed?",
+      "a": "No. Wood pressed names the press, a wooden kolhu. Cold pressed means no heat was added. An oil can be both, one or neither. Read each claim on the label separately."
+    },
+    {
+      "q": "Does a wooden press keep the oil cooler?",
+      "a": "A slow kolhu usually makes less friction heat per kilo of seed, but long runs still warm the seed. No legal press temperature exists in the FSSAI text we used, so the claim should come with the maker's own details."
+    },
+    {
+      "q": "Are wood pressed mustard oil benefits proven?",
+      "a": "We found no source comparing wood pressed with other mustard oils on health. ICMR-NIN advises moderation for all extracted oils. Choose it for taste or tradition, not for a health promise."
+    }
+  ],
+  "sources": [
+    "mustard-oil-01",
+    "mustard-oil-05"
+  ],
+  "related": [
+    "what-cold-means-in-cold-pressed-oil",
+    "kachi-ghani-vs-cold-pressed-mustard-oil",
+    "best-cold-pressed-mustard-oil-buying-checklist",
+    "how-to-compare-mustard-oil-brands-without-brand-bias"
+  ],
+  "recipe": null
+}

@@ -1,0 +1,109 @@
+{
+  "slug": "gur-ka-suji-halwa",
+  "section": "recipes",
+  "topic": "sweeteners",
+  "title": "Gur Ka Suji Halwa",
+  "seoTitle": "Gur Ka Suji Halwa: Jaggery Sooji Halwa Recipe",
+  "description": "Jaggery suji halwa without lumps: roast 1 cup suji in ghee, then add hot syrup of 3/4 cup jaggery in 2 cups water. Full quantities and timing.",
+  "keyword": "jaggery suji halwa",
+  "keywords": [
+    "gur ka halwa",
+    "suji halwa with gur",
+    "gud ka sooji halwa",
+    "jaggery rava halwa"
+  ],
+  "intro": "For gur ka suji halwa, roast 1 cup suji in 1/3 cup ghee until fragrant, then pour in a hot syrup of 3/4 cup jaggery dissolved in 2 cups water. Always add hot liquid to hot suji while stirring, and the halwa will be smooth and not lumpy.",
+  "body": [
+    {
+      "type": "h2",
+      "text": "The water to jaggery ratio"
+    },
+    {
+      "type": "p",
+      "text": "Suji drinks about twice its volume of liquid and puffs up. For 1 cup of fine suji (about 160 g), 2 cups of liquid gives a soft halwa that holds its shape. The jaggery goes into that liquid. Use 3/4 cup grated jaggery to 2 cups water. Less water gives a dry, crumbly halwa, and more gives a pasty one."
+    },
+    {
+      "type": "p",
+      "text": "Melt the jaggery in the water over low heat, strain it to remove grit, and keep it just below a simmer. Cold syrup poured into hot suji makes lumps. Hot syrup does not."
+    },
+    {
+      "type": "h2",
+      "text": "Roasting the suji"
+    },
+    {
+      "type": "p",
+      "text": "Roast suji in ghee on low heat for 6 to 8 minutes, stirring constantly. It should turn a light golden colour and smell like roasted nuts. Under-roasted suji tastes raw and turns gluey, and over-roasted suji tastes bitter. Use the finer bombay suji for a smooth halwa, or coarse for a grainy one."
+    },
+    {
+      "type": "tip",
+      "text": "Stand back and pour the syrup in a slow stream while stirring with the other hand. The suji hisses and spits at first."
+    },
+    {
+      "type": "h2",
+      "text": "Finishing"
+    },
+    {
+      "type": "p",
+      "text": "Once the syrup is in, cook on low heat for 3 to 4 minutes, stirring, until the halwa thickens and leaves the sides. Cover and rest for 2 minutes so the grains finish swelling. Stir in cardamom and chopped nuts."
+    },
+    {
+      "type": "p",
+      "text": "Because the jaggery is melted in water and not milk, there is no splitting problem here. If you want a milk version, see [jaggery kheer](/recipes/jaggery-kheer-payasam/) for the cool-then-add method. This halwa pairs well with gur ke chawal for a festival thali. Check that the jaggery is clean using our [pure jaggery home checks](/guides/how-to-identify-pure-jaggery/), or try our [jaggery (gur)](/store/organic-jaggery-gur-1kg/)."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Why did my suji halwa turn lumpy?",
+      "a": "Usually the liquid was cold or was poured too fast. Add hot syrup in a slow stream while stirring all the time. If lumps form, mash them against the pan with the back of the spoon and cook a minute more."
+    },
+    {
+      "q": "Can I use milk instead of water?",
+      "a": "Use water for the jaggery syrup. Milk with jaggery tends to split. If you want a milky taste, make the halwa with water and stir in 2 tablespoons of warm milk at the end."
+    },
+    {
+      "q": "How long does it keep?",
+      "a": "It tastes best the day it is made. Cover any leftovers, chill them promptly and finish them within a couple of days. Throw it out if it smells sour. It firms up as it cools, so warm it with a spoon of water before serving."
+    }
+  ],
+  "sources": [],
+  "related": [
+    "gajar-halwa-with-jaggery",
+    "jaggery-kheer-payasam",
+    "gur-ke-chawal-meethe-chawal",
+    "besan-ladoo-with-jaggery",
+    "jaggery-with-milk-and-tea"
+  ],
+  "recipe": {
+    "prepMin": 10,
+    "cookMin": 15,
+    "servings": 4,
+    "cuisine": "North Indian",
+    "course": "Dessert",
+    "ingredients": [
+      {
+        "group": "For the halwa",
+        "items": [
+          "1 cup (about 160 g) fine suji",
+          "1/3 cup (about 70 g) ghee",
+          "1/2 teaspoon cardamom powder",
+          "2 tablespoons chopped almonds or cashews"
+        ]
+      },
+      {
+        "group": "For the jaggery syrup",
+        "items": [
+          "3/4 cup (about 100 g) grated jaggery",
+          "2 cups (480 ml) water"
+        ]
+      }
+    ],
+    "steps": [
+      "Heat the water and jaggery in a small pan on low heat until melted, then strain and keep hot.",
+      "Melt the ghee in a heavy kadhai and add the suji. Roast on low heat for 6 to 8 minutes, stirring constantly, until light golden and fragrant.",
+      "Add the nuts and roast 1 minute.",
+      "Pour in the hot syrup in a slow stream, stirring all the time. Stand back, as it spits.",
+      "Cook on low heat for 3 to 4 minutes, stirring, until the halwa leaves the sides of the pan.",
+      "Add the cardamom, cover and rest for 2 minutes. Serve hot."
+    ]
+  }
+}
