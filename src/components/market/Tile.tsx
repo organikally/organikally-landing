@@ -1,15 +1,16 @@
 'use client';
 
-import { useState } from 'react';
 import Link from 'next/link';
 import { Check, ShoppingCart, Star } from 'lucide-react';
-import { useCart } from '@/lib/store/cart-context';
+import { limitNote } from '@/lib/store/guest-cart';
+import LineStepper from '@/components/store/LineStepper';
+import { useProductCart } from '@/components/store/useProductCart';
 import type { StorefrontProduct } from '@/lib/store/types';
 import { cardPhoto, nameOf } from './data';
 import { rupees } from './money';
 import ClubPrice from '@/components/club/ClubPrice';
 
-/** One product: big kitchen photo, the Add button on its corner, then size, name and price. */
+/** One product: big kitchen photo, Add (or its number in the cart) on the corner, then the facts. */
 export default function Tile({
   product: p,
   onDark = false,
@@ -20,35 +21,11 @@ export default function Tile({
   /** Add without sliding the cart open, for shelves on the cart page itself. */
   quiet?: boolean;
 }) {
-  const { add, busy, isMember } = useCart();
-  const [added, setAdded] = useState(false);
-  const [refusal, setRefusal] = useState<string | null>(null);
+  const { inCart, locked, ready, adding, refusal, add, setQty } = useProductCart(p, { quiet });
+  const note = inCart ? (refusal ?? limitNote(inCart)) : refusal;
   const href = `/store/${p.slug}/`;
-  const canAdd = p.in_stock && (!p.members_only || isMember);
   const button =
     'absolute bottom-2 right-2 flex h-12 items-center gap-2 rounded-xl bg-white px-4 text-copy font-semibold text-forest shadow-md transition active:scale-95';
-
-  const onAdd = async () => {
-    setRefusal(null);
-    const refused = await add(
-      {
-        store_product_id: p.id,
-        slug: p.slug,
-        name: p.name,
-        image: p.primary_image,
-        unit_price_paise: p.price_paise,
-        compare_at_price_paise: p.compare_at_price_paise ?? null,
-        member_unit_price_paise: p.member_price_paise ?? null,
-        sellable_qty: p.sellable_qty,
-        max_qty_per_order: p.max_qty_per_order ?? null,
-      },
-      1,
-      { quiet },
-    );
-    if (refused) return setRefusal(refused);
-    setAdded(true);
-    window.setTimeout(() => setAdded(false), 1600);
-  };
 
   return (
     <article className="group relative">
@@ -65,20 +42,29 @@ export default function Tile({
             className="aspect-square w-full object-cover transition-transform duration-500 ease-brand group-hover:scale-[1.04]"
           />
         </Link>
-        {canAdd ? (
+        {inCart ? (
+          <>
+            <p className="pointer-events-none absolute left-2 top-2 flex items-center gap-1 rounded-full bg-forest px-3 py-1 text-note font-semibold text-paper">
+              <Check className="h-4 w-4" aria-hidden="true" /> In cart
+            </p>
+            <LineStepper
+              line={inCart}
+              onChange={setQty}
+              removable
+              className="absolute bottom-2 right-2 shadow-md"
+            />
+          </>
+        ) : p.in_stock && !locked ? (
           <button
             type="button"
-            onClick={onAdd}
-            disabled={busy}
+            onClick={() => void add()}
+            disabled={!ready || adding}
+            aria-busy={adding}
             aria-label={`Add ${p.name} to cart`}
-            className={`${button} hover:bg-yellow hover:text-ink`}
+            className={`${button} hover:bg-yellow hover:text-ink aria-busy:opacity-60`}
           >
-            {added ? (
-              <Check className="h-5 w-5" />
-            ) : (
-              <ShoppingCart className="h-5 w-5" strokeWidth={1.8} />
-            )}
-            {added ? 'Added' : 'Add'}
+            <ShoppingCart className="h-5 w-5" strokeWidth={1.8} />
+            Add
           </button>
         ) : (
           <Link href={href} prefetch={false} className={`${button} hover:bg-market-maida`}>
@@ -113,9 +99,12 @@ export default function Tile({
             <ClubPrice paise={p.member_price_paise} />
           </p>
         )}
-        {refusal && (
-          <p role="alert" className="mt-1 text-note font-medium text-red-800">
-            {refusal}
+        {note && (
+          <p
+            role={refusal ? 'alert' : undefined}
+            className={`mt-1 text-note font-medium ${refusal ? 'text-red-800' : 'text-ink-muted'}`}
+          >
+            {note}
           </p>
         )}
       </div>

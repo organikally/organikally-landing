@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import ClubSeal from '@/components/club/ClubSeal';
 import { useCart, useIsMember } from '@/lib/store/cart-context';
+import { mostAllowed } from '@/lib/store/guest-cart';
 import AddToCartButton from './AddToCartButton';
 import QuantityStepper from './QuantityStepper';
 import BackInStockForm from './BackInStockForm';
@@ -15,14 +16,12 @@ import { track } from '@/lib/analytics';
 // PDP purchase panel: quantity + add-to-cart (disabled OOS → back-in-stock capture).
 // On phones the price and Add to cart follow along once the button has scrolled away.
 export default function PdpBuyBox({ product }: { product: StorefrontProductDetail }) {
-  const { openCart, itemCount } = useCart();
+  const { openCart, itemCount, line } = useCart();
   const isMember = useIsMember();
   const [qty, setQty] = useState(1);
   const [away, setAway] = useState(false);
   const row = useRef<HTMLDivElement>(null);
-  const max = product.max_qty_per_order
-    ? Math.min(product.max_qty_per_order, product.sellable_qty)
-    : product.sellable_qty;
+  const inCart = line(product.id);
 
   const pays =
     isMember && product.member_price_paise
@@ -61,6 +60,7 @@ export default function PdpBuyBox({ product }: { product: StorefrontProductDetai
         <p className="mt-1 text-sm text-ink-muted">
           Leave your email and we&apos;ll let you know the moment it&apos;s back.
         </p>
+        <AddToCartButton product={product} soldOut={null} className="mt-3" />
         <div className="mt-3">
           <BackInStockForm productId={product.id} />
         </div>
@@ -71,8 +71,8 @@ export default function PdpBuyBox({ product }: { product: StorefrontProductDetai
   return (
     <div className="mt-6 flex flex-col gap-4">
       <div ref={row} className="flex flex-wrap items-center gap-4">
-        <QuantityStepper value={qty} onChange={setQty} max={max} min={1} />
-        <AddToCartButton product={product} qty={qty} label="Add to cart" className="grow sm:grow-0" />
+        {!inCart && <QuantityStepper value={qty} onChange={setQty} max={mostAllowed(product)} />}
+        <AddToCartButton product={product} qty={qty} className="grow sm:grow-0" />
       </div>
       <div className="flex items-center gap-4 text-sm">
         <button
@@ -115,11 +115,16 @@ export default function PdpBuyBox({ product }: { product: StorefrontProductDetai
         >
           <p className="tnum min-w-0 flex-1 text-sm leading-5 text-ink-muted">
             <span className="block text-xl font-semibold leading-6 text-ink">
-              {rupees(pays * qty)}
+              {rupees(pays * (inCart?.qty ?? qty))}
             </span>
-            {qty > 1 ? `${qty} packs` : product.pack_size}
+            {inCart ? `${inCart.qty} in your cart` : qty > 1 ? `${qty} packs` : product.pack_size}
           </p>
-          <AddToCartButton product={product} qty={qty} className="flex-1" />
+          <AddToCartButton
+            product={product}
+            qty={qty}
+            className="flex-1 justify-end"
+            compactInCart
+          />
         </div>
       )}
     </div>

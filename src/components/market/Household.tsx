@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { Check, ShoppingCart } from 'lucide-react';
 import { useCart } from '@/lib/store/cart-context';
+import { toAddInput } from '@/lib/store/guest-cart';
 import type { StorefrontProduct } from '@/lib/store/types';
 import { cardPhoto, nameOf } from './data';
 import {
@@ -20,9 +21,9 @@ import ClubPrice from '@/components/club/ClubPrice';
 
 /** Say how many eat at home: the table is laid for them, and the bag beside it fills to match. */
 export default function Household({ products }: { products: Record<string, StorefrontProduct> }) {
-  const { add } = useCart();
+  const { addMany, line, openCart, ready } = useCart();
   const [people, setPeople] = useState<People>(4);
-  const [state, setState] = useState<'idle' | 'adding' | 'added'>('idle');
+  const [adding, setAdding] = useState(false);
   const [refusal, setRefusal] = useState<string | null>(null);
   const homes = SIZES.flatMap((size) => {
     const bag = bagFor(size, products);
@@ -37,40 +38,23 @@ export default function Household({ products }: { products: Record<string, Store
     0,
   );
 
+  const allIn = home.bag.every(({ product: p, qty }) => (line(p.id)?.qty ?? 0) >= qty);
+
   const choose = (size: People) => {
     setPeople(size);
-    setState('idle');
     setRefusal(null);
   };
 
   const addAll = async () => {
-    setState('adding');
+    setAdding(true);
     setRefusal(null);
-    for (const [i, { product: p, qty }] of home.bag.entries()) {
-      const refused = await add(
-        {
-          store_product_id: p.id,
-          slug: p.slug,
-          name: p.name,
-          image: p.primary_image,
-          unit_price_paise: p.price_paise,
-          compare_at_price_paise: p.compare_at_price_paise ?? null,
-          member_unit_price_paise: p.member_price_paise ?? null,
-          sellable_qty: p.sellable_qty,
-          max_qty_per_order: p.max_qty_per_order ?? null,
-        },
-        qty,
-        // The cart slides open once, after the last pack.
-        { quiet: i < home.bag.length - 1 },
-      );
-      if (refused) {
-        setRefusal(`${nameOf(p)}: ${refused}`);
-        setState('idle');
-        return;
-      }
+    const missed = await addMany(
+      home.bag.map(({ product: p, qty }) => ({ input: toAddInput(p), qty })),
+    );
+    if (missed.length) {
+      setRefusal(missed.map((m) => `${nameOf(m.input)}: ${m.message}`).join(' '));
     }
-    setState('added');
-    window.setTimeout(() => setState((s) => (s === 'added' ? 'idle' : s)), 1600);
+    setAdding(false);
   };
 
   return (
@@ -159,16 +143,17 @@ export default function Household({ products }: { products: Record<string, Store
           </p>
           <button
             type="button"
-            onClick={addAll}
-            disabled={state === 'adding'}
-            className="inline-flex h-14 items-center gap-2 rounded-full bg-forest px-8 text-copy font-semibold text-paper transition hover:bg-forest-deep active:scale-[0.98] disabled:opacity-70"
+            onClick={allIn ? openCart : () => void addAll()}
+            disabled={!ready || adding}
+            aria-busy={adding}
+            className="inline-flex h-14 items-center gap-2 rounded-full bg-forest px-8 text-copy font-semibold text-paper transition hover:bg-forest-deep active:scale-[0.98] aria-busy:opacity-70"
           >
-            {state === 'added' ? (
+            {allIn ? (
               <Check className="h-5 w-5" aria-hidden="true" />
             ) : (
               <ShoppingCart className="h-5 w-5" strokeWidth={1.8} aria-hidden="true" />
             )}
-            {state === 'added' ? 'Added' : 'Add all'}
+            {allIn ? 'In your cart' : 'Add all'}
           </button>
         </div>
         {refusal && (

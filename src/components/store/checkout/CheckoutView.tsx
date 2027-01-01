@@ -6,6 +6,8 @@ import Link from 'next/link';
 import { ClubLabel } from '@/components/club/ClubPrice';
 import { Loader2, Lock, CheckCircle2, AlertCircle, ArrowLeft } from 'lucide-react';
 import { useCart } from '@/lib/store/cart-context';
+import { lineProblem } from '@/lib/store/guest-cart';
+import CartUnavailable from '@/components/store/CartUnavailable';
 import { useAuth } from '@/lib/store/auth-context';
 import { storeApi, ApiError, newIdempotencyKey } from '@/lib/store/client';
 import { usePayment } from '@/lib/store/use-payment';
@@ -103,6 +105,8 @@ export default function CheckoutView({ policy }: { policy: PolicyNumbers }) {
     clearLocal,
     ready: cartReady,
     busy: cartSaving,
+    isMember,
+    unavailable: cartUnavailable,
   } = useCart();
   const { customer, setCustomer, isAuthed } = useAuth();
   const router = useRouter();
@@ -265,7 +269,7 @@ export default function CheckoutView({ policy }: { policy: PolicyNumbers }) {
     ? shown.total_paise
     : subtotalPaise - couponDiscountPaise + (shippingFeePaise ?? 0);
   const serviceable = quote ? quote.serviceable : null;
-  const hasOOS = items.some((l) => !l.in_stock);
+  const lineBlocked = items.some((l) => lineProblem(l, isMember));
 
   const setField = (k: AddressTextField, v: string) => setForm((f) => ({ ...f, [k]: v }));
 
@@ -292,7 +296,7 @@ export default function CheckoutView({ policy }: { policy: PolicyNumbers }) {
   const canPay =
     items.length > 0 &&
     !cartSaving &&
-    !hasOOS &&
+    !lineBlocked &&
     !savedProblem &&
     serviceable === true &&
     priceOk &&
@@ -340,13 +344,19 @@ export default function CheckoutView({ policy }: { policy: PolicyNumbers }) {
     }
   };
 
+  /** The order exists and waits for money. The server took its items out of the cart. */
+  const holdForPayment = (pend: PendingOrder, what: OutcomeNotice | null) => {
+    setPending(pend);
+    setNotice(what);
+    void refresh();
+  };
+
   const afterPayment = (pend: PendingOrder, outcome: Awaited<ReturnType<typeof openPayment>>) => {
     if (!outcome) return;
     if (outcome.kind === 'paid') return finish(pend.code);
     if (outcome.kind === 'confirming') return finish(pend.code, 'paid');
     // Not paid yet: the order exists and is saved. Offer to pay it, not to start over.
-    setPending(pend);
-    setNotice(outcomeNotice(outcome));
+    holdForPayment(pend, outcomeNotice(outcome));
   };
 
   // The saved-order screen is short: start it at the top, not where Pay was pressed.
@@ -445,8 +455,7 @@ export default function CheckoutView({ policy }: { policy: PolicyNumbers }) {
         order.total_paise,
       );
       if (adjusted) {
-        setPending(pend);
-        setNotice({ tone: 'warn', text: adjusted });
+        holdForPayment(pend, { tone: 'warn', text: adjusted });
         return;
       }
       const outcome = await openPayment(pend.block, pend.code);
@@ -602,6 +611,14 @@ export default function CheckoutView({ policy }: { policy: PolicyNumbers }) {
   }
 
   if (!cartReady) return <LoadingBlock label="Loading your cart" />;
+
+  if (cartUnavailable && items.length === 0) {
+    return (
+      <div className="mx-auto max-w-2xl px-5 pb-24 pt-8 md:px-10">
+        <CartUnavailable />
+      </div>
+    );
+  }
 
   if (items.length === 0) {
     return (
@@ -944,11 +961,11 @@ export default function CheckoutView({ policy }: { policy: PolicyNumbers }) {
               cart.
             </Notice>
           )}
-          {hasOOS && (
+          {lineBlocked && (
             <Notice tone="warn" className="mt-4">
-              Something in your cart has sold out.{' '}
+              Something in your cart cannot be ordered as it is.{' '}
               <Link href="/store/cart/" className="font-semibold underline">
-                Remove it from your cart
+                Fix it in your cart
               </Link>{' '}
               to continue.
             </Notice>
@@ -997,7 +1014,7 @@ export default function CheckoutView({ policy }: { policy: PolicyNumbers }) {
           <button
             type="button"
             onClick={onPay}
-            disabled={waiting || hasOOS || (preview.kind !== 'unsupported' && !priceOk)}
+            disabled={waiting || lineBlocked || (preview.kind !== 'unsupported' && !priceOk)}
             aria-busy={waiting}
             className={`tnum mt-6 w-full ${PAY}`}
           >

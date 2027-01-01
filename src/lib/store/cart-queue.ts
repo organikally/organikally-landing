@@ -46,8 +46,10 @@ export function createCartQueue(deps: CartQueueDeps) {
   }
 
   /** Makes a cart call after every one asked for before it, and shows the cart it answers with. */
-  async function call(job: () => Promise<CartView>): Promise<void> {
-    showCart(await run(job));
+  async function call(job: () => Promise<CartView>): Promise<CartView> {
+    const cart = await run(job);
+    showCart(cart);
+    return cart;
   }
 
   /** Sends the number for one line until the server has the latest one. */

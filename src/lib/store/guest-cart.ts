@@ -3,13 +3,65 @@
 // A tab that worked from its own memory would wipe out what another tab had just added.
 import { GUEST_CART_KEY } from './client.ts';
 import { LIMITS } from './limits.ts';
-import type { GuestCartLine } from './types';
+import type { GuestCartLine, StorefrontProduct } from './types';
 
 export type AddInput = Omit<GuestCartLine, 'qty'>;
 
 /** The most of one product a cart line can hold: stock, the per-order limit, the server's cap. */
 export function mostAllowed(line: { sellable_qty: number; max_qty_per_order?: number | null }): number {
   return Math.max(0, Math.min(line.sellable_qty, line.max_qty_per_order ?? Infinity, LIMITS.qty));
+}
+
+/** What the cart keeps of a product, from any card or product page. */
+export function toAddInput(p: StorefrontProduct): AddInput {
+  return {
+    store_product_id: p.id,
+    slug: p.slug,
+    name: p.name,
+    image: p.primary_image,
+    unit_price_paise: p.price_paise,
+    compare_at_price_paise: p.compare_at_price_paise ?? null,
+    member_unit_price_paise: p.member_price_paise ?? null,
+    sellable_qty: p.sellable_qty,
+    max_qty_per_order: p.max_qty_per_order ?? null,
+  };
+}
+
+type Limited = { qty: number; sellable_qty: number; max_qty_per_order?: number | null };
+
+/** Why a line cannot take one more, or null while it can. */
+export function limitNote(line: Limited): string | null {
+  if (line.qty < mostAllowed(line)) return null;
+  const limit = line.max_qty_per_order;
+  return limit != null && limit <= line.sellable_qty
+    ? `Limit of ${limit} per order.`
+    : 'That is all we have right now.';
+}
+
+/** What stops this line from being bought, or null when nothing does. */
+export function lineProblem(
+  line: Limited & { in_stock: boolean; members_only?: boolean },
+  isMember: boolean,
+): string | null {
+  if (!line.in_stock) return 'Sold out. Remove it to continue.';
+  if (line.members_only && !isMember) return 'Only for Club members.';
+  const most = mostAllowed(line);
+  return line.qty > most ? `Only ${most} can be ordered now. Lower the number to continue.` : null;
+}
+
+/**
+ * Saved lines brought up to today's price and stock. `fresh` holds the shop's answer for each
+ * id: the product, null when it is no longer sold, nothing when the shop could not be asked.
+ */
+export function withFresh(
+  lines: GuestCartLine[],
+  fresh: ReadonlyMap<string, AddInput | null>,
+): GuestCartLine[] {
+  return lines.flatMap((l) => {
+    const now = fresh.get(l.store_product_id);
+    if (now === null) return [];
+    return [now ? { ...now, qty: l.qty } : l];
+  });
 }
 
 const clamp = (qty: number, line: AddInput) => Math.max(0, Math.min(qty, mostAllowed(line)));

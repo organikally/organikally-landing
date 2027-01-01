@@ -76,11 +76,12 @@ export default function ProductCard({ product }: { product: StorefrontProduct })
             memberPaise={product.member_price_paise}
           />
           <div className="mt-3">
-            {product.in_stock ? (
-              <AddToCartButton product={product} variant="compact" className="w-full" />
-            ) : (
-              <BackInStockForm productId={product.id} compact />
-            )}
+            <AddToCartButton
+              product={product}
+              variant="compact"
+              className="w-full"
+              soldOut={<BackInStockForm productId={product.id} compact />}
+            />
           </div>
         </div>
       </div>
