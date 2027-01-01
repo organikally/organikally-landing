@@ -9,6 +9,7 @@ import {
   EMPTY_COMPLAINT,
   complaintPayload,
   complaintProblem,
+  withContact,
   subjectRoom,
   type ComplaintDraft,
 } from '@/lib/store/complaint';
@@ -37,17 +38,6 @@ export default function GrievanceForm({ officerEmail }: { officerEmail: string }
   const topRef = useRef<HTMLDivElement>(null);
   const moved = useRef(false);
 
-  // A signed-in customer is not asked for what the shop already knows.
-  useEffect(() => {
-    if (!customer) return;
-    setDraft((d) => ({
-      ...d,
-      name: d.name || customer.name,
-      email: d.email || customer.email,
-      phone: d.phone || (customer.phone ?? ''),
-    }));
-  }, [customer, sent]);
-
   // Move to the new question, but never on first load.
   useEffect(() => {
     if (!moved.current) return;
@@ -64,6 +54,7 @@ export default function GrievanceForm({ officerEmail }: { officerEmail: string }
   const goTo = (n: number) => {
     moved.current = true;
     setError(null);
+    if (n === COMPLAINT_STEPS.length - 1) setDraft((d) => withContact(d, customer));
     setStep(n);
   };
 
