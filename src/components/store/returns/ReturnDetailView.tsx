@@ -181,7 +181,7 @@ export default function ReturnDetailView({ code, justSent }: { code: string; jus
               {KIND_LABELS[ret.kind] ?? ret.kind} · {ret.code} · order{' '}
               <Link
                 href={`/store/orders/${encodeURIComponent(ret.order_code)}/`}
-                className="font-semibold text-yellow-ink underline underline-offset-2"
+                className="whitespace-nowrap font-semibold text-yellow-ink underline underline-offset-2"
               >
                 {ret.order_code}
               </Link>
@@ -230,7 +230,7 @@ export default function ReturnDetailView({ code, justSent }: { code: string; jus
                     <span className="min-w-0">
                       <span className={`block text-copy font-semibold ${s.done || s.now ? 'text-ink' : 'text-ink-muted'}`}>
                         {s.label}
-                        {s.now && <span className="ml-2 rounded-full bg-yellow px-2.5 py-0.5 text-[0.8125rem]">Now</span>}
+                        {s.now && <span className="ml-2 rounded-full bg-yellow px-2.5 py-0.5 text-[0.8125rem]">{s.label === 'Checking' ? 'Now' : 'Next'}</span>}
                       </span>
                       <span className="block text-note text-ink-muted">{s.at ? formatDateTime(s.at) : s.note}</span>
                     </span>

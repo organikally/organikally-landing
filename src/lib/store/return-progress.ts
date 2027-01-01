@@ -32,7 +32,7 @@ export function returnHero(
   const coming = ret.kind === 'replacement' ? 'reason-fresh' : 'step-money';
   if (ret.status === 'rejected')
     return {
-      art: 'step-check',
+      art: 'check-plain',
       title: 'We could not approve this',
       text: ret.rejection_reason ? `Reason: ${ret.rejection_reason}` : 'Write to us if you want us to look again.',
     };
@@ -52,7 +52,7 @@ export function returnHero(
     };
   switch (ret.status) {
     case 'requested':
-      return { art: 'step-check', title: 'We are checking your photos', text: 'Our answer will show on this page.' };
+      return { art: 'check-plain', title: 'We are checking your photos', text: 'Our answer will show on this page.' };
     case 'approved':
       return { art: coming, title: 'Yes, it is approved', text: 'We will arrange the next step and keep you posted.' };
     case 'received':
