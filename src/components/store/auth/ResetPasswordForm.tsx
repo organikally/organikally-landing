@@ -33,7 +33,9 @@ export default function ResetPasswordForm() {
       await storeApi.resetPassword(token, pw);
       setDone(true);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'This reset link is invalid or expired.');
+      // The server's own words for a used or old link mention a "token", which means nothing here.
+      const old = 'This link has expired or was already used. Ask for a new one below.';
+      setError(err instanceof ApiError && !/token/i.test(err.message) ? err.message : old);
     } finally {
       setBusy(false);
     }
