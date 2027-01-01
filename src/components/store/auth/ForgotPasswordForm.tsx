@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { Loader2 } from 'lucide-react';
 import { storeApi } from '@/lib/store/client';
 import { BTN_PRIMARY, FIELD, LABEL, LINK } from '@/components/store/ui/styles';
-import AuthShell, { AuthResult } from './AuthShell';
+import AuthShell, { AuthResult, RESET_STEPS } from './AuthShell';
 
 export default function ForgotPasswordForm() {
   const [email, setEmail] = useState('');
@@ -30,6 +30,7 @@ export default function ForgotPasswordForm() {
     return (
       <AuthResult
         title="Check your email"
+        art="help-postbox"
         next={{ href: '/store/login/', label: 'Back to sign in' }}
       >
         <p>If an account exists for that email, we&apos;ve sent a link to reset your password.</p>
@@ -40,6 +41,9 @@ export default function ForgotPasswordForm() {
   return (
     <AuthShell
       title="Reset your password"
+      art="auth-reset"
+      points={RESET_STEPS}
+      current={0}
       intro="Enter your email and we'll send you a link to set a new password."
     >
       <form onSubmit={submit} className="flex flex-col gap-6">

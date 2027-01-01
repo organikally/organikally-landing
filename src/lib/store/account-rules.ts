@@ -1,15 +1,20 @@
 // Small checks for the account forms, matching the server's rules, so a mistake is caught
 // before the button is pressed. Pure on purpose: no imports.
 
-/** Same rule as the server (§8): at least 8 characters and at least 3 of lower, upper, digit, symbol. */
-export function passwordOk(pw: string): boolean {
-  if (pw.length < 8) return false;
+/** The two halves of the rule, for showing which one is still missing. */
+export function passwordParts(pw: string): { long: boolean; mixed: boolean } {
   let classes = 0;
   if (/[a-z]/.test(pw)) classes++;
   if (/[A-Z]/.test(pw)) classes++;
   if (/[0-9]/.test(pw)) classes++;
   if (/[^a-zA-Z0-9]/.test(pw)) classes++;
-  return classes >= 3;
+  return { long: pw.length >= 8, mixed: classes >= 3 };
+}
+
+/** Same rule as the server (§8): at least 8 characters and at least 3 of lower, upper, digit, symbol. */
+export function passwordOk(pw: string): boolean {
+  const { long, mixed } = passwordParts(pw);
+  return long && mixed;
 }
 
 export const PASSWORD_HELP =

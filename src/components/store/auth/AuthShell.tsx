@@ -11,7 +11,9 @@ import { PAGE, LINK } from '@/components/store/ui/styles';
 
 const ART = '/media/help';
 
-const REASONS = [
+export type Point = { art: string; text: string };
+
+const REASONS: Point[] = [
   { art: 'help-delivery', text: 'Follow every parcel to your door' },
   { art: 'help-order', text: 'Keep your address for next time' },
   { art: 'help-payment', text: 'Use coupons and Club prices' },
@@ -52,6 +54,8 @@ export default function AuthShell({
   children,
   after,
   art = 'auth-welcome',
+  points = REASONS,
+  current,
 }: {
   title: string;
   intro?: ReactNode;
@@ -59,6 +63,10 @@ export default function AuthShell({
   after?: ReactNode;
   /** The painting beside the form. */
   art?: string;
+  /** Three picture cards under the form. */
+  points?: Point[];
+  /** Which card is the step the shopper is on, when the cards are steps. */
+  current?: number;
 }) {
   return (
     <div className={PAGE}>
@@ -86,10 +94,13 @@ export default function AuthShell({
         </div>
 
         <ul className="mt-4 grid grid-cols-3 gap-2 md:gap-4">
-          {REASONS.map((r) => (
+          {points.map((r, i) => (
             <li
               key={r.art}
-              className="flex flex-col items-center gap-2 rounded-card bg-white p-3 text-center md:flex-row md:gap-4 md:p-4 md:text-left"
+              aria-current={current === i ? 'step' : undefined}
+              className={`flex flex-col items-center gap-2 rounded-card border-2 bg-white p-3 text-center md:flex-row md:gap-4 md:p-4 md:text-left ${
+                current === i ? 'border-forest' : 'border-transparent'
+              }`}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={`${ART}/${r.art}.webp`} alt="" width={80} height={80} className="h-14 w-14 shrink-0 md:h-20 md:w-20" />
@@ -108,10 +119,13 @@ export function AuthResult({
   title,
   good = true,
   next,
+  art,
   children,
 }: {
   title: string;
   good?: boolean;
+  /** A painting in place of the tick. */
+  art?: string;
   next: { href: string; label: string };
   children: ReactNode;
 }) {
@@ -119,11 +133,16 @@ export function AuthResult({
   return (
     <div className="mx-auto max-w-2xl px-5 pb-24 pt-8 md:pt-16">
       <div className="rounded-card bg-white p-6 md:p-12">
-        <span
-          className={`flex h-12 w-12 items-center justify-center rounded-full ${good ? 'bg-market-pista text-forest' : 'bg-red-50 text-red-700'}`}
-        >
-          <Icon className="h-6 w-6" aria-hidden="true" />
-        </span>
+        {art ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={`${ART}/${art}.webp`} alt="" width={176} height={176} className="h-36 w-36 md:h-44 md:w-44" />
+        ) : (
+          <span
+            className={`flex h-12 w-12 items-center justify-center rounded-full ${good ? 'bg-market-pista text-forest' : 'bg-red-50 text-red-700'}`}
+          >
+            <Icon className="h-6 w-6" aria-hidden="true" />
+          </span>
+        )}
         <h1 className="mt-6 text-head">{title}</h1>
         <div className="mt-4 space-y-3 text-lead text-ink">{children}</div>
         <Link href={next.href} className={`mt-8 inline-block text-copy ${LINK}`}>
@@ -133,3 +152,10 @@ export function AuthResult({
     </div>
   );
 }
+
+/** The three steps of getting a new password. */
+export const RESET_STEPS: Point[] = [
+  { art: 'help-postbox', text: 'Enter your email' },
+  { art: 'help-payment', text: 'Open the link we send' },
+  { art: 'help-account', text: 'Set a new password' },
+];

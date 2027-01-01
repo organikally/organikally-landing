@@ -8,12 +8,16 @@ import { useAuth } from '@/lib/store/auth-context';
 import { ApiError } from '@/lib/store/client';
 import { safeNext } from '@/lib/store/safe-next';
 import { LIMITS } from '@/lib/store/limits';
-import { emailSuggestion, passwordOk, PASSWORD_HELP } from '@/lib/store/account-rules';
+import { emailSuggestion, looksLikeEmail, passwordOk, phoneProblem } from '@/lib/store/account-rules';
+import StepBar from '@/components/store/ui/StepBar';
+import PasswordChecks from './PasswordChecks';
 import ConsentLine from '@/components/store/ConsentLine';
-import { BTN_PRIMARY, FIELD, LABEL, LINK } from '@/components/store/ui/styles';
+import { BTN_PRIMARY, BTN_SECONDARY, FIELD, LABEL, LINK } from '@/components/store/ui/styles';
 import { Notice } from '@/components/store/ui/Notice';
 import PasswordInput from '@/components/store/ui/PasswordInput';
 import AuthShell, { AuthResult } from './AuthShell';
+
+const STEPS = ['About you', 'Password'] as const;
 
 export default function SignupForm() {
   const { signup, isAuthed, ready } = useAuth();
@@ -32,6 +36,7 @@ export default function SignupForm() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
+  const [step, setStep] = useState(0);
 
   useEffect(() => {
     if (ready && isAuthed) router.replace(next);
@@ -44,6 +49,14 @@ export default function SignupForm() {
     setError(null);
     setInfo(null);
     setAccountExists(false);
+    if (step === 0) {
+      if (!name.trim()) return setError('Write your name.');
+      if (!looksLikeEmail(email)) return setError('Write your email address.');
+      const phoneWrong = phoneProblem(phone);
+      if (phoneWrong) return setError(phoneWrong);
+      setStep(1);
+      return;
+    }
     if (!agreed) {
       setNeedTick(true);
       return;
@@ -86,6 +99,7 @@ export default function SignupForm() {
     return (
       <AuthResult
         title="Check your email"
+        art="help-postbox"
         next={{ href: `/store/login/?next=${encodeURIComponent(next)}`, label: 'Go to sign in' }}
       >
         <p>{info}</p>
@@ -96,9 +110,22 @@ export default function SignupForm() {
   return (
     <AuthShell
       title="Create your account"
-      intro="You carry straight on to where you were. You can verify your email later."
+      art="auth-join"
+      intro="You carry straight on to where you were."
     >
-      <form onSubmit={submit} className="flex flex-col gap-6">
+      <div className="mb-5">
+        <StepBar
+          steps={STEPS}
+          step={step}
+          onBack={(n) => {
+            setError(null);
+            setStep(n);
+          }}
+        />
+      </div>
+      {/* Both steps stay in the page, so a password manager sees the email beside the password. */}
+      <form onSubmit={submit} className="flex flex-col gap-6" noValidate>
+        <div hidden={step !== 0} className="space-y-6">
         <div>
           <label htmlFor="name" className={LABEL}>
             Full name
@@ -151,6 +178,8 @@ export default function SignupForm() {
             className={FIELD}
           />
         </div>
+        </div>
+        <div hidden={step !== 1} className="space-y-6">
         <div>
           <label htmlFor="password" className={LABEL}>
             Password
@@ -163,7 +192,7 @@ export default function SignupForm() {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
           />
-          <p className="mt-2 text-note text-ink-muted">{PASSWORD_HELP}</p>
+          <PasswordChecks password={password} />
         </div>
 
         <ConsentLine
@@ -186,6 +215,8 @@ export default function SignupForm() {
           <span>Email me offers and news. You can stop any time.</span>
         </label>
 
+        </div>
+
         {error && (
           <Notice tone="error">
             <p>{error}</p>
@@ -207,10 +238,25 @@ export default function SignupForm() {
           </Notice>
         )}
 
-        <button type="submit" disabled={busy} className={`mt-2 w-full ${BTN_PRIMARY}`}>
-          {busy && <Loader2 className="h-4 w-4 animate-spin" />}
-          Create account
-        </button>
+        <div className="flex items-center gap-3">
+          {step === 1 && (
+            <button
+              type="button"
+              onClick={() => {
+                setError(null);
+                setStep(0);
+              }}
+              disabled={busy}
+              className={`${BTN_SECONDARY} min-h-12`}
+            >
+              Back
+            </button>
+          )}
+          <button type="submit" disabled={busy} className={`flex-1 ${BTN_PRIMARY}`}>
+            {busy && <Loader2 className="h-4 w-4 animate-spin" />}
+            {step === 0 ? 'Continue' : 'Create account'}
+          </button>
+        </div>
       </form>
       <p className="mt-6 border-t border-line pt-6 text-center text-copy text-ink">
         Already have an account?{' '}

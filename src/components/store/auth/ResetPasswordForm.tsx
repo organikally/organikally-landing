@@ -5,11 +5,13 @@ import { useSearchParams } from 'next/navigation';
 import { Loader2 } from 'lucide-react';
 import { storeApi, ApiError } from '@/lib/store/client';
 import { LIMITS } from '@/lib/store/limits';
-import { passwordOk, PASSWORD_HELP } from '@/lib/store/account-rules';
-import { BTN_PRIMARY, LABEL } from '@/components/store/ui/styles';
+import { passwordOk } from '@/lib/store/account-rules';
+import Link from 'next/link';
+import PasswordChecks from './PasswordChecks';
+import { BTN_PRIMARY, LABEL, LINK } from '@/components/store/ui/styles';
 import { Notice } from '@/components/store/ui/Notice';
 import PasswordInput from '@/components/store/ui/PasswordInput';
-import AuthShell, { AuthResult } from './AuthShell';
+import AuthShell, { AuthResult, RESET_STEPS } from './AuthShell';
 
 export default function ResetPasswordForm() {
   const params = useSearchParams();
@@ -39,14 +41,14 @@ export default function ResetPasswordForm() {
 
   if (done) {
     return (
-      <AuthResult title="Password updated" next={{ href: '/store/login/', label: 'Go to sign in' }}>
+      <AuthResult title="Password updated" art="help-done" next={{ href: '/store/login/', label: 'Go to sign in' }}>
         <p>You can now sign in with your new password.</p>
       </AuthResult>
     );
   }
 
   return (
-    <AuthShell title="Set a new password">
+    <AuthShell title="Set a new password" art="auth-reset" points={RESET_STEPS} current={2}>
       {!token && (
         <Notice tone="error" className="mb-6">
           This link is missing its reset code. Please open the link from your email again.
@@ -65,7 +67,7 @@ export default function ResetPasswordForm() {
             value={pw}
             onChange={(e) => setPw(e.target.value)}
           />
-          <p className="mt-2 text-note text-ink-muted">{PASSWORD_HELP}</p>
+          <PasswordChecks password={pw} />
         </div>
         {error && <Notice tone="error">{error}</Notice>}
         <button type="submit" disabled={busy || !token} className={`w-full ${BTN_PRIMARY}`}>
@@ -73,6 +75,13 @@ export default function ResetPasswordForm() {
           Update password
         </button>
       </form>
+      {(!token || error) && (
+        <p className="mt-6 border-t border-line pt-6 text-center text-copy">
+          <Link href="/store/forgot-password/" className={LINK}>
+            Send me a new link
+          </Link>
+        </p>
+      )}
     </AuthShell>
   );
 }
