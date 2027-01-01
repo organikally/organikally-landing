@@ -2,101 +2,102 @@
 
 import type { ReactNode } from 'react';
 import Link from 'next/link';
-import { AlertCircle, Check, MapPin, Package, Tag } from 'lucide-react';
+import { AlertCircle, Check } from 'lucide-react';
 import { useCart } from '@/lib/store/cart-context';
 import { ours } from '@/components/market/data';
 import { rupees } from '@/components/market/money';
 import StoreImage from '@/components/store/StoreImage';
-import { CARD, PAGE, SIDE, SPLIT, LINK } from '@/components/store/ui/styles';
+import { PAGE, LINK } from '@/components/store/ui/styles';
+
+const ART = '/media/help';
 
 const REASONS = [
-  { Icon: Package, text: 'Follow every order, from packing to your door' },
-  { Icon: MapPin, text: 'Keep your addresses, so the next order is quick' },
-  { Icon: Tag, text: 'Use coupons and Club prices' },
+  { art: 'help-delivery', text: 'Follow every parcel to your door' },
+  { art: 'help-order', text: 'Keep your address for next time' },
+  { art: 'help-payment', text: 'Use coupons and Club prices' },
 ];
 
-/** What is waiting on the other side: the cart if there is one, else what an account is for. */
-function Beside() {
+/** What is waiting on the other side, when there is something in the cart. */
+function CartWaiting() {
   const { items, itemCount, subtotalPaise, ready } = useCart();
-  if (!ready) return null;
-  if (items.length > 0) {
-    return (
-      <aside className={SIDE}>
-        <h2 className="text-title">Your cart is waiting</h2>
-        <ul className="mt-6 space-y-4">
-          {items.slice(0, 4).map((l) => (
-            <li key={l.store_product_id} className="flex items-center gap-4">
-              <StoreImage
-                src={ours(l.image)}
-                alt=""
-                width={128}
-                height={128}
-                className="h-16 w-16 shrink-0 rounded-xl"
-              />
-              <span className="min-w-0 flex-1 text-note text-ink">
-                <span className="font-semibold">{l.name}</span>
-                <span className="block text-ink-muted">Quantity {l.qty}</span>
-              </span>
-              <span className="tnum shrink-0 text-copy text-ink">{rupees(l.line_total_paise)}</span>
-            </li>
-          ))}
-        </ul>
-        {items.length > 4 && (
-          <p className="mt-4 text-note text-ink-muted">and {items.length - 4} more</p>
-        )}
-        <p className="tnum mt-6 flex justify-between border-t border-ink/15 pt-4 text-copy font-semibold text-ink">
-          <span>
-            Subtotal ({itemCount} {itemCount === 1 ? 'item' : 'items'})
-          </span>
-          <span>{rupees(subtotalPaise)}</span>
-        </p>
-      </aside>
-    );
-  }
+  if (!ready || items.length === 0) return null;
   return (
-    <aside className={`${SIDE} hidden lg:block`}>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/media/home2/basket.webp" alt="" width={300} height={147} className="h-auto w-56" />
-      <ul className="mt-8 space-y-4">
-        {REASONS.map(({ Icon, text }) => (
-          <li key={text} className="flex gap-4 text-copy text-ink">
-            <Icon
-              className="mt-0.5 h-5 w-5 shrink-0 text-forest"
-              strokeWidth={1.8}
-              aria-hidden="true"
-            />
-            {text}
-          </li>
+    <div className="mb-6 flex items-center gap-3 rounded-2xl bg-surface p-3">
+      <span className="flex shrink-0 -space-x-4">
+        {items.slice(0, 3).map((l) => (
+          <StoreImage
+            key={l.store_product_id}
+            src={ours(l.image)}
+            alt=""
+            width={96}
+            height={96}
+            className="h-12 w-12 rounded-xl border-2 border-white"
+          />
         ))}
-      </ul>
-    </aside>
+      </span>
+      <p className="min-w-0 flex-1 text-note text-ink">
+        <span className="block font-semibold">Your cart is waiting</span>
+        <span className="tnum text-ink-muted">
+          {itemCount} {itemCount === 1 ? 'item' : 'items'} · {rupees(subtotalPaise)}
+        </span>
+      </p>
+    </div>
   );
 }
 
-/** Sign in, create an account and reset a password: a form on the left, the reason on the right. */
+/** Sign in, create an account and reset a password: a painting beside one short form. */
 export default function AuthShell({
   title,
   intro,
   children,
   after,
+  art = 'auth-welcome',
 }: {
   title: string;
   intro?: ReactNode;
   children: ReactNode;
   after?: ReactNode;
+  /** The painting beside the form. */
+  art?: string;
 }) {
   return (
     <div className={PAGE}>
-      <h1 className="text-head">{title}</h1>
-      {intro && <p className="mt-4 max-w-xl text-lead text-ink">{intro}</p>}
-      <div className={`mt-8 ${SPLIT}`}>
-        <div>
-          <div className={CARD}>{children}</div>
-          {after && (
-            <div className="mt-6 space-y-3 px-2 text-note text-ink-muted md:px-8">{after}</div>
-          )}
+      <div className="mx-auto max-w-5xl">
+        <div className="grid overflow-hidden rounded-card bg-white lg:grid-cols-2">
+          <div className="relative h-48 bg-surface sm:h-64 lg:h-auto">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={`${ART}/${art}.webp`}
+              alt=""
+              width={1200}
+              height={1200}
+              fetchPriority="high"
+              className="absolute inset-0 h-full w-full object-cover"
+            />
+          </div>
+          <div className="p-6 md:p-10 lg:p-12">
+            <h1 className="text-head">{title}</h1>
+            {intro && <p className="mt-3 text-lead text-ink">{intro}</p>}
+            <div className="mt-6">
+              <CartWaiting />
+              {children}
+            </div>
+          </div>
         </div>
-        <Beside />
+
+        <ul className="mt-4 grid grid-cols-3 gap-2 md:gap-4">
+          {REASONS.map((r) => (
+            <li
+              key={r.art}
+              className="flex flex-col items-center gap-2 rounded-card bg-white p-3 text-center md:flex-row md:gap-4 md:p-4 md:text-left"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={`${ART}/${r.art}.webp`} alt="" width={80} height={80} className="h-14 w-14 shrink-0 md:h-20 md:w-20" />
+              <span className="text-[0.8125rem] font-semibold leading-snug text-ink md:text-copy">{r.text}</span>
+            </li>
+          ))}
+        </ul>
+        {after && <div className="mt-6 space-y-3 text-center text-note text-ink-muted">{after}</div>}
       </div>
     </div>
   );
