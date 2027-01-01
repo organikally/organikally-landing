@@ -19,12 +19,20 @@ import { nameOf } from '@/components/market/data';
 import { BTN_PRIMARY, CARD, FIELD, LABEL, PAGE } from '@/components/store/ui/styles';
 import type { StoreOrderView, TicketCategory } from '@/lib/store/types';
 
-export default function NewTicketView({ presetOrder }: { presetOrder?: string }) {
+export default function NewTicketView({
+  presetOrder,
+  presetCategory,
+}: {
+  presetOrder?: string;
+  presetCategory?: TicketCategory;
+}) {
   const router = useRouter();
   const { customer } = useAuth();
   const [subject, setSubject] = useState('');
   const [body, setBody] = useState('');
-  const [category, setCategory] = useState<TicketCategory>(presetOrder ? 'order' : 'other');
+  const [category, setCategory] = useState<TicketCategory>(
+    presetCategory ?? (presetOrder ? 'order' : 'other'),
+  );
   const [orderCode, setOrderCode] = useState(presetOrder ?? '');
   const [orders, setOrders] = useState<StoreOrderView[] | null>(null);
   const [ordersFailed, setOrdersFailed] = useState(false);
@@ -80,12 +88,12 @@ export default function NewTicketView({ presetOrder }: { presetOrder?: string })
       <BackLink href="/store/support/">Help and support</BackLink>
       <h1 className="mt-4 text-head">New request</h1>
       <p className="mt-4 max-w-2xl text-lead text-ink">
-        We reply within 2 business days, Monday to Saturday,{' '}
+        We will be on it within 24 hours.{' '}
         {emailRepliesReach(customer) ? (
-          'by email and here.'
+          'Our reply comes by email and shows here.'
         ) : (
           <>
-            here on this page. Your email is not verified, so we cannot email you the reply.{' '}
+            Our reply shows here on this page. Your email is not verified, so we cannot email it to you.{' '}
             <Link href="/store/account/" className="font-semibold text-yellow-ink hover:text-ink">
               Verify your email
             </Link>{' '}

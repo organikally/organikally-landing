@@ -20,8 +20,7 @@ export const metadata: Metadata = {
 
 const STEPS = [
   { art: 'help-postbox', when: 'At once', what: 'You get a complaint number by email.' },
-  { art: 'check-plain', when: 'Within 48 hours', what: 'We reply to you.' },
-  { art: 'help-done', when: 'Within one month', what: 'We aim to have it resolved.' },
+  { art: 'check-plain', when: 'Within 24 hours', what: 'We will be on it.' },
 ];
 
 const QUICK = [
@@ -56,7 +55,7 @@ export default async function GrievancePage() {
         <img src="/media/help/help-team.webp" alt="" width={208} height={208} className="h-24 w-24 shrink-0 md:h-52 md:w-52" />
       </header>
 
-      <ol className="mt-3 grid grid-cols-3 gap-2 md:mt-4 md:gap-4" aria-label="What happens next">
+      <ol className="mt-3 grid grid-cols-2 gap-2 md:mt-4 md:gap-4" aria-label="What happens next">
         {STEPS.map((s) => (
           <li key={s.when} className="flex flex-col items-center gap-2 rounded-card bg-white p-3 text-center md:flex-row md:gap-4 md:p-5 md:text-left">
             {/* eslint-disable-next-line @next/next/no-img-element */}

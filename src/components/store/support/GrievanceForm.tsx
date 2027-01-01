@@ -6,13 +6,13 @@ import { ApiError, errorMessage, storeApi } from '@/lib/store/client';
 import { useAuth } from '@/lib/store/auth-context';
 import {
   COMPLAINT_STEPS,
-  COMPLAINT_TOPICS,
   EMPTY_COMPLAINT,
   complaintPayload,
   complaintProblem,
   subjectRoom,
   type ComplaintDraft,
 } from '@/lib/store/complaint';
+import { HELP_TOPICS } from '@/lib/store/help-topics';
 import { Notice } from '@/components/store/ui/Notice';
 import StepBar from '@/components/store/ui/StepBar';
 import { BTN_PRIMARY, BTN_SECONDARY, CARD, FIELD, LABEL } from '@/components/store/ui/styles';
@@ -102,7 +102,7 @@ export default function GrievanceForm({ officerEmail }: { officerEmail: string }
         </h2>
         {sent.code && <p className="tnum mt-3 text-head text-forest">{sent.code}</p>}
         <p className="mx-auto mt-3 max-w-md text-copy text-ink">
-          We are emailing this number to {sent.email}. We reply within 48 hours.
+          We are emailing this number to {sent.email}. We will be on it within 24 hours.
         </p>
         <button type="button" onClick={() => setSent(null)} className={`mt-6 ${BTN_SECONDARY} min-h-12`}>
           Send another
@@ -111,7 +111,7 @@ export default function GrievanceForm({ officerEmail }: { officerEmail: string }
     );
   }
 
-  const topic = COMPLAINT_TOPICS.find((t) => t.key === draft.topic);
+  const topic = HELP_TOPICS.find((t) => t.key === draft.topic);
   const last = step === COMPLAINT_STEPS.length - 1;
   const question = QUESTIONS[step]!;
 
@@ -142,7 +142,7 @@ export default function GrievanceForm({ officerEmail }: { officerEmail: string }
 
         {step === 0 && (
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-            {COMPLAINT_TOPICS.map((t) => {
+            {HELP_TOPICS.map((t) => {
               const on = draft.topic === t.key;
               return (
                 <button

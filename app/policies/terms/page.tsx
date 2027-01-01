@@ -118,11 +118,11 @@ export default async function TermsPage() {
           body: (
             <p>
               {grievance ? (
-                <>Grievance officer: {grievance}. Complaints are acknowledged within 48 hours.</>
+                <>Grievance officer: {grievance}. We are on every complaint within 24 hours.</>
               ) : (
                 <>
                   We are appointing a grievance officer. Until then, write to {email} and we will
-                  acknowledge your complaint within 48 hours.
+                  be on your complaint within 24 hours.
                 </>
               )}{' '}
               <Link href="/grievance/" className="font-semibold text-forest underline underline-offset-4 hover:text-forest-deep">
