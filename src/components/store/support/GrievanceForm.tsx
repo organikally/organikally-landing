@@ -13,6 +13,7 @@ import {
   type ComplaintDraft,
 } from '@/lib/store/complaint';
 import { HELP_TOPICS } from '@/lib/store/help-topics';
+import TopicTiles from './TopicTiles';
 import { Notice } from '@/components/store/ui/Notice';
 import StepBar from '@/components/store/ui/StepBar';
 import { BTN_PRIMARY, BTN_SECONDARY, CARD, FIELD, LABEL } from '@/components/store/ui/styles';
@@ -141,29 +142,14 @@ export default function GrievanceForm({ officerEmail }: { officerEmail: string }
         </div>
 
         {step === 0 && (
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-            {HELP_TOPICS.map((t) => {
-              const on = draft.topic === t.key;
-              return (
-                <button
-                  key={t.key}
-                  type="button"
-                  aria-pressed={on}
-                  onClick={() => {
-                    setDraft((d) => ({ ...d, topic: t.key }));
-                    setError(null);
-                  }}
-                  className={`flex flex-col items-center rounded-2xl border-2 p-3 text-center transition active:scale-[0.98] ${
-                    on ? 'border-forest bg-market-pista/50' : 'border-line hover:border-ink/30'
-                  }`}
-                >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={`${ART}/${t.art}.webp`} alt="" width={128} height={128} className="h-24 w-24 sm:h-32 sm:w-32" />
-                  <span className="mt-2 text-copy font-semibold text-ink">{t.label}</span>
-                </button>
-              );
-            })}
-          </div>
+          <TopicTiles
+            topics={HELP_TOPICS}
+            chosen={draft.topic}
+            onPick={(key) => {
+              setDraft((d) => ({ ...d, topic: key }));
+              setError(null);
+            }}
+          />
         )}
 
         {step === 1 && (
