@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import PublicTrackView from '@/components/store/track/PublicTrackView';
+import { getStoreContent } from '@/lib/store/api';
 
 export const dynamic = 'force-dynamic';
 
@@ -17,5 +18,6 @@ export default async function TrackPage({
 }) {
   const { token } = await searchParams;
   const t = typeof token === 'string' && token.trim() ? token.trim() : null;
-  return <PublicTrackView token={t} />;
+  const { delivery } = await getStoreContent();
+  return <PublicTrackView token={t} times={delivery} />;
 }

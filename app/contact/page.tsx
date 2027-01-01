@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 
 /** Most people who come here have one of these questions, and each has a faster way than email. */
 const ANSWERS = [
-  { ask: 'Where is my parcel?', way: 'Track it with your order number', href: '/store/track/' },
+  { ask: 'Where is my parcel?', way: 'Use the link we email, or your account', href: '/store/track/' },
   { ask: 'Something came broken or wrong', way: 'Open the order and send photos', href: '/store/orders/' },
   { ask: 'I want to cancel or pay again', way: 'Both are on the order page', href: '/store/orders/' },
   { ask: 'When will my money come back?', way: 'Read the refund policy', href: '/policies/refunds/' },

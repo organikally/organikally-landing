@@ -8,16 +8,17 @@ import { OrderItems, ShipmentCard } from '@/components/store/order/OrderBody';
 import OrderStatusPill from '@/components/store/OrderStatusPill';
 import OrderTimeline from '@/components/store/order/OrderTimeline';
 import { ErrorPanel, LoadingBlock, Notice } from '@/components/store/ui/Notice';
-import { BTN_PRIMARY, BTN_SECONDARY, CARD, PAGE } from '@/components/store/ui/styles';
+import { BTN_SECONDARY, PAGE } from '@/components/store/ui/styles';
 import { formatDateTime } from '@/lib/format';
 import { orderRefreshMs } from '@/lib/store/order-state';
 import { useLiveRefresh } from '@/lib/store/use-live-refresh';
 import { useAuth } from '@/lib/store/auth-context';
+import TrackHelp, { type TrackTimes } from './TrackHelp';
 import type { PublicTrackOrder } from '@/lib/store/types';
 
 // Tracking from a shared link: no sign-in. The server cuts the order down to what is safe
 // to show to anyone holding the link (first name, city, no street, no payment details).
-export default function PublicTrackView({ token }: { token: string | null }) {
+export default function PublicTrackView({ token, times }: { token: string | null; times: TrackTimes }) {
   const [order, setOrder] = useState<PublicTrackOrder | null>(null);
   const [loading, setLoading] = useState(!!token);
   const [error, setError] = useState<string | null>(null);
@@ -59,47 +60,11 @@ export default function PublicTrackView({ token }: { token: string | null }) {
   const every = orderRefreshMs(order);
   useLiveRefresh(load, every === null ? null : every * 2);
 
-  if (!token) {
-    return (
-      <div className={PAGE}>
-        <h1 className="text-head">Track your order</h1>
-        <div className={`mt-8 max-w-3xl ${CARD}`}>
-          <p className="text-lead text-ink">
-            Open the tracking link from your shipping email, or{' '}
-            {isAuthed ? 'open' : 'sign in to see'} all your orders and where each one is.
-          </p>
-          <div className="mt-6 flex flex-wrap items-center gap-3">
-            <Link href="/store/orders/" className={BTN_PRIMARY}>
-              {isAuthed ? 'My orders' : 'Sign in to see my orders'}
-            </Link>
-            <Link href="/store/support/new/" className={BTN_SECONDARY}>
-              Ask us about an order
-            </Link>
-          </div>
-        </div>
-      </div>
-    );
-  }
+  if (!token) return <TrackHelp isAuthed={isAuthed} times={times} />;
 
   if (loading) return <LoadingBlock label="Loading tracking details" />;
 
-  if (notFound) {
-    return (
-      <div className={PAGE}>
-        <h1 className="text-head">Track your order</h1>
-        <Notice tone="warn" className="mt-6 max-w-xl">
-          We could not find an order for this link. Please check that you copied the whole link from
-          your email, or sign in to see your orders.
-        </Notice>
-        <Link
-          href="/store/orders/"
-          className="mt-6 inline-block font-semibold text-yellow-ink hover:text-ink"
-        >
-          Sign in to see my orders
-        </Link>
-      </div>
-    );
-  }
+  if (notFound) return <TrackHelp isAuthed={isAuthed} times={times} notFound />;
 
   if (error && !order) {
     return (
