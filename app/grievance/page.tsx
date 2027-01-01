@@ -20,7 +20,7 @@ export const metadata: Metadata = {
 
 const STEPS = [
   { art: 'help-postbox', when: 'At once', what: 'You get a complaint number by email.' },
-  { art: 'help-team', when: 'Within 48 hours', what: 'We reply to you.' },
+  { art: 'check-plain', when: 'Within 48 hours', what: 'We reply to you.' },
   { art: 'help-done', when: 'Within one month', what: 'We aim to have it resolved.' },
 ];
 
