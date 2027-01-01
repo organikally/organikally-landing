@@ -1,13 +1,6 @@
-export const COMPLAINT_STEPS = ['About', 'Problem', 'Reply'] as const;
+import { HELP_TOPICS } from './help-topics.ts';
 
-export const COMPLAINT_TOPICS = [
-  { key: 'order', label: 'My order', art: 'help-order' },
-  { key: 'delivery', label: 'Delivery', art: 'help-delivery' },
-  { key: 'payment', label: 'Payment', art: 'help-payment' },
-  { key: 'product', label: 'A product', art: 'help-product' },
-  { key: 'account', label: 'My account', art: 'help-account' },
-  { key: 'other', label: 'Something else', art: 'help-postbox' },
-] as const;
+export const COMPLAINT_STEPS = ['About', 'Problem', 'Reply'] as const;
 
 export type ComplaintDraft = {
   topic: string;
@@ -35,7 +28,7 @@ const SUBJECT_MAX = 160;
 
 /** The team sees the topic at the start of the subject line. "Something else" adds nothing. */
 const prefix = (topic: string) => {
-  const t = COMPLAINT_TOPICS.find((x) => x.key === topic);
+  const t = HELP_TOPICS.find((x) => x.key === topic);
   return t && t.key !== 'other' ? `${t.label}: ` : '';
 };
 
