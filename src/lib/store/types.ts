@@ -205,7 +205,9 @@ export type Address = {
 export type Customer = {
   id: string;
   name: string;
+  /** "" for an account made with a mobile number alone. */
   email: string;
+  mobile?: string;
   phone?: string | null;
   email_verified: boolean;
   status: 'active' | 'blocked' | 'deletion_requested' | 'erased';

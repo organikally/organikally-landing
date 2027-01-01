@@ -98,7 +98,7 @@ export default function AccountView({ privacyDays = 30 }: { privacyDays?: number
       title={`Hi, ${customer.name.split(' ')[0]}`}
       intro={
         <p className="flex flex-wrap items-center gap-x-2">
-          <span className="break-all">{customer.email}</span>
+          <span className="break-all">{customer.email || customer.mobile}</span>
           {customer.email_verified && (
             <span className="inline-flex items-center gap-1 font-semibold text-forest">
               <BadgeCheck className="h-5 w-5" aria-hidden="true" /> Verified

@@ -279,7 +279,7 @@ test('a refused token ends the session once; a refusal of an OLD token does not 
 test('a wrong password (no token sent) is not a session ending', async () => {
   reset(null);
   queue.push(() => json({ detail: 'Invalid credentials' }, 401));
-  await assert.rejects(storeApi.login({ email: 'a@b.c', password: 'x' }), /Invalid credentials/);
+  await assert.rejects(storeApi.login({ identifier: 'a@b.c', password: 'x' }), /Invalid credentials/);
   assert.deepEqual(events, []);
 });
 

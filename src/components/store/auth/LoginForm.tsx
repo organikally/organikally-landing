@@ -69,12 +69,13 @@ export default function LoginForm() {
       <form onSubmit={submit} className="flex flex-col gap-6">
         <div>
           <label htmlFor="email" className={LABEL}>
-            Email
+            Mobile number or email
           </label>
           <input
             id="email"
-            type="email"
-            autoComplete="email"
+            type="text"
+            autoComplete="username"
+            autoCapitalize="none"
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}

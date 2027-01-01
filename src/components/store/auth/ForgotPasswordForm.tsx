@@ -16,7 +16,7 @@ export default function ForgotPasswordForm() {
     e.preventDefault();
     setBusy(true);
     try {
-      // §5.1: always 200 (no account enumeration), regardless of whether the email exists.
+      // §5.1: always 200 (no account enumeration), whether or not the account exists.
       await storeApi.forgotPassword(email.trim());
     } catch {
       /* swallow — anti-enumeration */
@@ -33,7 +33,10 @@ export default function ForgotPasswordForm() {
         art="help-postbox"
         next={{ href: '/store/login/', label: 'Back to sign in' }}
       >
-        <p>If an account exists for that email, we&apos;ve sent a link to reset your password.</p>
+        <p>
+          If that account has an email, we&apos;ve sent it a link to reset your password. If it
+          has only a mobile number, write to our support team for a new password.
+        </p>
       </AuthResult>
     );
   }
@@ -44,17 +47,18 @@ export default function ForgotPasswordForm() {
       art="auth-reset"
       points={RESET_STEPS}
       current={0}
-      intro="Enter your email and we'll send you a link to set a new password."
+      intro="We email you a link to set a new password."
     >
       <form onSubmit={submit} className="flex flex-col gap-6">
         <div>
           <label htmlFor="email" className={LABEL}>
-            Email
+            Mobile number or email
           </label>
           <input
             id="email"
-            type="email"
-            autoComplete="email"
+            type="text"
+            autoComplete="username"
+            autoCapitalize="none"
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}

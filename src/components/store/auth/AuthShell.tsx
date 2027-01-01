@@ -155,7 +155,7 @@ export function AuthResult({
 
 /** The three steps of getting a new password. */
 export const RESET_STEPS: Point[] = [
-  { art: 'help-postbox', text: 'Enter your email' },
+  { art: 'help-postbox', text: 'Enter your number or email' },
   { art: 'help-payment', text: 'Open the link we send' },
   { art: 'help-account', text: 'Set a new password' },
 ];

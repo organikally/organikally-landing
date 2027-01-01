@@ -20,7 +20,8 @@ export default function VerifyEmailNotice({
   const { customer } = useAuth();
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<{ tone: 'success' | 'error'; text: string } | null>(null);
-  if (!customer || customer.email_verified) return null;
+  // An account made with a mobile number alone has no email to verify.
+  if (!customer?.email || customer.email_verified) return null;
 
   const send = async () => {
     if (busy) return;
