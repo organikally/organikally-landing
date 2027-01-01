@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import JsonLd from '@/components/seo/JsonLd';
-import StoryShell, { StoryTitle } from '@/components/story/StoryShell';
+import StoryShell from '@/components/story/StoryShell';
 import GrievanceForm from '@/components/store/support/GrievanceForm';
 import { entityLine, supportEmail } from '@/lib/legal';
 import { storeBreadcrumbSchema } from '@/lib/schema';
@@ -19,9 +19,15 @@ export const metadata: Metadata = {
 };
 
 const STEPS = [
-  { when: 'At once', what: 'You get a complaint number by email.' },
-  { when: 'Within 48 hours', what: 'We reply to you.' },
-  { when: 'Within one month', what: 'We aim to have it resolved.' },
+  { art: 'help-postbox', when: 'At once', what: 'You get a complaint number by email.' },
+  { art: 'help-team', when: 'Within 48 hours', what: 'We reply to you.' },
+  { art: 'help-done', when: 'Within one month', what: 'We aim to have it resolved.' },
+];
+
+const QUICK = [
+  { href: '/store/track/', art: 'help-delivery', label: 'Track a parcel' },
+  { href: '/store/orders/', art: 'help-order', label: 'Cancel, return or send photos' },
+  { href: '/policies/refunds/', art: 'step-money', label: 'When money comes back' },
 ];
 
 export default async function GrievancePage() {
@@ -39,24 +45,32 @@ export default async function GrievancePage() {
           { name: 'Complaints and grievances', path: '/grievance/' },
         ])}
       />
-      <StoryTitle title="Complaints and grievances">
-        Tell us what went wrong. You do not need an account.
-      </StoryTitle>
+      <header className="flex flex-col items-center gap-4 rounded-card bg-market-pista p-6 text-center md:flex-row md:justify-between md:gap-10 md:px-10 md:py-8 md:text-left">
+        <div>
+          <h1 className="text-head">Complaints and grievances</h1>
+          <p className="mt-3 max-w-xl text-pretty text-lead text-ink">
+            Tell us what went wrong. You do not need an account.
+          </p>
+        </div>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/media/help/help-team.webp" alt="" width={208} height={208} className="h-36 w-36 shrink-0 md:h-52 md:w-52" />
+      </header>
 
-      <ol className="grid gap-3 md:grid-cols-3 md:gap-6">
+      <ol className="mt-4 grid gap-3 md:grid-cols-3 md:gap-4" aria-label="What happens next">
         {STEPS.map((s) => (
-          <li key={s.when} className="rounded-card bg-market-pista p-6">
-            <p className="text-lead font-semibold text-forest-deep">{s.when}</p>
-            <p className="mt-1 text-copy text-ink">{s.what}</p>
+          <li key={s.when} className="flex items-center gap-4 rounded-card bg-white p-4 md:p-5">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={`/media/help/${s.art}.webp`} alt="" width={80} height={80} className="h-20 w-20 shrink-0" />
+            <span>
+              <span className="block text-lead font-semibold text-forest-deep">{s.when}</span>
+              <span className="block text-copy text-ink">{s.what}</span>
+            </span>
           </li>
         ))}
       </ol>
 
       <div className="mt-8 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-8">
-        <section aria-labelledby="form">
-          <h2 id="form" className="mb-4 text-title">
-            Send a complaint
-          </h2>
+        <section aria-label="Send a complaint">
           <GrievanceForm officerEmail={email} />
         </section>
 
@@ -83,30 +97,28 @@ export default async function GrievancePage() {
             )}
             {entity && <p className="mt-4 text-note text-ink">{entity}</p>}
           </section>
-
-          <section aria-labelledby="faster" className="rounded-card bg-white p-6 md:p-8">
-            <h2 id="faster" className="text-lead font-semibold">
-              Faster for orders
-            </h2>
-            <ul className="mt-2 text-copy">
-              {[
-                ['/store/track/', 'Track a parcel'],
-                ['/store/orders/', 'Cancel, return or send photos'],
-                ['/policies/refunds/', 'When money comes back'],
-              ].map(([href = '/', label]) => (
-                <li key={href}>
-                  <Link
-                    href={href}
-                    className="inline-block py-2 font-semibold text-forest underline underline-offset-4"
-                  >
-                    {label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </section>
         </aside>
       </div>
+
+      <section aria-labelledby="faster" className="mt-10">
+        <h2 id="faster" className="text-title">
+          Faster for orders
+        </h2>
+        <ul className="mt-4 grid gap-3 sm:grid-cols-3 md:gap-4">
+          {QUICK.map((q) => (
+            <li key={q.href}>
+              <Link
+                href={q.href}
+                className="flex h-full items-center gap-4 rounded-card bg-white p-4 transition hover:bg-surface sm:flex-col sm:p-6 sm:text-center"
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={`/media/help/${q.art}.webp`} alt="" width={112} height={112} className="h-16 w-16 shrink-0 sm:h-28 sm:w-28" />
+                <span className="text-copy font-semibold text-forest">{q.label}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
     </StoryShell>
   );
 }

@@ -17,7 +17,8 @@ import { ErrorPanel, LoadingBlock, Notice } from '@/components/store/ui/Notice';
 import BackLink from '@/components/store/ui/BackLink';
 import { BTN_PRIMARY, BTN_SECONDARY, CARD, PAGE } from '@/components/store/ui/styles';
 import type { ReturnKind, ReturnOptions, ReturnReason } from '@/lib/store/types';
-import { FixStep, PacksStep, PhotosStep, ProblemStep, StepBar } from './ReturnSteps';
+import StepBar from '@/components/store/ui/StepBar';
+import { FixStep, PacksStep, PhotosStep, ProblemStep } from './ReturnSteps';
 import { usePhotoUploads } from './usePhotoUploads';
 
 export default function ReturnRequestView({ code }: { code: string }) {
@@ -208,7 +209,9 @@ export default function ReturnRequestView({ code }: { code: string }) {
         ) : null}
 
         <div ref={top} className="scroll-mt-28">
-          <StepBar step={step} onBack={goTo} />
+          <div className="mt-6">
+            <StepBar steps={RETURN_STEPS} step={step} onBack={goTo} />
+          </div>
           <form onSubmit={submit} className={`mt-4 ${CARD}`} noValidate>
             <fieldset disabled={busy} className="min-w-0">
               {step === 0 && (

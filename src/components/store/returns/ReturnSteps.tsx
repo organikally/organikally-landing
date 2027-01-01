@@ -6,7 +6,6 @@ import {
   MAX_NOTE,
   MAX_PHOTOS,
   REASON_LABELS,
-  RETURN_STEPS,
   clampQty,
 } from '@/lib/store/return-rules';
 import { FIELD } from '@/components/store/ui/styles';
@@ -57,29 +56,6 @@ function PackPicture({ src }: { src?: string }) {
         <PackageOpen className="h-8 w-8 text-ink-muted" strokeWidth={1.5} aria-hidden="true" />
       )}
     </span>
-  );
-}
-
-/** Where the shopper is. A step already passed can be tapped to go back to it. */
-export function StepBar({ step, onBack }: { step: number; onBack: (n: number) => void }) {
-  return (
-    <ol className="mt-6 grid grid-cols-4 gap-2" aria-label="Steps">
-      {RETURN_STEPS.map((label, i) => (
-        <li key={label} aria-current={i === step ? 'step' : undefined}>
-          <button
-            type="button"
-            disabled={i >= step}
-            onClick={() => onBack(i)}
-            className="block w-full min-h-11 text-left disabled:cursor-default"
-          >
-            <span className={`block h-2 rounded-full ${i <= step ? 'bg-forest' : 'bg-line'}`} />
-            <span className={`mt-2 block text-note ${i === step ? 'font-semibold text-ink' : 'text-ink-muted'}`}>
-              {i + 1}. {label}
-            </span>
-          </button>
-        </li>
-      ))}
-    </ol>
   );
 }
 
