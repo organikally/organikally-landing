@@ -132,6 +132,25 @@ export function validateReturn(draft: ReturnDraft, options: ReturnOptions): stri
   return null;
 }
 
+/** The form's four screens, in order. */
+export const RETURN_STEPS = ['Packs', 'Problem', 'Photos', 'Fix'] as const;
+
+/** What still stops the shopper leaving this step; null when they may go on. */
+export function stepProblem(step: number, draft: ReturnDraft, options: ReturnOptions): string | null {
+  const full = validateReturn(draft, options);
+  if (step >= RETURN_STEPS.length - 1) return full;
+  if (step === 0) {
+    const chosen = options.lines.some((l) => (draft.qty[l.sku_id] ?? 0) > 0);
+    return chosen ? null : 'Tap the pack that has the problem.';
+  }
+  if (step === 1) {
+    if (!draft.reason) return 'Choose what went wrong.';
+    return draft.note.length > MAX_NOTE ? `Your note is too long (up to ${MAX_NOTE} characters).` : null;
+  }
+  if (draft.photosPending > 0) return 'Wait for your photos to finish uploading, or remove the ones that failed.';
+  return draft.photoKeys.length === 0 ? 'Add at least one photo of the product and packaging.' : null;
+}
+
 export function buildReturnPayload(draft: ReturnDraft, options: ReturnOptions): ReturnPayload {
   const lines = options.lines
     .map((l) => ({ sku_id: l.sku_id, qty: clampQty(draft.qty[l.sku_id] ?? 0, l.returnable_qty) }))

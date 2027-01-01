@@ -3,29 +3,22 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Loader2, Minus, Plus } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { ApiError, errorMessage, storeApi } from '@/lib/store/client';
 import {
-  KIND_LABELS,
-  MAX_NOTE,
-  MAX_PHOTOS,
-  REASON_LABELS,
+  RETURN_STEPS,
   buildReturnPayload,
   clampQty,
+  stepProblem,
   validateReturn,
 } from '@/lib/store/return-rules';
 import { formatDateTime } from '@/lib/format';
 import { ErrorPanel, LoadingBlock, Notice } from '@/components/store/ui/Notice';
 import BackLink from '@/components/store/ui/BackLink';
-import { BTN_PRIMARY, CARD, FIELD, PAGE, choice } from '@/components/store/ui/styles';
+import { BTN_PRIMARY, BTN_SECONDARY, CARD, PAGE } from '@/components/store/ui/styles';
 import type { ReturnKind, ReturnOptions, ReturnReason } from '@/lib/store/types';
-import PhotoPicker from './PhotoPicker';
+import { FixStep, PacksStep, PhotosStep, ProblemStep, StepBar } from './ReturnSteps';
 import { usePhotoUploads } from './usePhotoUploads';
-
-const KIND_HELP: Record<ReturnKind, string> = {
-  return: 'We refund the items to your original payment method.',
-  replacement: 'We send the same items again at no cost, subject to stock.',
-};
 
 export default function ReturnRequestView({ code }: { code: string }) {
   const router = useRouter();
@@ -40,6 +33,11 @@ export default function ReturnRequestView({ code }: { code: string }) {
   const [error, setError] = useState<string | null>(null);
   const sending = useRef(false);
   const photos = usePhotoUploads();
+  const [step, setStep] = useState(0);
+  // Pack pictures by unit. The form works without them, so a failure is not shown.
+  const [pictures, setPictures] = useState<Record<string, string>>({});
+  const top = useRef<HTMLDivElement>(null);
+  const moved = useRef(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -51,6 +49,9 @@ export default function ReturnRequestView({ code }: { code: string }) {
       setQty((prev) => {
         const next: Record<string, number> = {};
         for (const l of o.lines) next[l.sku_id] = clampQty(prev[l.sku_id] ?? 0, l.returnable_qty);
+        // With only one pack that can come back, it is already the one.
+        const open = o.lines.filter((l) => l.returnable_qty > 0);
+        if (open.length === 1 && Object.keys(prev).length === 0) next[open[0]!.sku_id] = 1;
         // Keep the same object when nothing changed, so the form does not think it was edited.
         const same =
           Object.keys(next).length === Object.keys(prev).length &&
@@ -68,6 +69,26 @@ export default function ReturnRequestView({ code }: { code: string }) {
     void load();
   }, [load]);
 
+  useEffect(() => {
+    let live = true;
+    storeApi
+      .order(code)
+      .then((o) => {
+        if (live) setPictures(Object.fromEntries(o.items.map((i) => [i.sku_id ?? i.name, i.image])));
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [code]);
+
+  // Each new step starts at the top, and a screen reader hears its question.
+  useEffect(() => {
+    if (!moved.current) return;
+    top.current?.scrollIntoView({ block: 'start' });
+    top.current?.querySelector<HTMLElement>('h2')?.focus({ preventScroll: true });
+  }, [step]);
+
   // A message about a missing piece goes away as soon as the shopper changes something.
   useEffect(() => {
     setError(null);
@@ -84,18 +105,31 @@ export default function ReturnRequestView({ code }: { code: string }) {
     return () => window.removeEventListener('beforeunload', h);
   }, [hasWork]);
 
+  const draft = {
+    kind,
+    reason,
+    note,
+    qty,
+    photoKeys: photos.keys,
+    photosPending: photos.pending,
+  };
+
+  const goTo = (n: number) => {
+    moved.current = true;
+    setError(null);
+    setStep(n);
+  };
+
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (sending.current || !options) return;
     setError(null);
-    const draft = {
-      kind,
-      reason,
-      note,
-      qty,
-      photoKeys: photos.keys,
-      photosPending: photos.pending,
-    };
+    const here = stepProblem(step, draft, options);
+    if (step < RETURN_STEPS.length - 1) {
+      if (here) setError(here);
+      else goTo(step + 1);
+      return;
+    }
     const problem = validateReturn(draft, options);
     if (problem) {
       setError(problem);
@@ -109,7 +143,11 @@ export default function ReturnRequestView({ code }: { code: string }) {
     } catch (err) {
       setError(errorMessage(err, 'We could not send your request. Please try again.'));
       // 409/422: the order or the units changed. Show the real numbers again.
-      if (err instanceof ApiError && (err.status === 409 || err.status === 422)) void load();
+      if (err instanceof ApiError && (err.status === 409 || err.status === 422)) {
+        moved.current = true;
+        setStep(0);
+        void load();
+      }
       sending.current = false;
       setBusy(false);
     }
@@ -158,162 +196,68 @@ export default function ReturnRequestView({ code }: { code: string }) {
     );
   }
 
-  const locked = busy;
+  const last = step === RETURN_STEPS.length - 1;
 
   return (
     <div className={PAGE}>
-      {back}
-      <h1 className="mt-4 text-head">Return or replace</h1>
-      <p className="mt-4 max-w-xl text-lead text-ink">
-        Tell us what went wrong and show us with photos.
-        {options.closes_at ? <> This is open until {formatDateTime(options.closes_at)}.</> : null}
-      </p>
+      <div className="mx-auto max-w-3xl">
+        {back}
+        <h1 className="mt-4 text-head">Return or replace</h1>
+        {options.closes_at ? (
+          <p className="mt-2 text-copy text-ink">Open until {formatDateTime(options.closes_at)}.</p>
+        ) : null}
 
-      <form onSubmit={submit} className={`mt-8 max-w-3xl space-y-12 ${CARD}`} noValidate>
-        <fieldset disabled={locked} className="space-y-3">
-          <legend className="mb-4 text-lead font-semibold text-ink">What would you like?</legend>
-          {(['return', 'replacement'] as ReturnKind[]).map((k) => (
-            <label key={k} className={choice(kind === k)}>
-              <input
-                type="radio"
-                name="kind"
-                checked={kind === k}
-                onChange={() => setKind(k)}
-                className="mt-1 h-4 w-4 accent-forest"
-              />
-              <span className="text-copy">
-                <span className="font-semibold text-ink">{KIND_LABELS[k]}</span>
-                <span className="block text-ink-muted">{KIND_HELP[k]}</span>
-              </span>
-            </label>
-          ))}
-        </fieldset>
+        <div ref={top} className="scroll-mt-28">
+          <StepBar step={step} onBack={goTo} />
+          <form onSubmit={submit} className={`mt-4 ${CARD}`} noValidate>
+            <fieldset disabled={busy} className="min-w-0">
+              {step === 0 && (
+                <PacksStep lines={options.lines} qty={qty} pictures={pictures} setQty={setQty} />
+              )}
+              {step === 1 && (
+                <ProblemStep
+                  reasons={options.reasons}
+                  reason={reason}
+                  setReason={setReason}
+                  note={note}
+                  setNote={setNote}
+                />
+              )}
+              {step === 2 && <PhotosStep photos={photos} disabled={busy} />}
+              {step === 3 && (
+                <FixStep
+                  kind={kind}
+                  setKind={setKind}
+                  lines={options.lines}
+                  qty={qty}
+                  pictures={pictures}
+                  reason={reason}
+                  photos={photos.slots.filter((p) => p.status === 'done').map((p) => p.preview)}
+                  onChange={goTo}
+                />
+              )}
+            </fieldset>
 
-        <fieldset disabled={locked} className="space-y-2">
-          <legend className="mb-4 text-lead font-semibold text-ink">What went wrong?</legend>
-          {options.reasons.map((r) => (
-            <label key={r} className={choice(reason === r)}>
-              <input
-                type="radio"
-                name="reason"
-                checked={reason === r}
-                onChange={() => setReason(r)}
-                className="mt-1 h-4 w-4 accent-forest"
-              />
-              <span className="text-ink">{REASON_LABELS[r] ?? r}</span>
-            </label>
-          ))}
-        </fieldset>
+            {error && (
+              <Notice tone="error" className="mt-6">
+                {error}
+              </Notice>
+            )}
 
-        <fieldset disabled={locked}>
-          <legend className="mb-4 text-lead font-semibold text-ink">Which items?</legend>
-          <ul className="divide-y divide-line rounded-2xl border border-line">
-            {options.lines.map((l) => {
-              const value = qty[l.sku_id] ?? 0;
-              const none = l.returnable_qty <= 0;
-              return (
-                <li key={l.sku_id} className="flex items-center justify-between gap-3 p-4">
-                  <div className="min-w-0">
-                    <p className="break-words text-copy font-semibold text-ink">{l.name}</p>
-                    <p className="text-note text-ink-muted">
-                      {none
-                        ? 'Already requested'
-                        : `You bought ${l.qty}${l.returnable_qty < l.qty ? `, ${l.returnable_qty} can still be returned` : ''}`}
-                    </p>
-                  </div>
-                  <div
-                    className="flex shrink-0 items-center gap-1"
-                    role="group"
-                    aria-label={`Quantity for ${l.name}`}
-                  >
-                    <button
-                      type="button"
-                      aria-label={`One fewer ${l.name}`}
-                      disabled={none || value <= 0}
-                      onClick={() =>
-                        setQty((q) => ({ ...q, [l.sku_id]: clampQty(value - 1, l.returnable_qty) }))
-                      }
-                      className="flex h-10 w-10 items-center justify-center rounded-full border border-line text-ink transition hover:bg-surface disabled:opacity-40"
-                    >
-                      <Minus className="h-4 w-4" aria-hidden="true" />
-                    </button>
-                    <span
-                      className="tnum w-8 text-center font-semibold text-ink"
-                      aria-live="polite"
-                    >
-                      {value}
-                    </span>
-                    <button
-                      type="button"
-                      aria-label={`One more ${l.name}`}
-                      disabled={none || value >= l.returnable_qty}
-                      onClick={() =>
-                        setQty((q) => ({ ...q, [l.sku_id]: clampQty(value + 1, l.returnable_qty) }))
-                      }
-                      className="flex h-10 w-10 items-center justify-center rounded-full border border-line text-ink transition hover:bg-surface disabled:opacity-40"
-                    >
-                      <Plus className="h-4 w-4" aria-hidden="true" />
-                    </button>
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-        </fieldset>
-
-        <div>
-          <label htmlFor="return-note" className="text-lead font-semibold text-ink">
-            Tell us more <span className="font-normal text-ink-muted">(optional)</span>
-          </label>
-          <textarea
-            id="return-note"
-            rows={3}
-            maxLength={MAX_NOTE}
-            disabled={locked}
-            value={note}
-            onChange={(e) => setNote(e.target.value)}
-            className={`${FIELD} mt-3 resize-y`}
-            placeholder="For example: the bottle cap was cracked when it arrived."
-          />
-          <p className="tnum mt-1 text-right text-note text-ink-muted">
-            {note.length}/{MAX_NOTE}
-          </p>
+            <div className="sticky bottom-0 -mx-6 -mb-6 mt-6 flex gap-3 rounded-b-card border-t border-line bg-white p-4 md:-mx-8 md:-mb-8 md:px-8">
+              {step > 0 && (
+                <button type="button" onClick={() => goTo(step - 1)} disabled={busy} className={`${BTN_SECONDARY} min-h-12 px-6`}>
+                  Back
+                </button>
+              )}
+              <button type="submit" disabled={busy} className={`${BTN_PRIMARY} flex-1 sm:ml-auto sm:flex-none sm:px-12`}>
+                {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
+                {!last ? 'Continue' : kind === 'replacement' ? 'Request replacement' : 'Request return'}
+              </button>
+            </div>
+          </form>
         </div>
-
-        <div>
-          <p className="text-lead font-semibold text-ink" id="photos-h">
-            Photos{' '}
-            <span className="text-note font-normal text-ink-muted">
-              (1 to {MAX_PHOTOS}, required)
-            </span>
-          </p>
-          <p className="mb-3 mt-1 text-note text-ink-muted">
-            Show the product and its packaging. Only our team sees these photos.
-          </p>
-          <PhotoPicker
-            slots={photos.slots}
-            notice={photos.notice}
-            disabled={locked}
-            onAdd={photos.add}
-            onRemove={photos.remove}
-            onRetry={photos.retry}
-          />
-        </div>
-
-        {error && <Notice tone="error">{error}</Notice>}
-
-        <div>
-          <button type="submit" disabled={busy} className={`${BTN_PRIMARY} w-full sm:w-auto`}>
-            {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
-            {kind === 'replacement' ? 'Request replacement' : 'Request return'}
-          </button>
-          {photos.pending > 0 && (
-            <p className="mt-2 text-note text-ink-muted">
-              Waiting for your photos to finish uploading.
-            </p>
-          )}
-        </div>
-      </form>
+      </div>
     </div>
   );
 }
