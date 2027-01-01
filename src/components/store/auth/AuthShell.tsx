@@ -64,7 +64,7 @@ export default function AuthShell({
     <div className={PAGE}>
       <div className="mx-auto max-w-5xl">
         <div className="grid overflow-hidden rounded-card bg-white lg:grid-cols-2">
-          <div className="relative h-48 bg-surface sm:h-64 lg:h-auto">
+          <div className="relative h-36 bg-surface sm:h-64 lg:h-auto">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={`${ART}/${art}.webp`}
