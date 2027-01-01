@@ -1,0 +1,137 @@
+{
+  "slug": "urad-dal-dosa-batter",
+  "section": "recipes",
+  "topic": "dals",
+  "title": "Urad Dal Dosa Batter, Ratio and Fermentation",
+  "seoTitle": "Urad Dal Dosa Batter: Ratio and Fermentation",
+  "description": "Dosa batter at 3 parts rice to 1 part urad dal, with soak times, grinding and fermentation hours for hot, mild and cold kitchens. Makes about 14 dosas.",
+  "keyword": "urad dal for dosa",
+  "keywords": [
+    "urad dal and rice ratio for dosa",
+    "which urad dal is used for dosa",
+    "why urad dal is used for dosa",
+    "dosa batter recipe"
+  ],
+  "intro": "For crisp dosas, mix 3 parts rice to 1 part skinned white urad dal, soak 5 to 6 hours, grind separately, mix and ferment 8 to 12 hours. Urad is used because it makes the batter sticky and airy, so it holds its shape on the tawa and browns well. This recipe makes about 14 medium dosas.",
+  "body": [
+    {
+      "type": "h2",
+      "text": "Why urad dal goes into dosa"
+    },
+    {
+      "type": "p",
+      "text": "Rice alone gives a batter that spreads thin but does not hold together or brown evenly. Ground urad becomes slippery and gluey, and it traps the gas that fermentation makes. That gives a dosa that crisps at the edges and has a lacy surface. The skinned white split urad is used, not black whole urad. For the differences, see types of urad dal."
+    },
+    {
+      "type": "h2",
+      "text": "Ratio by taste"
+    },
+    {
+      "type": "table",
+      "caption": "Rice to urad by volume",
+      "head": [
+        "Ratio",
+        "Result"
+      ],
+      "rows": [
+        [
+          "4 : 1",
+          "Very crisp, thin, slightly brittle"
+        ],
+        [
+          "3 : 1",
+          "Balanced: crisp edges, soft centre"
+        ],
+        [
+          "2 : 1",
+          "Softer, better for set dosa and uttapam"
+        ]
+      ]
+    },
+    {
+      "type": "p",
+      "text": "Add a spoonful of cooked rice or poha to the rice when grinding, and 1 teaspoon fenugreek seeds to the urad. Both help browning and give a gentle sour note."
+    },
+    {
+      "type": "h2",
+      "text": "Grinding and fermenting"
+    },
+    {
+      "type": "p",
+      "text": "Grind the urad with chilled water for 15 minutes until it is fluffy, then the rice to a fine, slightly gritty paste. Mix with your hands, add salt and let it rest. Fermentation depends on temperature, not clock time."
+    },
+    {
+      "type": "ul",
+      "items": [
+        "Above 30 degrees C: 6 to 8 hours; check early, since over-fermented batter tastes sour and browns too fast.",
+        "25 to 30 degrees C: 8 to 12 hours.",
+        "Below 20 degrees C: 14 to 18 hours, in a turned-off oven with the light on."
+      ]
+    },
+    {
+      "type": "tip",
+      "text": "Dilute only after fermentation, with a little water, to a pouring consistency like thin cream. Batter that is too thick tears under the ladle."
+    },
+    {
+      "type": "p",
+      "text": "To make idlis from the same batter basics, see [soft idli with urad dal](/recipes/soft-idli-urad-dal/) and the batter ratios guide. Our [whole black urad dal](/store/organic-urad-dal-whole-black-1kg/) is whole black urad, better kept for dal makhani."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Why is my dosa not crispy?",
+      "a": "Usually too much urad, a thick batter, or a tawa that is not hot enough. Move towards 4 to 1 rice to urad, thin the batter slightly, and heat the tawa until a drop of water skitters and vanishes."
+    },
+    {
+      "q": "Which urad dal is used for dosa?",
+      "a": "Skinned, split white urad (urad dal) is used. Whole black urad leaves dark specks in the batter and ferments differently, so it is better for dals like dal makhani."
+    },
+    {
+      "q": "Why does the batter smell too sour?",
+      "a": "It fermented too long or too warm. Refrigerate it as soon as it doubles. Mildly sour batter makes a tangy dosa that browns fast. Throw the batter away if it smells rotten or shows pink, orange or fuzzy patches."
+    }
+  ],
+  "sources": [],
+  "related": [
+    "soft-idli-urad-dal",
+    "how-to-make-dosa-idli-batter-ratios",
+    "types-of-urad-dal",
+    "medu-vada-urad-dal",
+    "urad-dal-names-in-indian-languages",
+    "dahi-vada-urad-dal"
+  ],
+  "recipe": {
+    "prepMin": 40,
+    "cookMin": 30,
+    "servings": 4,
+    "cuisine": "South Indian",
+    "course": "Breakfast",
+    "ingredients": [
+      {
+        "group": "For the batter",
+        "items": [
+          "3 cups dosa rice or parboiled rice",
+          "1 cup split white urad dal",
+          "1 teaspoon fenugreek seeds",
+          "2 tablespoons cooked rice or poha",
+          "2 teaspoons salt",
+          "chilled water for grinding"
+        ]
+      },
+      {
+        "group": "For cooking",
+        "items": [
+          "oil or ghee, as needed"
+        ]
+      }
+    ],
+    "steps": [
+      "Soak the rice for 5 to 6 hours. Soak the urad and fenugreek separately for the same time.",
+      "Grind the urad with chilled water for 15 minutes until fluffy. Grind the rice with the cooked rice or poha to a fine, slightly gritty paste.",
+      "Mix both with the salt, by hand, for 2 minutes.",
+      "Ferment covered, in a warm place, for 8 to 12 hours until the batter doubles and smells mildly sour.",
+      "Stir gently and thin with a little water to a pouring consistency.",
+      "Heat a tawa on medium-high. Pour a ladle in the centre and spread in a circle. Drizzle oil around the edge and cook 2 to 3 minutes until crisp and golden. Serve at once."
+    ]
+  }
+}
