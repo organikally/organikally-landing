@@ -1,4 +1,4 @@
-export const COMPLAINT_STEPS = ['About', 'What happened', 'Reply to'] as const;
+export const COMPLAINT_STEPS = ['About', 'Problem', 'Reply'] as const;
 
 export const COMPLAINT_TOPICS = [
   { key: 'order', label: 'My order', art: 'help-order' },

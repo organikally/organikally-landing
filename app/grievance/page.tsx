@@ -45,25 +45,25 @@ export default async function GrievancePage() {
           { name: 'Complaints and grievances', path: '/grievance/' },
         ])}
       />
-      <header className="flex flex-col items-center gap-4 rounded-card bg-market-pista p-6 text-center md:flex-row md:justify-between md:gap-10 md:px-10 md:py-8 md:text-left">
+      <header className="flex items-center justify-between gap-3 rounded-card bg-market-pista p-5 md:gap-10 md:px-10 md:py-8">
         <div>
-          <h1 className="text-head">Complaints and grievances</h1>
-          <p className="mt-3 max-w-xl text-pretty text-lead text-ink">
+          <h1 className="text-[1.75rem] leading-tight md:text-head">Complaints and grievances</h1>
+          <p className="mt-2 max-w-xl text-pretty text-copy text-ink md:mt-3 md:text-lead">
             Tell us what went wrong. You do not need an account.
           </p>
         </div>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/media/help/help-team.webp" alt="" width={208} height={208} className="h-36 w-36 shrink-0 md:h-52 md:w-52" />
+        <img src="/media/help/help-team.webp" alt="" width={208} height={208} className="h-24 w-24 shrink-0 md:h-52 md:w-52" />
       </header>
 
-      <ol className="mt-4 grid gap-3 md:grid-cols-3 md:gap-4" aria-label="What happens next">
+      <ol className="mt-3 grid grid-cols-3 gap-2 md:mt-4 md:gap-4" aria-label="What happens next">
         {STEPS.map((s) => (
-          <li key={s.when} className="flex items-center gap-4 rounded-card bg-white p-4 md:p-5">
+          <li key={s.when} className="flex flex-col items-center gap-2 rounded-card bg-white p-3 text-center md:flex-row md:gap-4 md:p-5 md:text-left">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={`/media/help/${s.art}.webp`} alt="" width={80} height={80} className="h-20 w-20 shrink-0" />
+            <img src={`/media/help/${s.art}.webp`} alt="" width={80} height={80} className="h-14 w-14 shrink-0 md:h-20 md:w-20" />
             <span>
-              <span className="block text-lead font-semibold text-forest-deep">{s.when}</span>
-              <span className="block text-copy text-ink">{s.what}</span>
+              <span className="block text-note font-semibold text-forest-deep md:text-lead">{s.when}</span>
+              <span className="block text-[0.8125rem] leading-snug text-ink md:text-copy">{s.what}</span>
             </span>
           </li>
         ))}
@@ -74,7 +74,7 @@ export default async function GrievancePage() {
           <GrievanceForm officerEmail={email} />
         </section>
 
-        <aside className="space-y-6">
+        <aside className="space-y-6 lg:sticky lg:top-28">
           <section aria-labelledby="officer" className="rounded-card bg-market-haldi p-6 md:p-8">
             <h2 id="officer" className="text-title">
               Grievance officer

@@ -55,8 +55,10 @@ export default function GrievanceForm({ officerEmail }: { officerEmail: string }
   }, [step, sent]);
 
   const set =
-    (key: keyof ComplaintDraft) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+    (key: keyof ComplaintDraft) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+      setError(null);
       setDraft((d) => ({ ...d, [key]: e.target.value }));
+    };
 
   const goTo = (n: number) => {
     moved.current = true;
