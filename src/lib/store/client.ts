@@ -197,6 +197,13 @@ export const storeApi = {
       `/store/products/${encodeURIComponent(slug)}/reviews`,
       { method: 'POST', body, auth: true },
     ),
+  /** Each pack's first picture by product id, for lists that only know the id. */
+  pictures: async (): Promise<Record<string, string>> => {
+    const res = await request<{ items: { id: string; primary_image: string }[] }>(
+      '/store/products?page_size=100',
+    );
+    return Object.fromEntries(res.items.map((p) => [p.id, p.primary_image]));
+  },
   product: (slug: string) =>
     request<StorefrontProductDetail>(`/store/products/${encodeURIComponent(slug)}`),
 

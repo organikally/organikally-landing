@@ -2,19 +2,25 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { ChevronRight, Loader2 } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { errorMessage, storeApi } from '@/lib/store/client';
-import { KIND_LABELS, RETURN_STATUS } from '@/lib/store/return-rules';
-import { formatDateTime } from '@/lib/format';
-import { ErrorPanel, LoadingBlock, Notice, Pill } from '@/components/store/ui/Notice';
+import { FALLBACK_POLICY, windowText } from '@/lib/store/policy-values';
+import { ErrorPanel, LoadingBlock, Notice } from '@/components/store/ui/Notice';
 import AccountShell from '@/components/store/account/AccountShell';
-import EmptyPanel from '@/components/store/ui/EmptyPanel';
+import ReturnCard from '@/components/store/returns/ReturnCard';
+import ReturnsBanner from '@/components/store/returns/ReturnsBanner';
 import { BTN_PRIMARY, BTN_SECONDARY, LABEL } from '@/components/store/ui/styles';
 import type { ReturnView } from '@/lib/store/types';
 
 const PAGE_SIZE = 20;
 
-export default function ReturnsListView() {
+export default function ReturnsListView({
+  windowHours = FALLBACK_POLICY.returnWindowHours,
+}: {
+  windowHours?: number;
+}) {
+  // Pack pictures by product id. The page works without them, so a failure is not shown.
+  const [pictures, setPictures] = useState<Record<string, string>>({});
   const [items, setItems] = useState<ReturnView[]>([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
@@ -48,6 +54,19 @@ export default function ReturnsListView() {
     };
   }, [load]);
 
+  const hasItems = items.length > 0;
+  useEffect(() => {
+    if (!hasItems) return;
+    let live = true;
+    storeApi
+      .pictures()
+      .then((map) => live && setPictures(map))
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [hasItems]);
+
   const loadMore = async () => {
     if (more) return;
     setMore(true);
@@ -71,50 +90,25 @@ export default function ReturnsListView() {
 
   return (
     <AccountShell title="Returns and replacements">
+      <ReturnsBanner window={windowText(windowHours)} />
       {loading ? (
         <LoadingBlock label="Loading your requests" />
       ) : error ? (
-        <div>
+        <div className="mt-6">
           <ErrorPanel message={error} onRetry={() => void load()} />
         </div>
       ) : items.length === 0 ? (
-        <EmptyPanel
-          title="No requests yet"
-          action={
-            <Link href="/store/orders/" className={BTN_PRIMARY}>
-              Go to your orders
-            </Link>
-          }
-        >
-          If something arrives damaged or wrong, open the order and choose Return or replace an
-          item.
-        </EmptyPanel>
+        <p className="mt-6 rounded-card bg-white p-6 text-center text-copy text-ink">
+          You have not asked for a return yet.
+        </p>
       ) : (
         <>
-          <ul className="space-y-4">
-            {items.map((r) => {
-              const st = RETURN_STATUS[r.status] ?? { label: r.status, tone: 'neutral' as const };
-              return (
-                <li key={r.id}>
-                  <Link
-                    href={`/store/returns/${encodeURIComponent(r.code)}/`}
-                    className="flex items-center justify-between gap-4 rounded-card bg-white p-6 transition hover:bg-market-maida"
-                  >
-                    <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-                        <span className="break-all font-semibold text-ink">{r.code}</span>
-                        <Pill tone={st.tone}>{st.label}</Pill>
-                      </div>
-                      <p className="mt-1 text-note text-ink-muted">
-                        {KIND_LABELS[r.kind] ?? r.kind} · order {r.order_code} ·{' '}
-                        {formatDateTime(r.created_at)}
-                      </p>
-                    </div>
-                    <ChevronRight className="h-5 w-5 shrink-0 text-ink-muted" aria-hidden="true" />
-                  </Link>
-                </li>
-              );
-            })}
+          <ul className="mt-6 space-y-4">
+            {items.map((r) => (
+              <li key={r.id}>
+                <ReturnCard item={r} picture={pictures[r.lines[0]?.store_product_id ?? '']} />
+              </li>
+            ))}
           </ul>
           {moreError && (
             <Notice tone="error" className="mt-4">
