@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { returnHeadline, returnSteps } from '../src/lib/store/return-progress.ts';
+import { returnHeadline, returnHero, returnPath, returnSteps } from '../src/lib/store/return-progress.ts';
 
 const marks = (steps: ReturnType<typeof returnSteps>) =>
   steps!.map((s) => (s.done ? 'done' : s.now ? 'now' : 'next')).join(' ');
@@ -33,4 +33,35 @@ test('the headline names the first pack and counts the rest', () => {
     'Replacement for Rajma and 1 more',
   );
   assert.equal(returnHeadline({ kind: 'return', lines: [] }), 'Refund');
+});
+
+const money = (p: number) => `Rs ${p / 100}`;
+const base = { kind: 'return' as const, refunded_paise: 0, refund_pending_paise: 0, rejection_reason: null };
+
+test('the top of the page never promises money the server has not named', () => {
+  for (const status of ['requested', 'approved', 'received'] as const) {
+    assert.doesNotMatch(returnHero({ ...base, status }, money).title, /Rs/);
+  }
+  assert.equal(returnHero({ ...base, status: 'refunded', refunded_paise: 21000 }, money).title, 'Rs 210 refunded');
+  assert.equal(
+    returnHero({ ...base, status: 'received', refund_pending_paise: 21000 }, money).title,
+    'Rs 210 is on its way',
+  );
+});
+
+test('a refusal says why, and wins over anything else', () => {
+  const hero = returnHero({ ...base, status: 'rejected', rejection_reason: 'Seal was opened' }, money);
+  assert.equal(hero.title, 'We could not approve this');
+  assert.equal(hero.text, 'Reason: Seal was opened');
+});
+
+test('the path dates only the steps already taken', () => {
+  const path = returnPath({
+    kind: 'return',
+    status: 'approved',
+    created_at: '2027-01-01T10:00:00Z',
+    timeline: [{ status: 'approved', at: '2027-01-02T10:00:00Z' }],
+  })!;
+  assert.deepEqual(path.map((s) => s.at), ['2027-01-01T10:00:00Z', '2027-01-02T10:00:00Z', null, null]);
+  assert.equal(returnPath({ kind: 'return', status: 'cancelled', created_at: '', timeline: [] }), null);
 });
