@@ -61,6 +61,10 @@ test('drawings match the ingredient, not a word inside it', () => {
   assert.equal(pic('Ghee for brushing'), 'ghee');
   assert.equal(pic('Ghee or white butter'), 'butter');
   assert.equal(pic('Kitchen string or toothpicks'), null);
+  // The same thing under another name.
+  assert.equal(pic('Paprika'), 'chilli-powder');
+  assert.equal(pic('Kalonji'), 'whole-spices');
+  assert.equal(pic('Chopped nuts'), 'nuts');
 });
 
 test('every guide recipe reads cleanly and nearly every ingredient has a drawing that exists', () => {
