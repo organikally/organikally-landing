@@ -3,7 +3,7 @@
 import test, { afterEach, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { asked, doing, later, Refusal, saved, server, settle, show, win, type Asked } from './support/screen.ts';
-import type { CartView } from '../src/lib/store/types.ts';
+import type { CartView, StorefrontProduct } from '../src/lib/store/types.ts';
 
 const { createElement: h } = await import('react');
 const { AuthProvider } = await import('../src/lib/store/auth-context.tsx');
@@ -296,4 +296,166 @@ test('checkout asks for the price only once the last quantity change is saved', 
   await back.answerAll();
   await pause();
   assert.equal(previews(), 1);
+});
+
+// ── Every card and button knows what is in the cart ─────────────────────────
+const { default: Tile } = await import('../src/components/market/Tile.tsx');
+const { default: AddToCartButton } = await import('../src/components/store/AddToCartButton.tsx');
+
+const listed = (id: string, over = {}) =>
+  ({
+    id,
+    slug: id,
+    name: id,
+    category: 'Dal',
+    primary_image: '/x.webp',
+    images: ['/x.webp'],
+    badges: [],
+    price_paise: 10000,
+    in_stock: true,
+    low_stock: false,
+    sellable_qty: 5,
+    max_qty_per_order: null,
+    ...over,
+  }) as unknown as StorefrontProduct;
+
+/** A page with a card and a product-page button for one product. */
+async function shelf(p: StorefrontProduct) {
+  const held: { cart?: Cart } = {};
+  const Probe = () => {
+    held.cart = useCart();
+    return null;
+  };
+  const screen = await show(
+    h(AuthProvider, null, h(CartProvider, null, h(Probe), h(Tile, { product: p }), h(AddToCartButton, { product: p }))),
+  );
+  open.push(screen);
+  return { ...screen, cart: () => held.cart! };
+}
+
+test('a product in the cart shows its number, not Add, and still does after a reload', async () => {
+  const first = await shelf(listed('dal'));
+  assert.ok(first.button(/Add dal to cart/));
+  await first.press(/Add dal to cart/);
+  assert.equal(first.button(/Add dal to cart|^ Add to cart/), null);
+  assert.ok(first.button(/dal is in your cart/));
+
+  const again = await shelf(listed('dal'));
+  assert.equal(again.button(/Add dal to cart|^ Add to cart/), null);
+  await again.press(/Increase quantity of dal/);
+  assert.deepEqual(savedQtys(), { dal: 2 });
+  await again.press(/Decrease quantity of dal/);
+  await again.press(/Remove dal from cart/);
+  assert.deepEqual(savedQtys(), {});
+  assert.ok(again.button(/Add dal to cart/), 'Add comes back once it is out');
+});
+
+test('signed in: what the account already holds shows as in the cart', async () => {
+  saved.set(TOKEN, 'tok-1');
+  shop({ dal: 2 });
+  const page = await shelf(listed('dal'));
+  assert.equal(page.button(/Add dal to cart/), null);
+  assert.ok(page.button(/dal is in your cart/));
+});
+
+test('a sold out product that is already in the cart can still be taken out from its card', async () => {
+  saved.set(KEY, JSON.stringify([{ ...product('dal'), qty: 2 }]));
+  const page = await shelf(listed('dal', { in_stock: false, sellable_qty: 0 }));
+  assert.ok(page.button(/dal is in your cart/));
+});
+
+test('signed in: a second tap while the first is on its way adds nothing', async () => {
+  const { back, t } = await signedIn({});
+  await doing(() => {
+    void t.cart().add(product('dal'));
+    void t.cart().add(product('dal'));
+  });
+  assert.equal(t.cart().isAdding('dal'), true);
+  assert.equal(asked.filter((c) => c.method === 'POST').length, 1);
+  await back.answerAll();
+  assert.equal(t.cart().isAdding('dal'), false);
+});
+
+test('signed in: when nothing went in, the button says so instead of Added', async () => {
+  saved.set(TOKEN, 'tok-1');
+  server(() => ({ items: [], subtotal_paise: 0, notices: [] }));
+  const t = await tab();
+  let said: string | null = null;
+  await doing(async () => {
+    said = await t.cart().add(product('dal'));
+  });
+  assert.equal(said, 'This pack is sold out.');
+  assert.equal(t.cart().isOpen, false);
+});
+
+test('adding a set of packs twice does not double it', async () => {
+  const t = await tab();
+  const set = [
+    { input: product('dal'), qty: 2 },
+    { input: product('oil'), qty: 1 },
+  ];
+  await doing(() => t.cart().addMany(set));
+  await doing(() => t.cart().addMany(set));
+  assert.deepEqual(savedQtys(), { dal: 2, oil: 1 });
+});
+
+test('what could not move into the account is told by name after signing in', async () => {
+  saved.set(KEY, JSON.stringify([{ ...product('dal'), qty: 2 }]));
+  saved.set(TOKEN, 'tok-1');
+  server((call: Asked) => ({
+    items: [],
+    subtotal_paise: 0,
+    notices:
+      call.path === '/store/cart/merge'
+        ? [{ code: 'item_unavailable', message: 'Item no longer available', store_product_id: 'dal' }]
+        : [],
+  }));
+  const t = await tab();
+  assert.deepEqual(t.cart().notices.map((n) => n.message), ['dal: Item no longer available']);
+});
+
+test('signed in: a cart that did not load is never called empty, and loads on retry', async () => {
+  saved.set(TOKEN, 'tok-1');
+  server(() => new Refusal(500, 'Down'));
+  const t = await tab();
+  assert.equal(t.cart().unavailable, true);
+  assert.match(t.text(), /could not load your cart/);
+  shop({ dal: 1 });
+  await t.press(/Try again/);
+  assert.equal(t.cart().unavailable, false);
+  assert.deepEqual(t.qtys(), { dal: 1 });
+});
+
+test('signed in: coming back to the tab shows what another device added', async () => {
+  saved.set(TOKEN, 'tok-1');
+  const back = shop({ dal: 1 });
+  const t = await tab();
+  back.cart.set('oil', 1);
+  const now = Date.now;
+  Date.now = () => now() + 10_000; // some time away
+  try {
+    await doing(() => win.dispatchEvent({ type: 'focus' } as never));
+    await settle();
+  } finally {
+    Date.now = now;
+  }
+  assert.deepEqual(t.qtys(), { dal: 1, oil: 1 });
+});
+
+test('a guest cart is brought up to date when it is opened', async () => {
+  saved.set(KEY, JSON.stringify([{ ...product('dal'), qty: 3 }, { ...product('oil'), qty: 1 }]));
+  server((call: Asked) =>
+    call.path === '/store/products/dal'
+      ? { ...listed('dal'), price_paise: 12000, sellable_qty: 2 }
+      : new Refusal(404, 'Not found'),
+  );
+  const t = await tab();
+  await doing(() => t.cart().openCart());
+  await settle();
+  assert.deepEqual(t.qtys(), { dal: 3 });
+  assert.equal(t.cart().subtotalPaise, 36000);
+  assert.match(t.text(), /Only 2 can be ordered now/);
+  assert.match(t.text(), /oil is no longer sold/);
+  await t.press(/Decrease quantity of dal/);
+  assert.deepEqual(savedQtys(), { dal: 2 });
 });

@@ -225,16 +225,18 @@ export default async function KhapliAttaPage() {
                     </div>
                   </div>
                   <div className="mt-auto">
-                    {p.in_stock ? (
-                      <AddToCartButton product={p} className="w-full" />
-                    ) : (
-                      <>
-                        <p className="mb-2 text-note text-ink-muted">
-                          Leave your email and we will write when the {p.size} pack is back.
-                        </p>
-                        <BackInStockForm productId={p.id} compact />
-                      </>
-                    )}
+                    <AddToCartButton
+                      product={p}
+                      className="w-full"
+                      soldOut={
+                        <>
+                          <p className="mb-2 text-note text-ink-muted">
+                            Leave your email and we will write when the {p.size} pack is back.
+                          </p>
+                          <BackInStockForm productId={p.id} compact />
+                        </>
+                      }
+                    />
                   </div>
                 </li>
               ))}

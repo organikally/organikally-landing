@@ -228,6 +228,7 @@ export function recipeSchema(recipe: RecipeDetail, stepImages: string[] = []) {
       '@type': 'HowToStep',
       position: i + 1,
       text,
+      url: `${abs(recipe.canonical_path)}#step-${i + 1}`,
       ...(stepImages[i] ? { image: abs(stepImages[i]) } : {}),
     })),
     mainEntityOfPage: abs(recipe.canonical_path),

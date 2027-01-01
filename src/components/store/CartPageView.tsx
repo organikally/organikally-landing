@@ -7,7 +7,7 @@ import { ClubLabel } from '@/components/club/ClubPrice';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Trash2 } from 'lucide-react';
 import { useCart } from '@/lib/store/cart-context';
-import { mostAllowed } from '@/lib/store/guest-cart';
+import { limitNote, lineProblem } from '@/lib/store/guest-cart';
 import { useAuth } from '@/lib/store/auth-context';
 import { expectedFee, useDeliveryTerms } from '@/lib/store/use-delivery';
 import type { StorefrontProduct } from '@/lib/store/types';
@@ -15,7 +15,8 @@ import { ours } from '@/components/market/data';
 import { rupees } from '@/components/market/money';
 import Tile from '@/components/market/Tile';
 import StoreImage from './StoreImage';
-import QuantityStepper from './QuantityStepper';
+import LineStepper from './LineStepper';
+import CartUnavailable from './CartUnavailable';
 import CouponField from './CouponField';
 import FreeShippingNudge from './FreeShippingNudge';
 import OfferNudge from './OfferNudge';
@@ -59,6 +60,8 @@ export default function CartPageView({ picks }: { picks: StorefrontProduct[] }) 
     remove,
     error,
     ready,
+    unavailable,
+    refresh,
   } = useCart();
   const { isAuthed } = useAuth();
   const router = useRouter();
@@ -77,9 +80,24 @@ export default function CartPageView({ picks }: { picks: StorefrontProduct[] }) 
     return () => watch.disconnect();
   }, [filled]);
 
+  // What this page shows may have been saved days ago, or changed on another device.
+  useEffect(() => {
+    if (ready) void refresh();
+    // Once, when the cart is first known.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready]);
+
   if (!ready) return <LoadingBlock label="Loading your cart" />;
 
   const others = picks.filter((p) => !items.some((l) => l.slug === p.slug)).slice(0, 4);
+
+  if (unavailable && items.length === 0) {
+    return (
+      <div className="mx-auto max-w-2xl px-5 pb-24 pt-8 md:px-10">
+        <CartUnavailable />
+      </div>
+    );
+  }
 
   if (items.length === 0) {
     return (
@@ -88,6 +106,11 @@ export default function CartPageView({ picks }: { picks: StorefrontProduct[] }) 
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/media/home2/basket.webp" alt="" width={300} height={147} className="h-auto w-72" />
           <h1 className="mt-6 text-head">Your cart is empty</h1>
+          {notices.map((n, i) => (
+            <p key={i} className="mt-4 text-copy text-ink">
+              {n.message}
+            </p>
+          ))}
           <p className="mt-4 text-lead text-ink-muted">Dal, atta, oil, gur. Start with what is running low.</p>
           <Link href="/store/" className={`mt-8 ${PAY}`}>
             Browse the shop
@@ -102,9 +125,8 @@ export default function CartPageView({ picks }: { picks: StorefrontProduct[] }) 
   const shipsFree = isMember || couponFreeDelivery;
   const fee = expectedFee(terms, subtotalPaise - couponDiscountPaise, shipsFree);
   const total = Math.max(0, subtotalPaise - saved - couponDiscountPaise - offerDiscountPaise) + (fee ?? 0);
-  const soldOut = items.some((l) => !l.in_stock);
-  const locked = !isMember && items.some((l) => l.members_only);
-  const blocked = soldOut || locked;
+  const problem = items.map((l) => lineProblem(l, isMember)).find(Boolean) ?? null;
+  const blocked = problem !== null;
   const goPay = () => router.push(isAuthed ? '/store/checkout/' : '/store/login/?next=/store/checkout/');
 
   return (
@@ -134,9 +156,8 @@ export default function CartPageView({ picks }: { picks: StorefrontProduct[] }) 
           <ul className="mt-2 divide-y divide-line">
             {items.map((line) => {
               const price = isMember && line.member_line_total_paise ? line.member_line_total_paise : line.line_total_paise;
-              const limit = line.max_qty_per_order ?? null;
-              const atLimit = limit != null && line.qty >= limit;
-              const atStock = line.in_stock && line.qty >= line.sellable_qty;
+              const wrong = lineProblem(line, isMember);
+              const note = wrong ? null : limitNote(line);
               return (
                 <li key={line.store_product_id} className="flex gap-4 py-6 last:pb-2 md:gap-6">
                   <Link href={`/store/${line.slug}/`} className="shrink-0" tabIndex={-1} aria-hidden="true">
@@ -165,22 +186,12 @@ export default function CartPageView({ picks }: { picks: StorefrontProduct[] }) 
                         <Trash2 className="h-5 w-5" strokeWidth={1.7} />
                       </button>
                     </div>
-                    {line.in_stock ? (
+                    {line.in_stock && (
                       <p className="tnum text-note text-ink-muted">{rupees(line.unit_price_paise)} each</p>
-                    ) : (
-                      <p className="text-note font-semibold text-red-700">Sold out. Remove it to continue.</p>
                     )}
-                    {line.members_only && !isMember && (
-                      <p className="text-note font-semibold text-red-700">Only for Club members.</p>
-                    )}
+                    {wrong && <p className="text-note font-semibold text-red-700">{wrong}</p>}
                     <div className="mt-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-2 pt-3">
-                      <QuantityStepper
-                        value={line.qty}
-                        onChange={(q) => updateQty(line.store_product_id, q)}
-                        max={mostAllowed(line)}
-                        disabled={!line.in_stock}
-                        size="sm"
-                      />
+                      <LineStepper line={line} onChange={(q) => void updateQty(line.store_product_id, q)} />
                       <p className="tnum text-right text-lead font-semibold text-ink">
                         {price < line.line_total_paise && (
                           <s className="mr-2 text-note font-normal text-ink-muted">
@@ -191,11 +202,7 @@ export default function CartPageView({ picks }: { picks: StorefrontProduct[] }) 
                         {rupees(price)}
                       </p>
                     </div>
-                    {(atLimit || atStock) && (
-                      <p className="mt-2 text-note text-ink-muted">
-                        {atLimit ? `Limit of ${limit} per order.` : 'That is all we have right now.'}
-                      </p>
-                    )}
+                    {note && <p className="mt-2 text-note text-ink-muted">{note}</p>}
                   </div>
                 </li>
               );
@@ -241,11 +248,7 @@ export default function CartPageView({ picks }: { picks: StorefrontProduct[] }) 
           <button ref={button} type="button" disabled={blocked} onClick={goPay} className={`mt-6 w-full ${PAY}`}>
             {isAuthed ? 'Go to checkout' : 'Sign in to checkout'}
           </button>
-          {blocked && (
-            <p className="mt-3 text-center text-note text-red-700">
-              {soldOut ? 'Remove the sold out items to continue.' : 'Remove the members-only pack, or join the Club, to continue.'}
-            </p>
-          )}
+          {blocked && <p className="mt-3 text-center text-note text-red-700">{problem}</p>}
 
           {!isMember && (
             <Link

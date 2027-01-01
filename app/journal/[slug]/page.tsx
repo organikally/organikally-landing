@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import PostBody, { headingsOf } from '@/components/blog/PostBody';
 import KeepReading from '@/components/library/KeepReading';
+import { ReadLinks } from '@/components/library/PageList';
 import TopicShelf from '@/components/library/TopicShelf';
 import PageVideo from '@/components/read/PageVideo';
 import ReadingPage, { SourceNote } from '@/components/read/ReadingPage';
@@ -9,6 +10,7 @@ import JsonLd from '@/components/seo/JsonLd';
 import { posts, getPost } from '@/content/blog/posts';
 import { formatDate } from '@/lib/format';
 import { photoOfPost } from '@/lib/journal';
+import { relatedPosts } from '@/lib/related-posts';
 import { topicFor } from '@/lib/library/topicFor';
 import { articleSchema, breadcrumbSchema, faqPageSchema } from '@/lib/schema';
 import { videoFor, videoSchema } from '@/lib/videos';
@@ -87,6 +89,14 @@ export default async function JournalPost({ params }: { params: Promise<{ slug: 
         stops={headingsOf(post.body)}
         after={
           <>
+            <ReadLinks
+              title="More from the journal"
+              links={relatedPosts(posts, post.slug).map((p) => ({
+                href: `/journal/${p.slug}/`,
+                title: p.title,
+                image: photoOfPost(p).small,
+              }))}
+            />
             <TopicShelf topic={topic} />
             <KeepReading topic={topic} about={post.title} />
           </>

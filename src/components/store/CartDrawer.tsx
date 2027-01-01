@@ -6,20 +6,27 @@ import ClubSeal from '@/components/club/ClubSeal';
 import { useRouter } from 'next/navigation';
 import { X, Trash2 } from 'lucide-react';
 import { useCart } from '@/lib/store/cart-context';
-import { mostAllowed } from '@/lib/store/guest-cart';
+import { lineProblem } from '@/lib/store/guest-cart';
+import { usePath } from '@/lib/use-path';
 import { useAuth } from '@/lib/store/auth-context';
 import { ours } from '@/components/market/data';
 import { rupees } from '@/components/market/money';
 import StoreImage from './StoreImage';
-import QuantityStepper from './QuantityStepper';
+import LineStepper from './LineStepper';
+import CartUnavailable from './CartUnavailable';
 import FreeShippingNudge from './FreeShippingNudge';
 
 export default function CartDrawer() {
-  const { isMember, memberSavingsPaise, isOpen, closeCart, items, subtotalPaise, couponDiscountPaise, couponFreeDelivery, itemCount, notices, error, updateQty, remove } =
+  const { isMember, memberSavingsPaise, isOpen, closeCart, items, subtotalPaise, couponDiscountPaise, couponFreeDelivery, itemCount, notices, error, unavailable, updateQty, remove } =
     useCart();
   const { isAuthed } = useAuth();
   const router = useRouter();
   const closeButton = useRef<HTMLButtonElement>(null);
+  const pathname = usePath();
+  const blocked = items.some((l) => lineProblem(l, isMember));
+
+  // The drawer belongs to the page it was opened on (browser Back and Forward included).
+  useEffect(() => closeCart(), [pathname, closeCart]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && closeCart();
@@ -89,7 +96,10 @@ export default function CartDrawer() {
           </p>
         )}
 
+        {unavailable && <CartUnavailable className="mx-4 mb-4" />}
+
         {items.length === 0 ? (
+          unavailable ? null : (
           <div className="flex flex-1 flex-col items-center justify-center gap-4 px-6 text-center">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/media/home2/basket.webp" alt="" width={300} height={147} loading="lazy" className="h-auto w-56" />
@@ -102,6 +112,7 @@ export default function CartDrawer() {
               Browse the shop
             </Link>
           </div>
+          )
         ) : (
           <>
             <FreeShippingNudge
@@ -143,16 +154,13 @@ export default function CartDrawer() {
                         <Trash2 className="h-4 w-4" />
                       </button>
                     </div>
-                    {!line.in_stock && (
-                      <span className="mt-1 text-note font-semibold text-red-700">Sold out</span>
+                    {lineProblem(line, isMember) && (
+                      <span className="mt-1 text-note font-semibold text-red-700">
+                        {lineProblem(line, isMember)}
+                      </span>
                     )}
                     <div className="mt-auto flex items-center justify-between pt-2">
-                      <QuantityStepper
-                        value={line.qty}
-                        onChange={(q) => updateQty(line.store_product_id, q)}
-                        max={mostAllowed(line)}
-                        size="sm"
-                      />
+                      <LineStepper line={line} onChange={(q) => void updateQty(line.store_product_id, q)} />
                       <span className="tnum text-copy font-semibold text-ink">
                         {rupees(isMember && line.member_line_total_paise ? line.member_line_total_paise : line.line_total_paise)}
                       </span>
@@ -180,7 +188,8 @@ export default function CartDrawer() {
               <button
                 type="button"
                 onClick={goCheckout}
-                className="mt-4 h-14 w-full rounded-full bg-yellow px-6 text-center text-copy font-semibold text-ink transition hover:bg-yellow-deep"
+                disabled={blocked}
+                className="mt-4 h-14 w-full rounded-full bg-yellow px-6 text-center text-copy font-semibold text-ink transition hover:bg-yellow-deep disabled:cursor-not-allowed disabled:opacity-50"
               >
                 Checkout
               </button>
