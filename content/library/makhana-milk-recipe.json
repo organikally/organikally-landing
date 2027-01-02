@@ -1,0 +1,106 @@
+{
+  "slug": "makhana-milk-recipe",
+  "section": "recipes",
+  "topic": "makhana",
+  "title": "Makhana with Milk Recipe",
+  "seoTitle": "Makhana with Milk: Simple Simmered Bowl",
+  "description": "How to cook makhana in milk: 1 cup roasted makhana in 300 ml milk with elaichi for 8 to 12 minutes, what texture to expect and how to sweeten it.",
+  "keyword": "makhana with milk recipe",
+  "keywords": [
+    "how to use makhana in milk",
+    "makhana and milk recipe"
+  ],
+  "intro": "To make makhana with milk, simmer 1 cup of makhana in 300 ml of milk with a crushed elaichi for 8 to 12 minutes on a low flame. The makhana turns soft and spongy, and the milk takes on a mild sweetness. It is a quick warm bowl, lighter than kheer.",
+  "body": [
+    {
+      "type": "h2",
+      "text": "What texture to expect"
+    },
+    {
+      "type": "p",
+      "text": "At 8 minutes the makhana is soft outside with a slight bite in the middle. At 12 minutes it is fully tender and starts to collapse when pressed. Neither is wrong. Cook less if you want some body, and more if you are feeding children or anyone who prefers it very soft."
+    },
+    {
+      "type": "h2",
+      "text": "Roast first or add raw"
+    },
+    {
+      "type": "p",
+      "text": "A 2 minute roast in 1 teaspoon of ghee wakes up the flavour and helps the seeds hold their shape. If the makhana is already crisp and fresh from the packet, you can drop it straight into the milk. If it has been sitting open for weeks and feels soft, roast it first until it snaps, otherwise it turns gluey in the milk."
+    },
+    {
+      "type": "h2",
+      "text": "Sweetening and flavour"
+    },
+    {
+      "type": "ul",
+      "items": [
+        "Elaichi: 2 pods, seeds crushed, added with the milk.",
+        "Sweetener: 1 to 2 teaspoons of sugar or crushed mishri, stirred in at the end.",
+        "Warm touches: a pinch of nutmeg or 3 to 4 saffron threads.",
+        "Nuts: 4 almonds, sliced thin, for crunch against the soft makhana."
+      ]
+    },
+    {
+      "type": "tip",
+      "text": "Keep the flame low and stir every minute or two. Milk with floating makhana scorches at the bottom faster than plain milk because the seeds trap heat."
+    },
+    {
+      "type": "h2",
+      "text": "Where it fits"
+    },
+    {
+      "type": "p",
+      "text": "This is a quick evening bowl or a light breakfast. For something thicker and richer, make the full makhana kheer. Makhana is also eaten in vrat meals, covered in the fasting guide. If you are curious how milk compares with makhana on calcium, see this comparison. Plain makhana is not a replacement for milk, and this bowl uses both. For young children, check the kids' safe serving guide first."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Can I drink the milk the makhana cooked in?",
+      "a": "Yes. After simmering, the milk is lightly thickened and scented with elaichi. Serve the makhana and milk together in a bowl with a spoon. It is best eaten warm, since it thickens and the makhana keeps softening as it sits."
+    },
+    {
+      "q": "Can I soak makhana in cold milk overnight?",
+      "a": "You can, and it softens to a pudding-like bowl by morning, but keep it in the fridge the whole time and throw it away if it smells sour. Use fresh, crisp makhana. The simmered bowl is the simpler method."
+    },
+    {
+      "q": "Is makhana with milk fine for a fast?",
+      "a": "Many households eat both during vrat, but practice differs between families and fasts. Use sendha namak rather than regular salt if you add any, and skip sugar if your fast does not allow it. Ask your family tradition."
+    }
+  ],
+  "sources": [],
+  "related": [
+    "makhana-kheer-recipe",
+    "makhana-kheer-gur",
+    "makhana-payasam",
+    "makhana-vrat-thali",
+    "roasted-makhana-recipe-ghee"
+  ],
+  "recipe": {
+    "prepMin": 3,
+    "cookMin": 12,
+    "servings": 1,
+    "cuisine": "Indian",
+    "course": "Snack",
+    "ingredients": [
+      {
+        "group": "For the bowl",
+        "items": [
+          "1 cup makhana (fox nuts)",
+          "300 ml full-fat milk",
+          "1 tsp ghee",
+          "2 green cardamoms, seeds crushed",
+          "1 to 2 tsp sugar or mishri, to taste",
+          "4 almonds, thinly sliced (optional)"
+        ]
+      }
+    ],
+    "steps": [
+      "Melt the ghee in a small saucepan on low heat. Add the makhana and roast for 2 minutes, stirring, just until it smells nutty. Do not let it brown.",
+      "Pour in the milk and add the crushed cardamom. Raise the heat until the milk just starts to bubble, then reduce to low.",
+      "Simmer for 8 to 12 minutes, stirring every minute or two, until the makhana is as soft as you like.",
+      "Stir in the sugar and the almonds. Cook for 1 more minute.",
+      "Serve warm in a bowl."
+    ]
+  }
+}

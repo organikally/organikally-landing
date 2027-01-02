@@ -1,0 +1,118 @@
+{
+  "slug": "moong-dal-without-onion-garlic",
+  "section": "recipes",
+  "topic": "dals",
+  "title": "Moong Dal Without Onion Garlic, Satvik Style",
+  "seoTitle": "Moong Dal Without Onion Garlic, Satvik Recipe",
+  "description": "Satvik moong dal with no onion or garlic: how hing, ginger, jeera and tomato build flavour, with a dry ginger swap for strict Jain kitchens.",
+  "keyword": "moong dal without onion and garlic",
+  "keywords": [
+    "moong dal recipe without onion garlic",
+    "jain moong dal",
+    "satvik dal"
+  ],
+  "intro": "Moong dal can be full flavoured with no onion or garlic. Use hing for the savoury depth, fresh ginger for warmth, cumin for aroma and a tomato for body and a little tang. Fry them in ghee in that order and pour over the cooked dal. This version suits satvik meals. Strict Jain kitchens also avoid root vegetables such as fresh ginger, so they use dry ginger powder instead.",
+  "body": [
+    {
+      "type": "h2",
+      "text": "What replaces onion and garlic"
+    },
+    {
+      "type": "p",
+      "text": "Each ingredient does a job. Hing (asafoetida) gives the savoury, almost garlicky edge, so use a generous 1/4 teaspoon and fry it only a few seconds in hot ghee. Ginger adds sharpness. Tomato adds sweetness and body. Some Jain kitchens avoid tomato too and use a squeeze of lemon or a spoon of curd, so adjust to your own custom. For strict Jain cooking, swap the fresh ginger for 1/4 teaspoon of dry ginger powder. Check that the hing you buy is not compounded with wheat if you avoid gluten."
+    },
+    {
+      "type": "h2",
+      "text": "Building the flavour in order"
+    },
+    {
+      "type": "ol",
+      "items": [
+        "Hot ghee, then cumin seeds, until they crackle.",
+        "Hing, for 5 seconds only, since it burns fast.",
+        "Grated ginger and slit green chilli for 30 seconds.",
+        "Chopped tomato, cooked until it breaks down, about 4 minutes.",
+        "Coriander powder and a little red chilli powder, a few seconds before the dal goes in."
+      ]
+    },
+    {
+      "type": "p",
+      "text": "Pour the tadka over the cooked dal rather than cooking the dal in the masala. This keeps the dal clean and light, and the cumin and hing stay bright."
+    },
+    {
+      "type": "h2",
+      "text": "Cooking and serving"
+    },
+    {
+      "type": "p",
+      "text": "Cook 1 cup of washed yellow moong with 3 1/2 cups water and turmeric for 15 to 20 minutes or 2 whistles. The method is the same as moong dal tadka. Serve with rice, phulka or a bowl of moong dal khichdi. Other onion-free dishes on the site include [chana dal without onion garlic](/recipes/chana-dal-without-onion-garlic/) and [rajma without onion garlic](/recipes/rajma-without-onion-garlic/)."
+    },
+    {
+      "type": "tip",
+      "text": "Rock salt (sendha namak) replaces regular salt for fasting days. Add it a little at a time, since it tastes saltier than table salt."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Is hing allowed in a no onion garlic dal?",
+      "a": "Yes, in most Jain and satvik traditions hing is accepted and is the usual replacement for garlic. Some very strict households avoid it too, so follow your own custom."
+    },
+    {
+      "q": "Which moong dal is used on fasting days?",
+      "a": "Practice differs by region and festival. Many households do not eat dal on some fasts at all. Where it is eaten, split yellow moong with rock salt is common. Check what your own tradition holds."
+    },
+    {
+      "q": "Can I use mustard oil instead of ghee?",
+      "a": "You can, though the dish will taste sharper. Heat the oil until it smokes lightly, cool it for a minute, then proceed. See [heating mustard oil until the raw smell goes](/guides/how-to-remove-raw-smell-from-mustard-oil/)."
+    }
+  ],
+  "sources": [],
+  "related": [
+    "moong-dal-tadka",
+    "moong-dal-khichdi",
+    "chana-dal-without-onion-garlic",
+    "rajma-without-onion-garlic",
+    "mango-pickle-without-onion-garlic-recipe",
+    "bengali-bhaja-moong-dal"
+  ],
+  "recipe": {
+    "prepMin": 5,
+    "cookMin": 25,
+    "servings": 4,
+    "cuisine": "Indian",
+    "course": "Main",
+    "ingredients": [
+      {
+        "group": "For the dal",
+        "items": [
+          "1 cup split yellow moong dal",
+          "3 1/2 cups water",
+          "1/2 tsp turmeric",
+          "3/4 tsp salt"
+        ]
+      },
+      {
+        "group": "For the tadka",
+        "items": [
+          "1 tbsp ghee",
+          "1 tsp cumin seeds",
+          "1/4 tsp hing",
+          "1 inch ginger, grated",
+          "1 green chilli, slit",
+          "1 medium tomato, chopped",
+          "1 tsp coriander powder",
+          "1/4 tsp red chilli powder",
+          "Chopped coriander and lemon juice to finish"
+        ]
+      }
+    ],
+    "steps": [
+      "Wash the dal. Cook with water, turmeric and salt for 15 to 20 minutes on the stove or 2 whistles in a cooker.",
+      "Whisk the dal smooth and keep it hot.",
+      "Heat the ghee. Add cumin, let it crackle, then add hing for 5 seconds.",
+      "Add the ginger and green chilli and cook for 30 seconds.",
+      "Add the tomato and cook for about 4 minutes until it breaks down. Stir in coriander and chilli powder.",
+      "Pour this over the dal, mix, and finish with coriander and lemon juice."
+    ]
+  }
+}
