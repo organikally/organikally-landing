@@ -1,8 +1,9 @@
 import data from '@/content/videos.json';
 import { SITE_URL } from '@/lib/site';
 
-/** Where the videos are served from; set this to move them to a CDN or bucket. */
+/** Posters, and the first ten videos, are files of this site. Newer videos give their full address in our storage. */
 const BASE = process.env.NEXT_PUBLIC_VIDEO_MEDIA_BASE || '/media/explainers';
+const at = (file: string) => (file.startsWith('https://') ? file : `${BASE}/${file}`);
 
 type Entry = {
   title: string;
@@ -20,7 +21,7 @@ const abs = (src: string) => (src.startsWith('http') ? src : `${SITE_URL}${src}`
 /** The explainer video for a page path such as `/guides/what-is-makhana/`, if it has one. */
 export function videoFor(path: string) {
   const v = videos[path];
-  return v ? { ...v, src: `${BASE}/${v.video}`, poster: `${BASE}/${v.poster}` } : null;
+  return v ? { ...v, src: at(v.video), poster: at(v.poster) } : null;
 }
 
 export type PageVideoData = NonNullable<ReturnType<typeof videoFor>>;

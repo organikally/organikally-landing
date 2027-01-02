@@ -1,7 +1,9 @@
 import type { ReactNode } from 'react';
 import { stepTime, stepTimeLabel, timeLabel } from '@/lib/recipes/time';
 import BackLink from '@/components/store/ui/BackLink';
+import PageVideo from '@/components/read/PageVideo';
 import AiLine from '@/components/ui/AiLine';
+import type { PageVideoData } from '@/lib/videos';
 import CookMode from './CookMode';
 import Dial from './Dial';
 import Ingredients from './Ingredients';
@@ -17,6 +19,7 @@ export type RecipePage = {
   steps: { text: string; image: string | null; alt: string }[];
   tips: string[];
   aiPictures?: boolean;
+  video?: PageVideoData | null;
 };
 
 /** The whole wait as one bar: how much is chopping, how much is cooking. */
@@ -92,6 +95,12 @@ export default function RecipeView({
       <div className="mt-12 lg:mt-20">
         <Ingredients groups={r.groups} servings={r.servings} />
       </div>
+
+      {r.video && (
+        <div className="mx-auto -mb-10 mt-16 max-w-4xl lg:mt-24">
+          <PageVideo video={r.video} />
+        </div>
+      )}
 
       <section aria-labelledby="method" className="mt-16 lg:mt-24">
         <h2 id="method" className="text-head">
