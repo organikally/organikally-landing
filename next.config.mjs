@@ -29,13 +29,6 @@ const nextConfig = {
         source: `/${dir}/:path*`,
         headers: [{ key: 'Cache-Control', value: 'public, max-age=604800, stale-while-revalidate=2592000' }],
       })),
-      // organikallyfoods.com is connected but not open yet: people and Razorpay's reviewers can
-      // see it, Google must not list it beside organikaly.com. Remove this on the day of the move.
-      {
-        source: '/:path*',
-        has: [{ type: 'host', value: '(www\\.)?organikallyfoods\\.com' }],
-        headers: [{ key: 'X-Robots-Tag', value: 'noindex' }],
-      },
       {
         source: '/:path*',
         headers: [
