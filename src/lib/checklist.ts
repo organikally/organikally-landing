@@ -4,6 +4,8 @@
 export type ChecklistOption = { id: string; text: string };
 /** A box to type in. `kind` picks the box: one line, a number, or several lines. */
 export type ChecklistField = { id: string; label: string; hint: string | null; kind: 'text' | 'number' | 'long' };
+/** A picture that proves the point, such as the line on the label. */
+export type ChecklistEvidence = { src: string; caption: string; width: number; height: number };
 export type ChecklistTask = {
   id: string;
   text: string;
@@ -15,6 +17,7 @@ export type ChecklistTask = {
   fields: ChecklistField[];
   /** Hidden until one of these ids is ticked. Always earlier in the same row. */
   when: string[];
+  evidence?: ChecklistEvidence[];
 };
 export type ChecklistRow = {
   id: string;

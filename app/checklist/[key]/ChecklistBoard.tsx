@@ -334,6 +334,31 @@ function Row({
   );
 }
 
+/** The pictures behind a task. Each opens full size in a new tab. */
+function Evidence({ task, className = '' }: { task: ChecklistTask; className?: string }) {
+  if (!task.evidence?.length) return null;
+  return (
+    <ul className={`clear-both flex flex-wrap items-start gap-4 pb-2 pt-2 ${className}`}>
+      {task.evidence.map((e) => (
+        <li key={e.src} className="max-w-full">
+          <a href={e.src} target="_blank" rel="noopener noreferrer" className="block w-fit max-w-full">
+            <img
+              src={e.src}
+              alt={`Evidence: ${e.caption}`}
+              width={e.width}
+              height={e.height}
+              loading="lazy"
+              decoding="async"
+              className="h-auto max-h-72 w-auto max-w-full rounded-chip border border-ink-faint md:max-w-md"
+            />
+            <span className="mt-1 block text-sm leading-normal text-ink-muted underline">{e.caption}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 type SaveAnswer = (fieldId: string, text: string) => Promise<boolean>;
 
 const BOX = 'h-6 w-6 flex-none cursor-pointer accent-forest';
@@ -364,6 +389,7 @@ function Task({
           {urgent}
         </legend>
         {task.now && <p className="clear-both text-base leading-normal text-ink-muted">Now: {task.now}</p>}
+        <Evidence task={task} />
         <div className="clear-both flex flex-wrap gap-x-4 gap-y-1 pt-1">
           {task.fields.map((f) => (
             <AnswerBox key={f.id} field={f} saved={done[f.id] ?? ''} onSave={onSave} />
@@ -381,6 +407,7 @@ function Task({
           {urgent}
         </legend>
         {task.now && <p className="clear-both text-base leading-normal text-ink-muted">Now: {task.now}</p>}
+        <Evidence task={task} />
         <div className="clear-both flex flex-wrap gap-2 pt-2">
           {task.options.map((o) => {
             const on = o.id in done;
@@ -408,19 +435,22 @@ function Task({
   }
 
   return (
-    <label className="flex min-h-11 cursor-pointer items-start gap-3 rounded-chip px-2 py-2 hover:bg-surface">
-      <input
-        id={`task-${task.id}`}
-        type="checkbox"
-        checked={complete}
-        onChange={(e) => onToggle(task, task.id, e.target.checked)}
-        className={`mt-0.5 ${BOX}`}
-      />
-      <span className="min-w-0 text-base leading-normal">
-        <span className={complete ? 'text-ink-muted line-through' : 'font-medium'}>{task.text}</span>
-        {urgent}
-        {task.now && !complete && <span className="block text-ink-muted">Now: {task.now}</span>}
-      </span>
-    </label>
+    <>
+      <label className="flex min-h-11 cursor-pointer items-start gap-3 rounded-chip px-2 py-2 hover:bg-surface">
+        <input
+          id={`task-${task.id}`}
+          type="checkbox"
+          checked={complete}
+          onChange={(e) => onToggle(task, task.id, e.target.checked)}
+          className={`mt-0.5 ${BOX}`}
+        />
+        <span className="min-w-0 text-base leading-normal">
+          <span className={complete ? 'text-ink-muted line-through' : 'font-medium'}>{task.text}</span>
+          {urgent}
+          {task.now && !complete && <span className="block text-ink-muted">Now: {task.now}</span>}
+        </span>
+      </label>
+      {!complete && <Evidence task={task} className="pl-11" />}
+    </>
   );
 }
