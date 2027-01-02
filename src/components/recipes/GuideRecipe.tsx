@@ -18,6 +18,7 @@ import { allRecipes } from '@/lib/recipes';
 import { shelfFor } from '@/lib/recipes/shelf';
 import { breadcrumbSchema, faqPageSchema, libraryRecipeSchema } from '@/lib/schema';
 import { getProducts } from '@/lib/store/api';
+import { videoFor, videoSchema } from '@/lib/videos';
 import { isKhapli } from '@/lib/store/khapli';
 import CookWith from './CookWith';
 import MoreRecipes from './MoreRecipes';
@@ -37,6 +38,7 @@ export default async function GuideRecipe({
   const photo = coverMedia(page.slug);
   const figures = pageFigures(page.slug);
   const path = pagePath(page);
+  const video = videoFor(path);
   const sources = getSources(page.sources);
   const { prev, next } = neighbours(page.slug, page.topic);
   const [all, shop] = await Promise.all([
@@ -58,6 +60,7 @@ export default async function GuideRecipe({
             { name: page.title, path },
           ]),
           ...(faq.length ? [faqPageSchema(faq)] : []),
+          ...(video ? [videoSchema(video)] : []),
         ]}
       />
       <RecipeView
@@ -80,6 +83,7 @@ export default async function GuideRecipe({
           })),
           tips: [],
           aiPictures: madeWithAi(page.slug),
+          video,
         }}
       >
         <div className="mt-16 grid grid-cols-1 items-start gap-8 lg:mt-24 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-12">
