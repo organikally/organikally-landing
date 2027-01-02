@@ -375,7 +375,7 @@
   "/compare/desi-khand-vs-sugar/": {
     "title": "Desi khand vs white sugar: the honest difference",
     "description": "How khand and white sugar are made, how much sucrose each has, how they taste, and why both still count as added sugar.",
-    "video": "https://organikaly.s3.ap-south-1.amazonaws.com/organikaly/explainers/desi-khand-vs-sugar-ed157b75.mp4",
+    "video": "https://organikaly.s3.ap-south-1.amazonaws.com/organikaly/explainers/desi-khand-vs-sugar-9cf265c0.mp4",
     "poster": "desi-khand-vs-sugar-ec601e2e.webp",
     "seconds": 66,
     "uploaded": "2027-01-02T18:35:00+05:30",
@@ -422,6 +422,114 @@
       "Plate mein phaila kar paanch se das minute thanda kijiye. Thanda hote hote aur kurkura hota hai. Garam dabbe mein band mat kijiye.",
       "Teen swaad. Masala, mirch, jeera aur amchur se. Pudina, pudina powder aur kaale namak se. Vrat ke liye, sendha namak aur kaali mirch.",
       "Toh do cup makhana, ek chammach ghee, aur masala gas band karke. Poori guide neeche padhiye."
+    ]
+  },
+  "/journal/mustard-oil-in-pooja/": {
+    "title": "Mustard oil in pooja: which day, which lamp, which fast",
+    "description": "Mustard oil diya for Shani Dev and Hanuman ji, buying oil on Saturday, lighting a lamp safely, and what families use in a Navratri fast.",
+    "video": "https://organikaly.s3.ap-south-1.amazonaws.com/organikaly/explainers/mustard-oil-in-pooja-c3d0d577.mp4",
+    "poster": "mustard-oil-in-pooja-84a385e4.webp",
+    "seconds": 73,
+    "uploaded": "2027-01-02T22:39:00+05:30",
+    "transcript": [
+      "Pooja ke diye mein sarson ka tel jala sakte hain? Haan. North India ke bahut se gharon mein yeh aam parampara hai.",
+      "Shani Dev ke liye, shanivar ko, sarson ya til ka tel. North mein sarson zyada chalta hai, kai jagah til.",
+      "Hanuman ji ke liye, mangalvar aur shanivar ko diya. Chameli ka tel aur sindoor murti ke liye hote hain, diye ke liye nahi.",
+      "Roz ki pooja mein ghee, til ya sarson, jo aapke ghar ki reet ho. Lakshmi ji aur Vishnu ji ke liye aksar ghee ka diya pasand kiya jaata hai.",
+      "Shanivar ko tel khareed sakte hain? Kuch ghar nahi khareedte, kuch usi din chadhaane ke liye lete hain. Sabke liye ek niyam nahi hai.",
+      "Saaf diya, rui ki batti, aur sarson ka tel. Samtal thaali par rakhiye, parde aur bachchon se door.",
+      "Aur Navratri ke vrat mein khaana? Zyadatar ghar sarson ka tel nahi lete. Ghee ya moongphali ka tel lete hain.",
+      "Yeh aastha aur parampara ki baatein hain. Jagah jagah reet alag hoti hai, toh apne ghar ki reet maaniye. Poori guide neeche padhiye."
+    ]
+  },
+  "/journal/best-mustard-oil-how-to-choose/": {
+    "title": "How to choose mustard oil: label, smell, colour and pack",
+    "description": "What to read on a mustard oil label, how it should smell and look, which pack to buy, and why the fridge test is not proof.",
+    "video": "https://organikaly.s3.ap-south-1.amazonaws.com/organikaly/explainers/best-mustard-oil-how-to-choose-3437db3e.mp4",
+    "poster": "best-mustard-oil-how-to-choose-071100ad.webp",
+    "seconds": 73,
+    "uploaded": "2027-01-02T22:39:00+05:30",
+    "transcript": [
+      "Sabse achha sarson ka tel kaun sa hai? Brand ka naam nahi, bottle padhiye. Chaar cheezein kaafi hain.",
+      "Pehli, label. Us par kachi ghani ya cold pressed likha ho. Ingredients mein sirf sarson ka tel. Aur FSSAI number.",
+      "Kachi ghani matlab beej dheere dheere, bina alag garmi diye pisa gaya. Isliye rang, mehak aur teekhapan bane rehte hain.",
+      "Doosri, mehak. Dhakkan kholte hi tez, teekhi mehak aani chahiye. Pheeki ho, toh savdhaan.",
+      "Teesri, rang. Saaf aur gehra sunehra ho. Bahut dhundhla ho, ya neeche mail jamaa ho, toh mat lijiye.",
+      "Chauthi, pack. Kaali bottle ya band tin, jo roshni ko roke. Aur utna hi, jo do teen mahine mein khatam ho.",
+      "Aur fridge wala test? Uska nateeja pakka nahi hota. Sach mein shak ho, toh sirf lab hi sahi jawab deti hai.",
+      "Toh label padhiye, teekhi mehak dhoondhiye, aur pehle chhoti bottle lijiye. Poori guide neeche padhiye."
+    ]
+  },
+  "/journal/mustard-oil-vs-other-oils/": {
+    "title": "Mustard oil, refined, olive, til or ghee: which for what",
+    "description": "How mustard oil compares with refined, olive and sesame oil and ghee, the erucic acid point, and what to use when the bottle is empty.",
+    "video": "https://organikaly.s3.ap-south-1.amazonaws.com/organikaly/explainers/mustard-oil-vs-other-oils-48c90bc2.mp4",
+    "poster": "mustard-oil-vs-other-oils-953ffab4.webp",
+    "seconds": 76,
+    "uploaded": "2027-01-02T22:39:00+05:30",
+    "transcript": [
+      "Sarson ka tel, refined, ya olive? Koi ek tel sabse achha nahi hai. Har tel ka apna kaam hai.",
+      "Kachi ghani sarson ka tel dheere dheere pisa jaata hai, mehak teekhi rehti hai. Refined tel garmi aur solvent se nikaal kar, bina mehak ka banaya jaata hai.",
+      "Sarson ke tel ka smoke point kareeb dhaai sau degree hai. Isliye tadke aur talne mein yeh achha chalta hai.",
+      "Tadka, achaar aur machhli mein sarson. Jahan tel ka swaad nahi chahiye, wahan refined. Salad aur dheemi aanch par olive.",
+      "Dakshin ke tadke aur achaar mein til ka tel. Dal, khichdi aur mithai ki khushboo ke liye ghee.",
+      "Ek baat jaan lijiye. Sarson ke tel mein erucic acid zyada hota hai. Bharat mein ise FSSAI khaane ka tel maanti hai. America mein khaane ke liye manzoori nahi hai.",
+      "Sarson ka tel khatam ho gaya? Moongphali ka tel lijiye, aur ek chutki rai powder. Kuch teekhapan laut aayega.",
+      "Toh ek hi tel par mat rukiye. Tel badal kar, aur kam maatra mein lijiye. Poori guide neeche padhiye."
+    ]
+  },
+  "/journal/how-to-use-mustard-oil-in-cooking/": {
+    "title": "Cooking with mustard oil: heat it once, then lower the flame",
+    "description": "How to take the raw edge off mustard oil, when to add spices, how to fry without soggy pakoras, and which dishes it suits.",
+    "video": "https://organikaly.s3.ap-south-1.amazonaws.com/organikaly/explainers/how-to-use-mustard-oil-in-cooking-5ab55f21.mp4",
+    "poster": "how-to-use-mustard-oil-in-cooking-c65e492d.webp",
+    "seconds": 66,
+    "uploaded": "2027-01-02T22:39:00+05:30",
+    "transcript": [
+      "Sarson ke tel ka kachcha teekhapan kaise kam karein? Ek aadat kaafi hai. Tel ko pehle halka dhuan aane tak garam kijiye.",
+      "Medium se tez aanch, ek do minute. Tel patla hoga, chamkega, aur halka dhuan dikhega. Bas, wahin rukiye.",
+      "Ab aanch kam kijiye. Phir jeera, hing ya pyaaz daaliye. Masala jalega nahi, khushboo poori aayegi.",
+      "Halka dhuan, sahi hai. Tel kaala padne lage aur mehak kadwi ho, toh zyada garam ho gaya.",
+      "Pakode talne hain? Thode thode daaliye. Kadhai bhar denge, toh tel thanda hoga aur pakode naram rahenge.",
+      "Bacha hua tel thanda karke chhaan lijiye, aur jaldi use kijiye. Usi tel mein baar baar mat taliye.",
+      "Kahan sabse achha lagta hai? Machhli mein. Har tarah ke achaar mein. Aur sarson ke saag ya dal ke tadke mein.",
+      "Yaad rakhiye. Halka dhuan, phir aanch kam, phir masala. Poori guide neeche padhiye."
+    ]
+  },
+  "/journal/mustard-oil-for-hair/": {
+    "title": "Mustard oil for hair: how to apply it, and what it cannot do",
+    "description": "Patch test, warm oil, gentle massage and a mild shampoo: how to use mustard oil before a wash, and the honest answer on hair growth.",
+    "video": "https://organikaly.s3.ap-south-1.amazonaws.com/organikaly/explainers/mustard-oil-for-hair-abca33d2.mp4",
+    "poster": "mustard-oil-for-hair-e35ae4f5.webp",
+    "seconds": 67,
+    "uploaded": "2027-01-02T22:39:00+05:30",
+    "transcript": [
+      "Kya sarson ka tel baal ugaata hai? Iska achha saboot nahi hai. Par rookhe baalon ko naram karne mein yeh kaam aata hai.",
+      "Pehle patch test. Baazu ke andar thoda sa lagaiye, aur ek din rukiye. Jalan ya laali ho, toh mat lagaiye.",
+      "Ab ek chhota chammach, ya lambe baal hon toh ek bada chammach tel. Halka gunguna kijiye, garam nahi.",
+      "Pehle scalp par lagaiye, phir lambai mein. Ungliyon se, dheere dheere, gol gol maalish kijiye.",
+      "Tees minute se raat bhar rakhiye. Phir halke shampoo se dhoiye. Tel bhaari hai, toh do baar lag sakta hai.",
+      "Hafte mein ek ya do baar kaafi hai. Isse rookhe baal kam toot sakte hain. Jad se girte baalon ka yeh ilaaj nahi hai.",
+      "Baal guchchhon mein gir rahe hon, ya scalp laal ho, toh skin doctor se miliye. Bachchon ko lagaane se pehle bhi doctor se poochhiye.",
+      "Toh pehle patch test, phir gunguna tel, aur halka shampoo. Poori guide neeche padhiye."
+    ]
+  },
+  "/journal/mustard-oil-for-skin/": {
+    "title": "Mustard oil on skin: where it helps and where it does not",
+    "description": "Using mustard oil on dry skin after a bath, care on the face, ubtan, and the plain truth on sunscreen, infections and babies.",
+    "video": "https://organikaly.s3.ap-south-1.amazonaws.com/organikaly/explainers/mustard-oil-for-skin-43e6f0c7.mp4",
+    "poster": "mustard-oil-for-skin-7fb8cc74.webp",
+    "seconds": 62,
+    "uploaded": "2027-01-02T22:39:00+05:30",
+    "transcript": [
+      "Sarson ka tel skin par lagaana chahiye? Rookhi skin ko yeh naram rakhta hai. Par yeh dawa nahi hai.",
+      "Sabse pehle patch test. Baazu ke andar thoda lagaiye, aur chaubees ghante rukiye. Jalan ho, toh mat lagaiye.",
+      "Nahaane ke baad, halki geeli skin par patli parat lagaiye. Isse nami thodi der tak bani rehti hai.",
+      "Chehre par sirf do boond, aur sirf skin rookhi ho toh. Oily ya pimple wali skin par mat lagaiye.",
+      "Ubtan mein, besan aur chutki bhar haldi ke saath. Dhyaan rahe, haldi se skin kuch der peeli dikh sakti hai.",
+      "Yeh sunscreen nahi hai. Infection ka ilaaj bhi nahi. Naabhi mein daalne se sehat ke fayde bhi saabit nahi hain.",
+      "Chhote bachche ki maalish se pehle, bachchon ke doctor se zaroor poochhiye. Unki skin bahut naazuk hoti hai.",
+      "Toh patch test, patli parat, aur sirf rookhi skin par. Poori guide neeche padhiye."
     ]
   }
 }
